@@ -1,192 +1,218 @@
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config.js";
+
 const QUESTIONS = [
-  { q: "2, 4, 8, 16, ? dizisinde soru yerine ne gelmelidir?", a: ["18", "24", "32", "36"], correct: 2 },
-  { q: "12 × 3 işleminin sonucu kaçtır?", a: ["30", "36", "32", "42"], correct: 1 },
-  { q: "Bir düzinede kaç tane vardır?", a: ["10", "12", "13", "14"], correct: 1 },
-  { q: "Hangisi diğerlerinden farklıdır?", a: ["Kare", "Üçgen", "Daire", "Küp"], correct: 3 },
-  { q: "3, 6, 9, 12, ? dizisinde sıradaki sayı hangisidir?", a: ["14", "15", "16", "18"], correct: 1 },
-  { q: "100'ün dörtte biri kaçtır?", a: ["20", "25", "40", "50"], correct: 1 },
-  { q: "Haftada kaç gün vardır?", a: ["5", "6", "7", "8"], correct: 2 },
-  { q: "1, 1, 2, 3, 5, ? dizisinde sonraki sayı nedir?", a: ["6", "7", "8", "9"], correct: 2 },
-  { q: "Hangisi bir asal sayıdır?", a: ["9", "15", "17", "21"], correct: 2 },
-  { q: "(8 + 4) ÷ 3 işleminin sonucu kaçtır?", a: ["3", "4", "5", "6"], correct: 1 },
-  { q: "Dünya'nın uydusu hangisidir?", a: ["Mars", "Ay", "Venüs", "Jüpiter"], correct: 1 },
-  { q: "Su normal basınçta kaç derecede kaynar?", a: ["50°C", "90°C", "100°C", "120°C"], correct: 2 },
-  { q: "Bir üçgenin iç açıları toplamı kaç derecedir?", a: ["90°", "180°", "270°", "360°"], correct: 1 },
-  { q: "15 × 4 işleminin sonucu kaçtır?", a: ["45", "50", "60", "75"], correct: 2 },
-  { q: "5, 10, 20, 40, ? dizisinde sıradaki sayı nedir?", a: ["50", "60", "70", "80"], correct: 3 },
-  { q: "Hangisi bir gezegen değildir?", a: ["Satürn", "Plüton", "Neptün", "Uranüs"], correct: 1 },
-  { q: "2 saat kaç dakikadır?", a: ["90", "100", "120", "150"], correct: 2 },
-  { q: "En küçük asal sayı hangisidir?", a: ["0", "1", "2", "3"], correct: 2 },
-  { q: "Bir yıl normalde kaç gündür?", a: ["360", "364", "365", "366"], correct: 2 },
-  { q: "9² işleminin sonucu kaçtır?", a: ["18", "72", "81", "99"], correct: 2 }
+  { q: "Dünyanın en büyük okyanusu hangisidir?", options: ["Atlantik", "Hint", "Pasifik", "Arktik"], answer: 2 },
+  { q: "Su hangi sıcaklıkta kaynar (normal basınçta)?", options: ["90°C", "100°C", "110°C", "120°C"], answer: 1 },
+  { q: "Güneş sistemindeki en büyük gezegen hangisidir?", options: ["Satürn", "Jüpiter", "Neptün", "Mars"], answer: 1 },
+  { q: "İnsan vücudunda kaç kemik vardır (yetişkin)?", options: ["186", "206", "226", "246"], answer: 1 },
+  { q: "Türkiye'nin başkenti neresidir?", options: ["İstanbul", "İzmir", "Ankara", "Bursa"], answer: 2 }
 ];
 
-const TABLE = "Rooms";
-const sb =
-  window.supabaseClient ||
-  window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const state = {
+  sb: null,
+  room: null,
+  role: null,
+  channel: null,
+  pollTimer: null
+};
 
-const $ = (id) => document.getElementById(id);
-let currentRoom = null;
-let playerSlot = null; // 1 veya 2
-let channel = null;
+const el = {
+  nameInput: document.getElementById("playerName"),
+  codeInput: document.getElementById("roomCode"),
+  createBtn: document.getElementById("createRoomBtn"),
+  joinBtn: document.getElementById("joinRoomBtn"),
+  statusText: document.getElementById("statusText"),
+  playersText: document.getElementById("playersText"),
+  questionBox: document.getElementById("questionBox")
+};
 
-function parseState(raw) {
-  if (!raw) return { qIndex: 0, finished: false };
-  if (typeof raw === "string") {
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return { qIndex: 0, finished: false };
-    }
+function setStatus(msg) {
+  if (el.statusText) el.statusText.textContent = msg;
+}
+
+function normalizeCode(raw) {
+  return (raw || "").trim().toUpperCase();
+}
+
+function initSupabase() {
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    setStatus("Supabase bağlantısı eksik. config.js kontrol et.");
+    return false;
   }
-  return raw;
+  if (!state.sb) {
+    state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  }
+  return true;
 }
 
 function renderRoom(room) {
-  currentRoom = room;
-  $("lobby").classList.add("hidden");
-  $("game").classList.remove("hidden");
+  if (!room) return;
+  state.room = room;
 
-  $("p1Name").textContent = room.player1 || "Oyuncu 1";
-  $("p2Name").textContent = room.player2 || "Bekleniyor...";
-  $("p1Score").textContent = room.score1 ?? 0;
-  $("p2Score").textContent = room.score2 ?? 0;
+  const p1 = room.player1 || "Bekleniyor...";
+  const p2 = room.player2 || "Bekleniyor...";
 
-  const st = parseState(room.state);
-  const safeIndex = Math.min(Math.max(st.qIndex || 0, 0), QUESTIONS.length - 1);
-  const q = QUESTIONS[safeIndex];
-  $("questionCounter").textContent = `Soru ${safeIndex + 1} / ${QUESTIONS.length}`;
+  if (el.playersText) {
+    el.playersText.textContent = `${p1} (${room.score1 ?? 0}) vs ${p2} (${room.score2 ?? 0})`;
+  }
 
   if (!room.player2) {
-    $("turnInfo").textContent = "Rakibin odaya katılması bekleniyor...";
-    $("questionText").textContent = q.q;
-    $("options").innerHTML = "";
-    return;
+    setStatus(`Oda ${room.code} açık. Rakip bekleniyor...`);
+  } else {
+    setStatus(`Oda ${room.code} hazır! ${p1} vs ${p2}`);
   }
 
-  if (st.finished) {
-    $("questionCounter").textContent = `Tamamlandı (${QUESTIONS.length} / ${QUESTIONS.length})`;
-    $("turnInfo").textContent = "Oyun bitti!";
-    $("questionText").textContent = `Skor: ${room.score1 ?? 0} - ${room.score2 ?? 0}`;
-    $("options").innerHTML = "";
-    return;
+  if (el.questionBox) {
+    const qIndex = room.question_index ?? 0;
+    const q = QUESTIONS[qIndex % QUESTIONS.length];
+    el.questionBox.innerHTML = `
+      <div>Soru ${(qIndex % QUESTIONS.length) + 1} / ${QUESTIONS.length}</div>
+      <h3>${q.q}</h3>
+      <div class="options">
+        ${q.options.map((opt, idx) => `<button type="button" data-opt="${idx}">${opt}</button>`).join("")}
+      </div>
+    `;
+    el.questionBox.querySelectorAll("button[data-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.opt)));
+    });
   }
-
-  const isMyTurn = room.turn === playerSlot;
-  $("turnInfo").textContent = isMyTurn ? "Senin sıran!" : `Sıra: Oyuncu ${room.turn}`;
-  $("questionText").textContent = q.q;
-
-  const optionsEl = $("options");
-  optionsEl.innerHTML = "";
-  q.a.forEach((text, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "option-btn";
-    btn.textContent = text;
-    btn.disabled = !isMyTurn;
-    btn.onclick = () => answerQuestion(idx);
-    optionsEl.appendChild(btn);
-  });
 }
 
-async function answerQuestion(choiceIdx) {
-  if (!currentRoom || currentRoom.turn !== playerSlot) return;
-  const st = parseState(currentRoom.state);
-  const currentIndex = Math.min(Math.max(st.qIndex || 0, 0), QUESTIONS.length - 1);
-  const q = QUESTIONS[currentIndex];
-  const isCorrect = choiceIdx === q.correct;
+async function handleAnswer(selectedIndex) {
+  if (!state.room || !state.role) return;
+  const qIndex = state.room.question_index ?? 0;
+  const q = QUESTIONS[qIndex % QUESTIONS.length];
+  const isCorrect = selectedIndex === q.answer;
 
-  const score1 = (currentRoom.score1 ?? 0) + (playerSlot === 1 && isCorrect ? 1 : 0);
-  const score2 = (currentRoom.score2 ?? 0) + (playerSlot === 2 && isCorrect ? 1 : 0);
-  const nextIndex = currentIndex + 1;
-  const finished = nextIndex >= QUESTIONS.length;
-  const nextTurn = playerSlot === 1 ? 2 : 1;
+  const patch = {
+    question_index: qIndex + 1,
+    updated_at: new Date().toISOString()
+  };
 
-  const { data, error } = await sb
-    .from(TABLE)
-    .update({
-      score1,
-      score2,
-      turn: nextTurn,
-      state: JSON.stringify({ qIndex: finished ? currentIndex : nextIndex, finished })
-    })
-    .eq("id", currentRoom.id)
+  if (state.role === "player1" && isCorrect) {
+    patch.score1 = (state.room.score1 || 0) + 1;
+  }
+  if (state.role === "player2" && isCorrect) {
+    patch.score2 = (state.room.score2 || 0) + 1;
+  }
+
+  const { data, error } = await state.sb
+    .from("rooms")
+    .update(patch)
+    .eq("code", state.room.code)
     .select()
     .single();
 
   if (error) {
-    $("gameStatus").textContent = "Güncelleme hatası: " + error.message;
+    setStatus("Puan güncellenemedi: " + error.message);
     return;
   }
-  $("gameStatus").textContent = isCorrect ? "Doğru! +1 puan" : "Yanlış!";
   renderRoom(data);
 }
 
-function subscribeRoom(code) {
-  if (channel) sb.removeChannel(channel);
-  channel = sb
+function startSync(code) {
+  if (state.channel) {
+    state.sb.removeChannel(state.channel);
+  }
+  if (state.pollTimer) {
+    clearInterval(state.pollTimer);
+  }
+
+  state.channel = state.sb
     .channel("room-" + code)
     .on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: TABLE, filter: `code=eq.${code}` },
-      (payload) => renderRoom(payload.new)
+      { event: "*", schema: "public", table: "rooms", filter: `code=eq.${code}` },
+      (payload) => {
+        if (payload.new) renderRoom(payload.new);
+      }
     )
     .subscribe();
+
+  state.pollTimer = setInterval(async () => {
+    const { data } = await state.sb
+      .from("rooms")
+      .select("*")
+      .eq("code", code)
+      .maybeSingle();
+    if (data) renderRoom(data);
+  }, 2000);
 }
 
-$("createRoomBtn").onclick = async () => {
-  const name = $("playerName").value.trim() || "Oyuncu 1";
-  const code = ($("roomCode").value.trim() || Math.random().toString(36).slice(2, 8)).toUpperCase();
+async function createRoom() {
+  if (!initSupabase()) return;
+  const name = (el.nameInput?.value || "Oyuncu 1").trim();
+  const code = normalizeCode(el.codeInput?.value) || "BEYIN20";
 
-  const { data, error } = await sb
-    .from(TABLE)
-    .insert({
-      code,
-      player1: name,
-      score1: 0,
-      score2: 0,
-      turn: 1,
-      state: JSON.stringify({ qIndex: 0, finished: false })
-    })
+  const { data, error } = await state.sb
+    .from("rooms")
+    .upsert(
+      {
+        code,
+        player1: name,
+        player2: null,
+        score1: 0,
+        score2: 0,
+        question_index: 0,
+        status: "waiting",
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "code" }
+    )
     .select()
     .single();
 
   if (error) {
-    $("status").textContent = "Oda açılamadı: " + error.message;
+    setStatus("Oda kurulamadı: " + error.message);
     return;
   }
-  playerSlot = 1;
-  subscribeRoom(code);
+
+  state.role = "player1";
   renderRoom(data);
-};
+  startSync(code);
+}
 
-$("joinRoomBtn").onclick = async () => {
-  const name = $("playerName").value.trim() || "Oyuncu 2";
-  const code = $("roomCode").value.trim().toUpperCase();
+async function joinRoom() {
+  if (!initSupabase()) return;
+  const name = (el.nameInput?.value || "Oyuncu 2").trim();
+  const code = normalizeCode(el.codeInput?.value);
+
   if (!code) {
-    $("status").textContent = "Önce oda kodunu yaz.";
+    setStatus("Önce oda kodunu gir.");
     return;
   }
 
-  const { data: room, error: findErr } = await sb.from(TABLE).select("*").eq("code", code).single();
-  if (findErr || !room) {
-    $("status").textContent = "Oda bulunamadı.";
+  const { data: existing, error: findError } = await state.sb
+    .from("rooms")
+    .select("*")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (findError || !existing) {
+    setStatus("Oda bulunamadı.");
     return;
   }
 
-  const { data: updated, error: updErr } = await sb
-    .from(TABLE)
-    .update({ player2: name })
-    .eq("id", room.id)
+  const { data, error } = await state.sb
+    .from("rooms")
+    .update({
+      player2: name,
+      status: "playing",
+      updated_at: new Date().toISOString()
+    })
+    .eq("code", code)
     .select()
     .single();
 
-  if (updErr) {
-    $("status").textContent = "Katılım hatası: " + updErr.message;
+  if (error) {
+    setStatus("Odaya katılınamadı: " + error.message);
     return;
   }
-  playerSlot = 2;
-  subscribeRoom(code);
-  renderRoom(updated);
-};
+
+  state.role = "player2";
+  renderRoom(data);
+  startSync(code);
+}
+
+el.createBtn?.addEventListener("click", createRoom);
+el.joinBtn?.addEventListener("click", joinRoom);
