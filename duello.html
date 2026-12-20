@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyin Düellosu</title>
+  <link rel="stylesheet" href="duello.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>Beyin Düellosu</h1>
+
+    <section id="lobby" class="card">
+      <label for="playerName">Adın</label>
+      <input id="playerName" type="text" placeholder="Örn. Ozan" maxlength="20" />
+
+      <label for="roomCode">Oda Kodu</label>
+      <input id="roomCode" type="text" placeholder="Örn. BEYIN20" maxlength="10" />
+
+      <div class="row">
+        <button id="createRoomBtn" type="button">Oda Kur</button>
+        <button id="joinRoomBtn" type="button">Odaya Katıl</button>
+      </div>
+      <p id="status" class="status">Hazır</p>
+    </section>
+
+    <section id="game" class="card hidden">
+      <div class="scoreboard">
+        <div><strong id="p1Name">Oyuncu 1</strong>: <span id="p1Score">0</span></div>
+        <div><strong id="p2Name">Bekleniyor...</strong>: <span id="p2Score">0</span></div>
+      </div>
+
+      <p id="questionCounter" class="counter">Soru 1 / 20</p>
+      <p id="turnInfo" class="turn">Sıra bekleniyor...</p>
+      <h2 id="questionText">Soru yükleniyor...</h2>
+      <div id="options" class="options"></div>
+      <p id="gameStatus" class="status"></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="duello.js"></script>
+</body>
+</html>
