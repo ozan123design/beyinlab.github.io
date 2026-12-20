@@ -1,0 +1,37 @@
+const $ = s => document.querySelector(s);
+const playSection = $('#playSection'), gamePanel = $('#gamePanel'), gameTitle = $('#gameTitle');
+$('#year').textContent = new Date().getFullYear();
+$('#themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));
+$('#backBtn').addEventListener('click',()=>{playSection.classList.add('hidden');$('#oyunlar').scrollIntoView({behavior:'smooth'});});
+document.querySelectorAll('.game-card').forEach(card=>card.addEventListener('click',()=>openGame(card.dataset.game)));
+function openGame(name){playSection.classList.remove('hidden');const titles={sudoku:'Sudoku', '2048':'2048',memory:'Hafıza Kartları',word:'Kelime Bul'};gameTitle.textContent=titles[name];if(name==='sudoku')renderSudoku();if(name==='2048')render2048();if(name==='memory')renderMemory();if(name==='word')renderWord();playSection.scrollIntoView({behavior:'smooth'});}
+
+function renderSudoku(){
+ const puzzle=[
+ [5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+ [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+ [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+ let board=puzzle.map(r=>r.slice()), selected=-1;
+ gamePanel.innerHTML=`<div class="game-toolbar"><span class="status">Boş hücreleri 1–9 ile doldur.</span><button id="sudokuReset">Yeniden başlat</button></div><div class="sudoku-wrap"><div class="sudoku-board" id="sudokuBoard"></div><div class="number-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="0">⌫</button></div><p class="feedback" id="sudokuFeedback" aria-live="polite"></p></div>`;
+ const draw=()=>{$('#sudokuBoard').innerHTML=board.flatMap((row,r)=>row.map((v,c)=>{let i=r*9+c;return `<input class="sudoku-cell ${puzzle[r][c]?'fixed':''} ${selected===i?'selected':''}" data-i="${i}" value="${v||''}" ${puzzle[r][c]?'readonly':''} inputmode="numeric" maxlength="1" aria-label="Satır ${r+1}, sütun ${c+1}">`})).join('');};
+ draw();
+ $('#sudokuBoard').addEventListener('click',e=>{let cell=e.target.closest('[data-i]');if(!cell||puzzle[Math.floor(+cell.dataset.i/9)][+cell.dataset.i%9])return;selected=+cell.dataset.i;draw();});
+ document.querySelectorAll('.number-pad button').forEach(b=>b.addEventListener('click',()=>{if(selected<0)return;let r=Math.floor(selected/9),c=selected%9;if(!puzzle[r][c])board[r][c]=+b.dataset.n;draw();if(board.every((row,ri)=>row.every((v,ci)=>v!==0&&validSudoku(board,ri,ci))))$('#sudokuFeedback').textContent='Tebrikler! Bulmacayı tamamladın.';}));
+ $('#sudokuReset').onclick=()=>{board=puzzle.map(r=>r.slice());selected=-1;draw();$('#sudokuFeedback').textContent='';};
+}
+function validSudoku(b,r,c){let v=b[r][c];if(!v)return false;for(let i=0;i<9;i++)if(i!==c&&b[r][i]===v)return false;for(let i=0;i<9;i++)if(i!==r&&b[i][c]===v)return false;let br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;for(let y=br;y<br+3;y++)for(let x=bc;x<bc+3;x++)if((y!==r||x!==c)&&b[y][x]===v)return false;return true;}
+
+let grid2048,score2048;
+function render2048(){grid2048=Array(16).fill(0);score2048=0;add2048();add2048();gamePanel.innerHTML=`<div class="game-toolbar"><span class="status" id="score2048">Skor: 0 · Ok tuşları veya kaydırma ile oyna</span><button id="reset2048">Yeni oyun</button></div><div class="board2048" id="board2048"></div><p class="feedback" id="feedback2048">Aynı sayıları birleştirerek 2048'e ulaş!</p>`;draw2048();$('#reset2048').onclick=()=>{grid2048=Array(16).fill(0);score2048=0;add2048();add2048();draw2048();};}
+function add2048(){let empty=grid2048.map((v,i)=>v?null:i).filter(v=>v!==null);if(empty.length)grid2048[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;}
+function draw2048(){$('#board2048').innerHTML=grid2048.map(v=>`<div class="tile2048 ${v?'v'+v:''}">${v||''}</div>`).join('');$('#score2048').textContent='Skor: '+score2048+' · Ok tuşları veya kaydırma ile oyna';}
+function move2048(dir){let old=grid2048.join(',');for(let line=0;line<4;line++){let ids=Array.from({length:4},(_,i)=>dir==='left'?line*4+i:dir==='right'?line*4+3-i:dir==='up'?i*4+line:(3-i)*4+line);let vals=ids.map(i=>grid2048[i]).filter(Boolean);for(let i=0;i<vals.length-1;i++)if(vals[i]===vals[i+1]){vals[i]*=2;score2048+=vals[i];vals.splice(i+1,1);}while(vals.length<4)vals.push(0);ids.forEach((id,i)=>grid2048[id]=vals[i]);}if(old!==grid2048.join(',')){add2048();draw2048();if(grid2048.includes(2048))$('#feedback2048').textContent='Harika! 2048 taşına ulaştın!';}}
+document.addEventListener('keydown',e=>{if($('#board2048')&&!playSection.classList.contains('hidden')){let d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d){e.preventDefault();move2048(d);}}});
+let touchStart=null;
+gamePanel.addEventListener('touchstart',e=>{touchStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+gamePanel.addEventListener('touchend',e=>{if(!touchStart||!$('#board2048'))return;let dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touchStart=null;},{passive:true});
+
+function renderMemory(){let symbols=['◆','●','▲','★','♥','☀','✿','♫'];let cards=[...symbols,...symbols].sort(()=>Math.random()-.5);let first=null,lock=false,matches=0,moves=0;gamePanel.innerHTML=`<div class="game-toolbar"><span class="status" id="memoryStatus">Hamle: 0 · Eşleşme: 0/8</span><button id="memoryReset">Karıştır</button></div><div class="memory-grid" id="memoryGrid">${cards.map((s,i)=>`<button class="memory-card" data-i="${i}" aria-label="Kapalı kart">?</button>`).join('')}</div><p class="feedback" id="memoryFeedback"></p>`;$('#memoryGrid').onclick=e=>{let b=e.target.closest('button');if(!b||lock||b.classList.contains('flipped')||b.classList.contains('matched'))return;let i=+b.dataset.i;b.textContent=cards[i];b.classList.add('flipped');if(first===null){first=b;return;}moves++;if(cards[+first.dataset.i]===cards[i]){first.classList.add('matched');b.classList.add('matched');first=null;matches++;}else{let prev=first;lock=true;setTimeout(()=>{prev.textContent='?';b.textContent='?';prev.classList.remove('flipped');b.classList.remove('flipped');first=null;lock=false;},700);}$('#memoryStatus').textContent=`Hamle: ${moves} · Eşleşme: ${matches}/8`;if(matches===8)$('#memoryFeedback').textContent='Tebrikler! Tüm çiftleri buldun.';};$('#memoryReset').onclick=renderMemory;}
+
+const words=['BULMACA','ZEKA','DÜŞÜNCE','MERAK','OYUN','BEYİN','MANTIK','HAFIZA'];
+function renderWord(){let answer=words[Math.floor(Math.random()*words.length)],scrambled=answer.split('').sort(()=>Math.random()-.5).join(' ');gamePanel.innerHTML=`<div class="word-box"><div class="status">Karışık harfleri çöz ve kelimeyi bul.</div><div class="word-letters">${scrambled}</div><input id="wordInput" placeholder="Cevabını yaz" autocomplete="off" maxlength="12"><div><button class="action-btn" id="wordCheck" style="margin-top:12px">Kontrol et</button> <button class="action-btn" id="wordNew" style="margin-top:12px">Yeni kelime</button></div><p class="feedback" id="wordFeedback" aria-live="polite"></p></div>`;$('#wordCheck').onclick=()=>{$('#wordFeedback').textContent=$('#wordInput').value.trim().toLocaleUpperCase('tr-TR')===answer?'Doğru! Harika iş.':'Tekrar dene, yapabilirsin.';};$('#wordNew').onclick=renderWord;$('#wordInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wordCheck').click();});}

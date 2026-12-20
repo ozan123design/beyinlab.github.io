@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101426">
+  <meta name="description" content="BeyinLab - Sudoku, 2048, hafıza ve kelime oyunları. Zekanı keşfet!">
+  <title>BeyinLab | Zeka Oyunları</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BeyinLab ana sayfa"><span class="brand-mark">B</span> Beyin<span>Lab</span></a>
+    <nav><a href="#oyunlar">Oyunlar</a><a href="#hakkinda">Hakkında</a></nav>
+    <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">☼</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> ZİHNİNİ HAREKETE GEÇİR</div>
+        <h1>Biraz düşün.<br><em>Çok eğlen.</em></h1>
+        <p>Günlük zeka egzersizlerine hazır mısın? Sevdiğin oyunu seç ve rekorunu geliştirmeye başla.</p>
+        <a class="primary-btn" href="#oyunlar">Oyunları keşfet <span>↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="brain-card"><div class="brain-symbol">✣</div><div class="brain-lines"></div><strong>THINK<br>SMARTER</strong><small>BEYINLAB / 001</small></div>
+        <div class="float-tile tile-a">9</div><div class="float-tile tile-b">+</div><div class="float-tile tile-c">?</div>
+      </div>
+    </section>
+
+    <section class="section" id="oyunlar">
+      <div class="section-heading"><div><div class="eyebrow">OYUN KÜTÜPHANESİ</div><h2>Bugün ne oynuyoruz?</h2></div><span class="game-count">04 OYUN</span></div>
+      <div class="game-grid">
+        <button class="game-card" data-game="sudoku"><span class="game-icon purple">▦</span><span class="game-tag">MANTIK</span><strong>Sudoku</strong><small>9×9 sayı bulmacası</small><span class="card-arrow">↗</span></button>
+        <button class="game-card" data-game="2048"><span class="game-icon orange">²</span><span class="game-tag">SAYILAR</span><strong>2048</strong><small>Aynı sayıları birleştir</small><span class="card-arrow">↗</span></button>
+        <button class="game-card" data-game="memory"><span class="game-icon blue">▧</span><span class="game-tag">HAFIZA</span><strong>Hafıza Kartları</strong><small>Eşleşen çiftleri bul</small><span class="card-arrow">↗</span></button>
+        <button class="game-card" data-game="word"><span class="game-icon green">Aa</span><span class="game-tag">KELİME</span><strong>Kelime Bul</strong><small>Karışık harfleri çöz</small><span class="card-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="play-section hidden" id="playSection">
+      <div class="play-heading"><div><div class="eyebrow">ŞİMDİ OYNUYORSUN</div><h2 id="gameTitle">Sudoku</h2></div><button class="back-btn" id="backBtn">← Oyunlara dön</button></div>
+      <div class="game-panel" id="gamePanel"></div>
+    </section>
+
+    <section class="about" id="hakkinda"><div class="about-symbol">✳</div><div><div class="eyebrow">BEYİNLAB HAKKINDA</div><h2>Küçük molalar,<br>güçlü zihinler.</h2><p>BeyinLab, boş zamanlarını eğlenceli ve düşündürücü bulmacalarla değerlendirebilmen için hazırlanan bağımsız bir oyun platformudur.</p></div></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">B</span> Beyin<span>Lab</span></a><span>© <span id="year"></span> BeyinLab. Zihnini canlı tut.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
