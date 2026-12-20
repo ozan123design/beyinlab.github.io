@@ -1,2 +1,2 @@
-export const SUPABASE_URL = "https://gwepgtvwximzflqsljbw.supabase.co";
-export const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3ZXBndHZ3eGltemZscXNsamJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTI3NzksImV4cCI6MjExMzM2ODc3OX0.CL4rGnhuCx2_TRL4oqHX7Un6PO_V03L2NjfVQ9MCSdE";
+export const SUPABASE_URL = "https://gwepgtvwximzflqsljbw.supabase.co/rest/v1/";
+export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_RSfh6Og2toK3cyfDPCcSww_Wjq2F_7A";
