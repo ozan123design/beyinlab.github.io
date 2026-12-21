@@ -15,9 +15,13 @@
     "2048": "zeka",
     memory: "zeka",
     word: "zeka",
+    minesweeper: "zeka",
+    nonogram: "zeka",
+    chess: "zeka",
     duel: "sosyal",
     arcade: "arcade"
-  };
+};
+  
 
   cards.forEach((card) => {
     const game = card.dataset.game;
