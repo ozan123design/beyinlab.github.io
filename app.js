@@ -119,6 +119,7 @@ function openGame(name) {
   gameCompleted = false;
 
   playSection.classList.remove("hidden");
+  if (playSection.requestFullscreen && !document.fullscreenElement) playSection.requestFullscreen().catch(() => {});
   gameTitle.textContent = titles[name];
 
   if (name === "sudoku") renderSudoku();
