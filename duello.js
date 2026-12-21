@@ -78,7 +78,34 @@ function renderRoom(room) {
   }
 }
 
+
+// Düello için hafif, kapatılabilir arayüz sesleri.
+let duelSoundOn = true;
+let duelAudio = null;
+function duelBeep(freq = 560) {
+  if (!duelSoundOn) return;
+  try {
+    duelAudio = duelAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if (duelAudio.state === "suspended") duelAudio.resume();
+    const osc = duelAudio.createOscillator();
+    const gain = duelAudio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.035, duelAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, duelAudio.currentTime + 0.07);
+    osc.connect(gain); gain.connect(duelAudio.destination);
+    osc.start(); osc.stop(duelAudio.currentTime + 0.07);
+  } catch (_) {}
+}
+const duelSoundButton = document.getElementById("soundToggle");
+duelSoundButton?.addEventListener("click", () => {
+  duelSoundOn = !duelSoundOn;
+  duelSoundButton.textContent = duelSoundOn ? "🔊 Ses açık" : "🔇 Ses kapalı";
+  duelSoundButton.setAttribute("aria-pressed", String(duelSoundOn));
+  if (duelSoundOn) duelBeep(700);
+});
+
 async function handleAnswer(selectedIndex) {
+  duelBeep(selectedIndex === QUESTIONS[(state.room?.question_index ?? 0) % QUESTIONS.length]?.answer ? 740 : 260);
   if (!state.room || !state.role) return;
   const qIndex = state.room.question_index ?? 0;
   const q = QUESTIONS[qIndex % QUESTIONS.length];
