@@ -1,7 +1,20 @@
 
-/* PLAYTROOP CLUB AUTH */
+/* ==================================================
+   PLAYTROOP - AUTH MODAL
+   Main theme ile uyumlu giriş ve kayıt penceresi
+   ================================================== */
 
 .auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(3,7,15,.82);
+  backdrop-filter: blur(8px);
   animation: modalFade .2s ease;
 }
 
@@ -11,56 +24,77 @@
 }
 
 .auth-card {
-  width: min(420px,100%);
-  padding: 32px;
-  background: #fff;
-  color: #332b29;
-  border: 1px solid #f0e5d9;
-  border-radius: 25px;
-  box-shadow: 0 25px 80px rgba(80,50,25,.25);
   position: relative;
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 36px);
+  padding: 32px;
+  overflow-y: auto;
+  background: #1a293d;
+  color: #f4f6fb;
+  border: 1px solid #344760;
+  border-radius: 23px;
+  box-shadow: 0 25px 80px rgba(0,0,0,.4);
+  text-align: center;
   animation: cardPop .25s ease;
 }
 
 @keyframes cardPop {
-  from { transform: translateY(12px) scale(.97); }
-  to { transform: translateY(0) scale(1); }
+  from {
+    transform: translateY(12px) scale(.97);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
 }
 
 .auth-card h2 {
-  font-family: 'Outfit',sans-serif;
-  font-size: 29px;
+  color: #f4f6fb;
+  font-family: 'Outfit', sans-serif;
+  font-size: 26px;
   font-weight: 900;
-  letter-spacing: -1px;
+  letter-spacing: -.7px;
 }
 
 .auth-card > p {
-  color: #887c75;
-  font-size: 12px;
   margin: 7px 0 19px;
+  color: #b8c5d7;
+  font-size: 12px;
 }
 
-#authCloseBtn {
+.auth-close {
+  position: absolute;
+  top: 13px;
+  right: 15px;
   width: 35px;
   height: 35px;
   display: grid;
   place-items: center;
-  border: 0;
+  border: 1px solid #344760;
   border-radius: 11px;
-  background: #fff0df;
-  color: #a76c43;
+  background: #22344c;
+  color: #dce4ef;
   font-size: 24px;
   cursor: pointer;
+}
+
+.auth-close:hover {
+  background: #2b405a;
+}
+
+.auth-mascot {
+  margin-bottom: 10px;
+  font-size: 52px;
 }
 
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7px;
-  padding: 5px;
-  background: #fff5ec;
-  border-radius: 13px;
   margin-bottom: 19px;
+  padding: 5px;
+  background: #141f30;
+  border: 1px solid #344760;
+  border-radius: 13px;
 }
 
 .auth-tabs button {
@@ -68,113 +102,188 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #8b786a;
-  font-family: 'Outfit',sans-serif;
+  color: #aebbd0;
+  font-family: 'Outfit', sans-serif;
   font-weight: 800;
   cursor: pointer;
 }
 
 .auth-tabs button.active {
-  background: #ff8038;
-  color: white;
-  box-shadow: 0 5px 12px #ff80382b;
+  background: #d99b68;
+  color: #24190f;
+  box-shadow: 0 5px 12px rgba(217,155,104,.18);
 }
 
 #authForm {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+
+#authForm label {
+  color: #c0cada;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 #authForm input {
   width: 100%;
-  min-height: 48px;
-  padding: 13px 15px;
-  border: 1px solid #eee1d5;
-  border-radius: 12px;
-  background: #fffaf5;
-  color: #332b29;
-  font-family: 'Outfit',sans-serif;
+  min-height: 47px;
+  padding: 12px 14px;
+  background: #101827;
+  border: 1px solid #344760;
+  border-radius: 11px;
+  color: #f4f6fb;
+  font-family: 'DM Sans', sans-serif;
   font-size: 13px;
+}
+
+#authForm input::placeholder {
+  color: #8492a7;
 }
 
 #authForm input:focus {
   outline: none;
-  border-color: #ff8038;
-  box-shadow: 0 0 0 3px #ff80381b;
+  border-color: #d99b68;
+  box-shadow: 0 0 0 3px rgba(217,155,104,.13);
 }
 
-#authForm input::placeholder {
-  color: #aa9b90;
-}
-
-#authForm button {
-  min-height: 48px;
+#authSubmitBtn {
+  min-height: 47px;
+  margin-top: 9px;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg,#ff9c56,#f87532);
-  color: white;
-  font-family: 'Outfit',sans-serif;
+  border-radius: 11px;
+  background: #d99b68;
+  color: #24190f;
+  font-family: 'Outfit', sans-serif;
   font-size: 13px;
   font-weight: 900;
   cursor: pointer;
 }
 
-#authForm button:hover {
-  filter: brightness(.96);
+#authSubmitBtn:hover {
+  filter: brightness(1.08);
 }
 
-#googleAuthBtn {
+.google-auth-btn {
   width: 100%;
   min-height: 47px;
   margin-top: 11px;
-  border: 1px solid #eee3d9;
-  border-radius: 12px;
-  background: #f9f4ef;
-  color: #51453c;
-  font-family: 'Outfit',sans-serif;
+  border: 1px solid #344760;
+  border-radius: 11px;
+  background: #22344c;
+  color: #edf2fa;
+  font-family: 'Outfit', sans-serif;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
 
+.google-auth-btn:hover {
+  background: #2b405a;
+}
+
 #authMessage {
   min-height: 16px;
-  text-align: center;
-  color: #d87536;
+  margin-top: 12px;
+  color: #f0ad78;
   font-size: 11px;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
+/* LOŞ GECE TEMASI */
+
 body.light .auth-card {
-  background: #222038;
-  color: white;
-  border-color: #39334c;
+  background: #121c2a;
+  color: #dce4ef;
+  border-color: #29394e;
 }
 
 body.light .auth-card h2 {
-  color: white;
+  color: #dce4ef;
 }
 
 body.light .auth-card > p {
-  color: #b5adc1;
+  color: #aab8ca;
 }
 
-body.light #authForm input {
-  background: #171629;
-  color: white;
-  border-color: #39334c;
+body.light .auth-close {
+  background: #192536;
+  border-color: #29394e;
+  color: #dce4ef;
 }
 
 body.light .auth-tabs {
-  background: #171629;
+  background: #0d1420;
+  border-color: #29394e;
 }
 
 body.light .auth-tabs button:not(.active) {
-  color: #b5adc1;
+  color: #aab8ca;
 }
 
-body.light #googleAuthBtn {
-  background: #302944;
-  border-color: #39334c;
-  color: white;
+body.light .auth-tabs button.active {
+  background: #b38b66;
+  color: #fff;
+}
+
+body.light #authForm label {
+  color: #aab8ca;
+}
+
+body.light #authForm input {
+  background: #090e17;
+  color: #dce4ef;
+  border-color: #29394e;
+}
+
+body.light #authForm input::placeholder {
+  color: #7f8da1;
+}
+
+body.light #authSubmitBtn {
+  background: #b38b66;
+  color: #fff;
+}
+
+body.light .google-auth-btn {
+  background: #192536;
+  border-color: #29394e;
+  color: #dce4ef;
+}
+
+body.light #authMessage {
+  color: #d3a477;
+}
+
+/* MOBİL */
+
+@media (max-width: 480px) {
+  .auth-modal {
+    padding: 12px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    padding: 28px 20px;
+    border-radius: 19px;
+  }
+
+  .auth-card h2 {
+    font-size: 23px;
+  }
+
+  .auth-mascot {
+    font-size: 45px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal,
+  .auth-card {
+    animation: none;
+  }
 }
