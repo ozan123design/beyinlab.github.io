@@ -1,57 +1,459 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101426">
-  <meta name="description" content="BeyinLab - Sudoku, 2048, hafıza, kelime ve online düello oyunları. Zekanı keşfet!">
-  <title>BeyinLab | Zeka Oyunları</title>
+  <meta name="theme-color" content="#0b0913">
+  <meta name="description" content="BeyinLab - Zeka oyunları, Sudoku, 2048, hafıza oyunları ve arkadaşlarınla online düello.">
+  <title>BeyinLab | Zihninin Oyun Alanı</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
+  <!-- ÜST MENÜ -->
   <header class="topbar">
-    <a class="brand" href="#" aria-label="BeyinLab ana sayfa"><span class="brand-mark">B</span> Beyin<span>Lab</span></a>
-    <nav><a href="#oyunlar">Oyunlar</a><a href="duello.html">Düello</a><a href="#hakkinda">Hakkında</a></nav>
-    <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">☼</button>
+
+    <a class="brand" href="#" aria-label="BeyinLab ana sayfa">
+
+      <span class="brand-mark">
+        <svg viewBox="0 0 64 64" fill="none"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round">
+
+          <path d="M31 12C25 3 13 9 14 18C5 19 6 33 13 36C7 45 16 55 25 51C28 59 36 58 39 51C49 56 58 46 51 37C60 29 54 18 47 18C47 8 36 5 31 12Z"/>
+          <path d="M31 12V52"/>
+          <path d="M19 20C26 20 27 27 23 31"/>
+          <path d="M13 36C22 33 26 39 24 45"/>
+          <path d="M47 20C39 20 37 27 41 31"/>
+          <path d="M51 37C43 34 38 40 41 46"/>
+          <path d="M25 14C22 20 28 23 31 23"/>
+          <path d="M39 14C42 20 36 23 31 23"/>
+
+        </svg>
+      </span>
+
+      <span class="brand-name">BEYİN<span>LAB</span></span>
+
+    </a>
+
+    <nav class="main-nav">
+      <a href="#">Ana Sayfa</a>
+      <a href="#oyunlar">Oyunlar</a>
+      <a href="duello.html">Düello</a>
+      <a href="#hakkinda">Hakkında</a>
+    </nav>
+
+    <div class="header-actions">
+
+      <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">
+        ☼
+      </button>
+
+      <a href="#uyelik" class="login-link">Giriş Yap</a>
+
+    </div>
+
   </header>
 
+
   <main>
+
+    <!-- HERO ALANI -->
     <section class="hero">
+
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> ZİHNİNİ HAREKETE GEÇİR</div>
-        <h1>Biraz düşün.<br><em>Çok eğlen.</em></h1>
-        <p>Günlük zeka egzersizlerine hazır mısın? Sevdiğin oyunu seç veya arkadaşınla canlı düelloda yarış.</p>
-        <div class="hero-actions">
-          <a class="primary-btn" href="#oyunlar">Oyunları keşfet <span>↘</span></a>
-          <a class="primary-btn" href="duello.html">Beyin Düellosu (Online) <span>⚔</span></a>
+
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          ZİHNİNİ HAREKETE GEÇİR
         </div>
+
+        <h1>
+          Biraz düşün.<br>
+          <em>Çok eğlen.</em>
+        </h1>
+
+        <p>
+          Zekanı keşfet, hafızanı güçlendir ve yeni meydan okumalarla
+          kendini geliştir. BeyinLab'de her gün yeni bir oyun seni bekliyor.
+        </p>
+
+        <div class="hero-actions">
+
+          <a class="primary-btn" href="#oyunlar">
+            Oyunları Keşfet
+            <span>↗</span>
+          </a>
+
+          <a class="secondary-btn" href="duello.html">
+            <span>⚔</span>
+            Online Düello
+          </a>
+
+        </div>
+
+        <div class="hero-features">
+
+          <div>
+            <strong>05+</strong>
+            <small>Oyun</small>
+          </div>
+
+          <span class="feature-divider"></span>
+
+          <div>
+            <strong>Ücretsiz</strong>
+            <small>Oynama deneyimi</small>
+          </div>
+
+          <span class="feature-divider"></span>
+
+          <div>
+            <strong>7/24</strong>
+            <small>Eğlence</small>
+          </div>
+
+        </div>
+
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orb orb-one"></div><div class="orb orb-two"></div>
-        <div class="brain-card"><div class="brain-symbol">✣</div><div class="brain-lines"></div><strong>THINK<br>SMARTER</strong><small>BEYINLAB / 001</small></div>
-        <div class="float-tile tile-a">9</div><div class="float-tile tile-b">+</div><div class="float-tile tile-c">?</div>
+
+
+      <!-- BEYİN İLLÜSTRASYONU -->
+      <div class="hero-art">
+
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+
+        <div class="brain-card">
+
+          <div class="brain-logo-large">
+
+            <svg viewBox="0 0 64 64" fill="none"
+              stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+
+              <path d="M31 12C25 3 13 9 14 18C5 19 6 33 13 36C7 45 16 55 25 51C28 59 36 58 39 51C49 56 58 46 51 37C60 29 54 18 47 18C47 8 36 5 31 12Z"/>
+              <path d="M31 12V52"/>
+              <path d="M19 20C26 20 27 27 23 31"/>
+              <path d="M13 36C22 33 26 39 24 45"/>
+              <path d="M47 20C39 20 37 27 41 31"/>
+              <path d="M51 37C43 34 38 40 41 46"/>
+              <path d="M25 14C22 20 28 23 31 23"/>
+              <path d="M39 14C42 20 36 23 31 23"/>
+
+            </svg>
+
+          </div>
+
+          <div class="brain-lines"></div>
+
+          <strong>THINK<br>SMARTER.</strong>
+
+          <small>BEYİNLAB / 001</small>
+
+        </div>
+
+        <div class="float-tile tile-a">9</div>
+        <div class="float-tile tile-b">+</div>
+        <div class="float-tile tile-c">?</div>
+
+        <div class="art-label">
+          <span></span>
+          YOUR BRAIN. YOUR GAME.
+        </div>
+
       </div>
+
     </section>
 
+
+    <!-- OYUNLAR -->
     <section class="section" id="oyunlar">
-      <div class="section-heading"><div><div class="eyebrow">OYUN KÜTÜPHANESİ</div><h2>Bugün ne oynuyoruz?</h2></div><span class="game-count">05 OYUN</span></div>
-      <div class="game-grid">
-        <button class="game-card" data-game="sudoku"><span class="game-icon purple">▦</span><span class="game-tag">MANTIK</span><strong>Sudoku</strong><small>9×9 sayı bulmacası</small><span class="card-arrow">↗</span></button>
-        <button class="game-card" data-game="2048"><span class="game-icon orange">²</span><span class="game-tag">SAYILAR</span><strong>2048</strong><small>Aynı sayıları birleştir</small><span class="card-arrow">↗</span></button>
-        <button class="game-card" data-game="memory"><span class="game-icon blue">▧</span><span class="game-tag">HAFIZA</span><strong>Hafıza Kartları</strong><small>Eşleşen çiftleri bul</small><span class="card-arrow">↗</span></button>
-        <button class="game-card" data-game="word"><span class="game-icon green">Aa</span><span class="game-tag">KELİME</span><strong>Kelime Bul</strong><small>Karışık harfleri çöz</small><span class="card-arrow">↗</span></button>
-        <a class="game-card" href="duello.html"><span class="game-icon red">⚔</span><span class="game-tag">CANLI 2P</span><strong>Beyin Düellosu</strong><small>20 soruluk online kapışma</small><span class="card-arrow">↗</span></a>
+
+      <div class="section-heading">
+
+        <div>
+          <div class="eyebrow">OYUN KÜTÜPHANESİ</div>
+          <h2>Bugün ne oynuyoruz?</h2>
+          <p class="section-description">
+            Sana uygun oyunu seç ve zihnini çalıştır.
+          </p>
+        </div>
+
+        <span class="game-count">05 OYUN</span>
+
       </div>
+
+
+      <div class="game-grid">
+
+        <button class="game-card" data-game="sudoku">
+
+          <span class="game-icon purple">▦</span>
+          <span class="game-tag">MANTIK</span>
+          <strong>Sudoku</strong>
+          <small>9×9 sayı bulmacası</small>
+          <span class="card-arrow">↗</span>
+
+        </button>
+
+
+        <button class="game-card" data-game="2048">
+
+          <span class="game-icon orange">²</span>
+          <span class="game-tag">SAYILAR</span>
+          <strong>2048</strong>
+          <small>Aynı sayıları birleştir</small>
+          <span class="card-arrow">↗</span>
+
+        </button>
+
+
+        <button class="game-card" data-game="memory">
+
+          <span class="game-icon blue">▧</span>
+          <span class="game-tag">HAFIZA</span>
+          <strong>Hafıza Kartları</strong>
+          <small>Eşleşen çiftleri bul</small>
+          <span class="card-arrow">↗</span>
+
+        </button>
+
+
+        <button class="game-card" data-game="word">
+
+          <span class="game-icon green">Aa</span>
+          <span class="game-tag">KELİME</span>
+          <strong>Kelime Bul</strong>
+          <small>Karışık harfleri çöz</small>
+          <span class="card-arrow">↗</span>
+
+        </button>
+
+
+        <a class="game-card" href="duello.html">
+
+          <span class="game-icon red">⚔</span>
+          <span class="game-tag">CANLI 2P</span>
+          <strong>Beyin Düellosu</strong>
+          <small>20 soruluk online kapışma</small>
+          <span class="card-arrow">↗</span>
+
+        </a>
+
+      </div>
+
     </section>
 
+
+    <!-- OYUN EKRANI -->
     <section class="play-section hidden" id="playSection">
-      <div class="play-heading"><div><div class="eyebrow">ŞİMDİ OYNUYORSUN</div><h2 id="gameTitle">Sudoku</h2></div><button class="back-btn" id="backBtn">← Oyunlara dön</button></div>
+
+      <div class="play-heading">
+
+        <div>
+          <div class="eyebrow">ŞİMDİ OYNUYORSUN</div>
+          <h2 id="gameTitle">Sudoku</h2>
+        </div>
+
+        <button class="back-btn" id="backBtn">
+          ← Oyunlara dön
+        </button>
+
+      </div>
+
       <div class="game-panel" id="gamePanel"></div>
+
     </section>
 
-    <section class="about" id="hakkinda"><div class="about-symbol">✳</div><div><div class="eyebrow">BEYİNLAB HAKKINDA</div><h2>Küçük molalar,<br>güçlü zihinler.</h2><p>BeyinLab, boş zamanlarını eğlenceli ve düşündürücü bulmacalarla değerlendirebilmen için hazırlanan bağımsız bir oyun platformudur.</p></div></section>
+
+    <!-- ÜYELİK ALANI -->
+    <section class="membership-section" id="uyelik">
+
+      <div class="membership-content">
+
+        <div class="membership-icon">
+
+          <svg viewBox="0 0 64 64" fill="none"
+            stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+
+            <circle cx="32" cy="21" r="12"/>
+            <path d="M10 55C10 42 19 36 32 36C45 36 54 42 54 55"/>
+
+          </svg>
+
+        </div>
+
+        <div class="membership-text">
+
+          <div class="eyebrow">BEYİNLAB TOPLULUĞU</div>
+
+          <h2>Kendi hesabını oluştur.</h2>
+
+          <p>
+            BeyinLab topluluğuna katıl. İlerleyen aşamalarda
+            puanlarını, başarımlarını ve oyun istatistiklerini
+            tek bir yerden takip et.
+          </p>
+
+        </div>
+
+        <div class="membership-actions">
+
+          <a href="#uyelik" class="primary-btn">
+            Yakında
+            <span>↗</span>
+          </a>
+
+          <small>Üyelik sistemi hazırlanıyor.</small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ÖZELLİKLER -->
+    <section class="benefits-section">
+
+      <div class="section-heading centered-heading">
+
+        <div>
+          <div class="eyebrow">NEDEN BEYİNLAB?</div>
+          <h2>Zihnin için küçük bir mola.</h2>
+        </div>
+
+      </div>
+
+      <div class="benefits-grid">
+
+        <div class="benefit-card">
+          <span>🧠</span>
+          <h3>Zihnini geliştir</h3>
+          <p>Farklı bulmacalarla düşünme becerilerini çalıştır.</p>
+        </div>
+
+        <div class="benefit-card">
+          <span>⚡</span>
+          <h3>Kendini zorla</h3>
+          <p>Her oyunda kendi rekorunu geçmeye çalış.</p>
+        </div>
+
+        <div class="benefit-card">
+          <span>⚔</span>
+          <h3>Arkadaşlarınla yarış</h3>
+          <p>Online düelloda kimin daha hızlı olduğunu keşfet.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- HAKKINDA -->
+    <section class="about" id="hakkinda">
+
+      <div class="about-symbol">
+
+        <svg viewBox="0 0 64 64" fill="none"
+          stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+
+          <path d="M31 12C25 3 13 9 14 18C5 19 6 33 13 36C7 45 16 55 25 51C28 59 36 58 39 51C49 56 58 46 51 37C60 29 54 18 47 18C47 8 36 5 31 12Z"/>
+          <path d="M31 12V52"/>
+          <path d="M19 20C26 20 27 27 23 31"/>
+          <path d="M13 36C22 33 26 39 24 45"/>
+          <path d="M47 20C39 20 37 27 41 31"/>
+          <path d="M51 37C43 34 38 40 41 46"/>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <div class="eyebrow">BEYİNLAB HAKKINDA</div>
+
+        <h2>Küçük molalar,<br>güçlü zihinler.</h2>
+
+        <p>
+          BeyinLab, boş zamanlarını eğlenceli ve düşündürücü
+          bulmacalarla değerlendirebilmen için hazırlanan
+          bağımsız bir oyun platformudur.
+        </p>
+
+      </div>
+
+    </section>
+
   </main>
-  <footer><a class="brand" href="#"><span class="brand-mark">B</span> Beyin<span>Lab</span></a><span>© <span id="year"></span> BeyinLab. Zihnini canlı tut.</span></footer>
+
+
+  <!-- ALT MENÜ -->
+  <footer>
+
+    <a class="brand" href="#" aria-label="BeyinLab ana sayfa">
+
+      <span class="brand-mark">
+        <svg viewBox="0 0 64 64" fill="none"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round">
+
+          <path d="M31 12C25 3 13 9 14 18C5 19 6 33 13 36C7 45 16 55 25 51C28 59 36 58 39 51C49 56 58 46 51 37C60 29 54 18 47 18C47 8 36 5 31 12Z"/>
+          <path d="M31 12V52"/>
+          <path d="M19 20C26 20 27 27 23 31"/>
+          <path d="M13 36C22 33 26 39 24 45"/>
+          <path d="M47 20C39 20 37 27 41 31"/>
+          <path d="M51 37C43 34 38 40 41 46"/>
+
+        </svg>
+      </span>
+
+      <span class="brand-name">BEYİN<span>LAB</span></span>
+
+    </a>
+
+    <span>© <span id="year"></span> BeyinLab. Zihnini canlı tut.</span>
+
+  </footer>
+
+
+  <!-- MOBİL ALT NAVİGASYON -->
+  <nav class="mobile-nav">
+
+    <a href="#" class="mobile-nav-item active">
+      <span>⌂</span>
+      <small>Ana Sayfa</small>
+    </a>
+
+    <a href="#oyunlar" class="mobile-nav-item">
+      <span>▦</span>
+      <small>Oyunlar</small>
+    </a>
+
+    <a href="duello.html" class="mobile-nav-item">
+      <span>⚔</span>
+      <small>Düello</small>
+    </a>
+
+    <a href="#uyelik" class="mobile-nav-item">
+      <span>♙</span>
+      <small>Hesabım</small>
+    </a>
+
+  </nav>
+
+
   <script src="app.js"></script>
+
 </body>
 </html>
