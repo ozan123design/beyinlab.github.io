@@ -15,48 +15,78 @@
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="platform.css">
 
-  <style id="pt-cool-monkey-style">
+  <style id="pt-gorilla-trio-style">
     .monkey-stage {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .monkey-character.pt-cool-monkey {
-      width: clamp(118px, 18vw, 158px);
-      height: clamp(118px, 18vw, 158px);
+    .gorilla-trio {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(8px, 2vw, 18px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .gorilla-btn {
       padding: 6px;
-      border: 2px solid rgba(55, 234, 255, 0.65);
-      border-radius: 34px;
-      background: radial-gradient(circle at 30% 22%, #294173, #0b1224 76%);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), 0 0 28px rgba(55, 234, 255, 0.28);
+      border-radius: 28px;
       cursor: pointer;
       display: grid;
       place-items: center;
-      animation: ptMonkeyBob 2.8s ease-in-out infinite;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
     }
 
-    .monkey-character.pt-cool-monkey:hover {
+    .gorilla-btn.side {
+      width: clamp(78px, 12vw, 108px);
+      height: clamp(78px, 12vw, 108px);
+      border: 2px solid rgba(155, 92, 255, 0.55);
+      background: radial-gradient(circle at 30% 22%, #241b3d, #0a0e1d 78%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(155, 92, 255, 0.22);
+    }
+
+    .gorilla-btn.left {
+      animation: ptGorillaLeft 3.1s ease-in-out infinite;
+    }
+
+    .gorilla-btn.right {
+      animation: ptGorillaRight 3.1s ease-in-out infinite;
+    }
+
+    .gorilla-btn.center {
+      width: clamp(118px, 18vw, 156px);
+      height: clamp(118px, 18vw, 156px);
+      border: 2px solid rgba(55, 234, 255, 0.78);
+      border-radius: 34px;
+      background: radial-gradient(circle at 30% 20%, #2a3347, #070910 76%);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62), 0 0 30px rgba(55, 234, 255, 0.3);
+      animation: ptGorillaCenter 2.6s ease-in-out infinite;
+    }
+
+    .gorilla-btn:hover {
       border-color: #ff3cac;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 34px rgba(255, 60, 172, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 60, 172, 0.45);
     }
 
-    .monkey-character.pt-cool-monkey.pop {
-      animation: ptMonkeyPop 0.55s cubic-bezier(0.2, 1.35, 0.3, 1);
+    .gorilla-btn.pop {
+      animation: ptGorillaPop 0.55s cubic-bezier(0.2, 1.35, 0.3, 1);
     }
 
-    .monkey-character.pt-cool-monkey svg {
+    .gorilla-btn svg {
       width: 100%;
       height: 100%;
       display: block;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
     }
 
-    .pt-monkey-pulse {
+    .pt-gorilla-pulse {
       position: fixed;
       pointer-events: none;
       z-index: 9998;
@@ -66,35 +96,45 @@
       border: 3px solid #37eaff;
       box-shadow: 0 0 18px #37eaff, inset 0 0 12px #ff3cac;
       transform: translate(-50%, -50%) scale(0.3);
-      animation: ptMonkeyPulse 0.65s ease-out forwards;
+      animation: ptGorillaPulse 0.65s ease-out forwards;
     }
 
-    .pt-monkey-spark {
+    .pt-gorilla-spark {
       position: fixed;
       pointer-events: none;
       z-index: 9999;
       font-size: 20px;
       transform: translate(-50%, -50%);
-      animation: ptMonkeySpark 0.85s ease-out forwards;
+      animation: ptGorillaSpark 0.85s ease-out forwards;
     }
 
-    @keyframes ptMonkeyBob {
-      0%, 100% { transform: translateY(0) rotate(-2deg); }
-      50% { transform: translateY(-10px) rotate(2.5deg); }
+    @keyframes ptGorillaCenter {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
     }
 
-    @keyframes ptMonkeyPop {
+    @keyframes ptGorillaLeft {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    @keyframes ptGorillaRight {
+      0%, 100% { transform: translateY(-6px) rotate(4deg); }
+      50% { transform: translateY(0) rotate(-2deg); }
+    }
+
+    @keyframes ptGorillaPop {
       0% { transform: scale(1) rotate(0deg); }
       40% { transform: scale(1.18) rotate(-8deg); }
       75% { transform: scale(0.95) rotate(6deg); }
       100% { transform: scale(1) rotate(0deg); }
     }
 
-    @keyframes ptMonkeyPulse {
+    @keyframes ptGorillaPulse {
       to { transform: translate(-50%, -50%) scale(5.5); opacity: 0; }
     }
 
-    @keyframes ptMonkeySpark {
+    @keyframes ptGorillaSpark {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.75); }
       100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 62px)) scale(1.25) rotate(16deg); }
     }
@@ -105,7 +145,7 @@
 
 <header class="topbar">
   <a class="brand" href="#">
-    <span class="brand-monkey">🕶️</span>
+    <span class="brand-monkey">🦍</span>
     <span>play<span class="brand-color">troop</span><small>LET'S PLAY!</small></span>
   </a>
 
@@ -184,27 +224,67 @@
 
       <div class="monkey-stage">
         <div class="monkey-shadow"></div>
-        <button id="ptCoolMonkey" class="monkey-character pt-cool-monkey" type="button" title="Havalı Maymun" aria-label="Havalı Maymun">
-          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="64" r="15" fill="#8b5a2b"/>
-            <circle cx="24" cy="64" r="8" fill="#d9a066"/>
-            <circle cx="96" cy="64" r="15" fill="#8b5a2b"/>
-            <circle cx="96" cy="64" r="8" fill="#d9a066"/>
 
-            <ellipse cx="60" cy="63" rx="34" ry="37" fill="#9c6633"/>
-            <path d="M35 68 Q35 48 60 52 Q85 48 85 68 Q85 93 60 95 Q35 93 35 68 Z" fill="#e5b47c"/>
-            <path d="M44 79 Q60 90 76 78" fill="none" stroke="#3b2110" stroke-width="3.5" stroke-linecap="round"/>
+        <div class="gorilla-trio" aria-label="PlayTroop Goril Ekibi">
+          <!-- SOL GORİL -->
+          <button class="gorilla-btn side left pt-gorilla" type="button" title="Sol Koruma Gorili" aria-label="Sol Koruma Gorili">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="22" cy="64" r="14" fill="#232938"/>
+              <circle cx="22" cy="64" r="7" fill="#465169"/>
+              <circle cx="98" cy="64" r="14" fill="#232938"/>
+              <circle cx="98" cy="64" r="7" fill="#465169"/>
+              <ellipse cx="60" cy="63" rx="35" ry="37" fill="#181c26"/>
+              <path d="M34 69 Q34 49 60 53 Q86 49 86 69 Q86 94 60 96 Q34 94 34 69 Z" fill="#4c556b"/>
+              <path d="M44 81 Q60 89 76 81" fill="none" stroke="#11141c" stroke-width="3.6" stroke-linecap="round"/>
+              <rect x="27" y="43" width="30" height="19" rx="5" fill="#090c14" stroke="#9b5cff" stroke-width="2.2"/>
+              <rect x="63" y="43" width="30" height="19" rx="5" fill="#090c14" stroke="#9b5cff" stroke-width="2.2"/>
+              <line x1="57" y1="50" x2="63" y2="50" stroke="#9b5cff" stroke-width="3"/>
+              <polygon points="32,46 40,46 35,59 29,59" fill="#ffffff" opacity="0.45"/>
+              <polygon points="68,46 76,46 71,59 65,59" fill="#ffffff" opacity="0.45"/>
+            </svg>
+          </button>
 
-            <rect x="27" y="42" width="31" height="21" rx="6" fill="#090d18" stroke="#37eaff" stroke-width="2.4"/>
-            <rect x="62" y="42" width="31" height="21" rx="6" fill="#090d18" stroke="#37eaff" stroke-width="2.4"/>
-            <line x1="58" y1="49" x2="62" y2="49" stroke="#37eaff" stroke-width="3"/>
-            <line x1="20" y1="48" x2="27" y2="49" stroke="#37eaff" stroke-width="2.5"/>
-            <line x1="93" y1="49" x2="100" y2="48" stroke="#37eaff" stroke-width="2.5"/>
+          <!-- ORTA SİYAH HAVALI GORİL -->
+          <button id="ptAlphaGorilla" class="gorilla-btn center pt-gorilla" type="button" title="Alfa Siyah Goril" aria-label="Alfa Siyah Goril">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="64" r="15" fill="#151821"/>
+              <circle cx="20" cy="64" r="8" fill="#323847"/>
+              <circle cx="100" cy="64" r="15" fill="#151821"/>
+              <circle cx="100" cy="64" r="8" fill="#323847"/>
+              <path d="M26 42 Q60 15 94 42 Q98 62 92 86 Q60 105 28 86 Q22 62 26 42 Z" fill="#0d0f14"/>
+              <path d="M33 69 Q33 49 60 53 Q87 49 87 69 Q87 95 60 97 Q33 95 33 69 Z" fill="#3d4352"/>
+              <circle cx="51" cy="72" r="4" fill="#161922"/>
+              <circle cx="69" cy="72" r="4" fill="#161922"/>
+              <path d="M43 83 Q60 93 77 82" fill="none" stroke="#0b0d12" stroke-width="4" stroke-linecap="round"/>
+              <rect x="24" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
+              <rect x="63" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
+              <line x1="57" y1="48" x2="63" y2="48" stroke="#37eaff" stroke-width="3.2"/>
+              <line x1="18" y1="47" x2="24" y2="48" stroke="#37eaff" stroke-width="2.5"/>
+              <line x1="96" y1="48" x2="102" y2="47" stroke="#37eaff" stroke-width="2.5"/>
+              <polygon points="30,43 41,43 34,59 27,59" fill="#37eaff" opacity="0.55"/>
+              <polygon points="69,43 80,43 73,59 66,59" fill="#ff3cac" opacity="0.45"/>
+            </svg>
+          </button>
 
-            <polygon points="32,45 41,45 35,60 29,60" fill="#ffffff" opacity="0.58"/>
-            <polygon points="67,45 76,45 70,60 64,60" fill="#ffffff" opacity="0.58"/>
-          </svg>
-        </button>
+          <!-- SAĞ GORİL -->
+          <button class="gorilla-btn side right pt-gorilla" type="button" title="Sağ Koruma Gorili" aria-label="Sağ Koruma Gorili">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="22" cy="64" r="14" fill="#232938"/>
+              <circle cx="22" cy="64" r="7" fill="#465169"/>
+              <circle cx="98" cy="64" r="14" fill="#232938"/>
+              <circle cx="98" cy="64" r="7" fill="#465169"/>
+              <ellipse cx="60" cy="63" rx="35" ry="37" fill="#181c26"/>
+              <path d="M34 69 Q34 49 60 53 Q86 49 86 69 Q86 94 60 96 Q34 94 34 69 Z" fill="#4c556b"/>
+              <path d="M44 81 Q60 89 76 81" fill="none" stroke="#11141c" stroke-width="3.6" stroke-linecap="round"/>
+              <rect x="27" y="43" width="30" height="19" rx="5" fill="#090c14" stroke="#ff3cac" stroke-width="2.2"/>
+              <rect x="63" y="43" width="30" height="19" rx="5" fill="#090c14" stroke="#ff3cac" stroke-width="2.2"/>
+              <line x1="57" y1="50" x2="63" y2="50" stroke="#ff3cac" stroke-width="3"/>
+              <polygon points="32,46 40,46 35,59 29,59" fill="#ffffff" opacity="0.45"/>
+              <polygon points="68,46 76,46 71,59 65,59" fill="#ffffff" opacity="0.45"/>
+            </svg>
+          </button>
+        </div>
+
         <div class="monkey-caption">HEY, OYUNCU!</div>
       </div>
 
@@ -454,7 +534,7 @@
 
     <div class="profile-card">
 
-      <div class="profile-avatar">🐵</div>
+      <div class="profile-avatar">🦍</div>
 
       <div class="profile-info">
 
@@ -553,7 +633,7 @@
 <footer>
 
   <a class="brand footer-brand" href="#">
-    <span class="brand-monkey">🐵</span>
+    <span class="brand-monkey">🦍</span>
     <span>
       play<span class="brand-color">troop</span>
       <small>LET'S PLAY!</small>
@@ -602,7 +682,7 @@
       ×
     </button>
 
-    <div class="auth-mascot">🐵</div>
+    <div class="auth-mascot">🦍</div>
 
     <h2>Oyuncu kulübüne katıl!</h2>
 
@@ -668,34 +748,36 @@
 
 <script>
 (function () {
-  const btn = document.getElementById('ptCoolMonkey');
-  if (!btn) return;
+  const buttons = document.querySelectorAll('.pt-gorilla');
+  if (!buttons.length) return;
 
-  btn.addEventListener('click', (e) => {
-    btn.classList.remove('pop');
-    void btn.offsetWidth;
-    btn.classList.add('pop');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      btn.classList.remove('pop');
+      void btn.offsetWidth;
+      btn.classList.add('pop');
 
-    const rect = btn.getBoundingClientRect();
-    const x = e.clientX || (rect.left + rect.width / 2);
-    const y = e.clientY || (rect.top + rect.height / 2);
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX || (rect.left + rect.width / 2);
+      const y = e.clientY || (rect.top + rect.height / 2);
 
-    const pulse = document.createElement('div');
-    pulse.className = 'pt-monkey-pulse';
-    pulse.style.left = x + 'px';
-    pulse.style.top = y + 'px';
-    document.body.appendChild(pulse);
-    setTimeout(() => pulse.remove(), 700);
+      const pulse = document.createElement('div');
+      pulse.className = 'pt-gorilla-pulse';
+      pulse.style.left = x + 'px';
+      pulse.style.top = y + 'px';
+      document.body.appendChild(pulse);
+      setTimeout(() => pulse.remove(), 700);
 
-    ['🕶️', '⚡', '✨', '🔥'].forEach((ic, i) => {
-      const sp = document.createElement('div');
-      sp.className = 'pt-monkey-spark';
-      sp.textContent = ic;
-      sp.style.left = x + 'px';
-      sp.style.top = y + 'px';
-      sp.style.setProperty('--dx', ((i - 1.5) * 32) + 'px');
-      document.body.appendChild(sp);
-      setTimeout(() => sp.remove(), 900);
+      ['🦍', '🕶️', '⚡', '🔥'].forEach((ic, i) => {
+        const sp = document.createElement('div');
+        sp.className = 'pt-gorilla-spark';
+        sp.textContent = ic;
+        sp.style.left = x + 'px';
+        sp.style.top = y + 'px';
+        sp.style.setProperty('--dx', ((i - 1.5) * 32) + 'px');
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 900);
+      });
     });
   });
 })();
