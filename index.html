@@ -224,6 +224,59 @@
   </nav>
 
   <script src="app.js"></script>
+  
+<div id="authModal" class="auth-modal" hidden>
+  <div class="auth-card">
+
+    <button id="authCloseBtn" type="button">×</button>
+
+    <h2>BeyinLab'a Katıl</h2>
+    <p>Zihnini geliştir, puanlarını biriktir!</p>
+
+    <div class="auth-tabs">
+      <button id="authLoginTab" class="active" type="button">
+        Giriş Yap
+      </button>
+
+      <button id="authRegisterTab" type="button">
+        Kayıt Ol
+      </button>
+    </div>
+
+    <form id="authForm">
+      <input
+        id="authEmail"
+        type="email"
+        placeholder="E-posta adresin"
+        required
+      >
+
+      <input
+        id="authPassword"
+        type="password"
+        placeholder="Şifren (en az 6 karakter)"
+        minlength="6"
+        required
+      >
+
+      <button id="authSubmitBtn" type="submit">
+        Giriş Yap
+      </button>
+    </form>
+
+    <button id="googleAuthBtn" type="button">
+      Google ile devam et
+    </button>
+
+    <p id="authMessage" role="status"></p>
+
+  </div>
+</div>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
+
   <script src="extras.js"></script>
 </body>
 </html>
