@@ -80,6 +80,7 @@
     completed = false;
 
     playSection.classList.remove("hidden");
+    if (playSection.requestFullscreen && !document.fullscreenElement) playSection.requestFullscreen().catch(() => {});
     gameTitle.textContent =
       name === "minesweeper" ? "Mayın Tarlası" : "Nonogram";
 
