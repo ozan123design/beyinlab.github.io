@@ -1885,3 +1885,52 @@ body.light .mobile-nav {
   0%, 100% { transform: translateY(0) rotate(-5deg); }
   50% { transform: translateY(-8px) rotate(5deg); }
 }
+
+/* =====================================================
+   PLAYTROOP YENI OYUN KATALOGU + TAM EKRAN OYUN MODU
+===================================================== */
+.pt-game-tools { display:flex; flex-direction:column; gap:14px; margin:24px 0 30px; }
+.pt-category-filters { display:flex; gap:9px; overflow-x:auto; padding:2px 1px 8px; scrollbar-width:thin; }
+.pt-filter { flex:0 0 auto; padding:10px 15px; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text-2); font:700 12px 'DM Sans',sans-serif; cursor:pointer; transition:.2s; }
+.pt-filter:hover,.pt-filter.active { background:var(--orange); border-color:var(--orange); color:#21180f; }
+.pt-search-wrap { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 15px; border:1px solid var(--border); border-radius:13px; background:var(--surface); color:var(--muted); }
+.pt-search-wrap span { font-size:24px; }
+.pt-game-search { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--text); font:500 14px 'DM Sans',sans-serif; }
+.pt-category-block { margin:32px 0 42px; }
+.pt-category-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; margin:0 0 17px; padding-bottom:13px; border-bottom:1px solid var(--border); }
+.pt-category-heading h3 { margin:0; color:var(--text); font:800 clamp(19px,2.4vw,25px) 'Outfit',sans-serif; }
+.pt-category-heading p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.pt-category-heading > span { flex:0 0 auto; padding:6px 10px; border:1px solid var(--border); border-radius:30px; color:var(--muted); font-size:11px; font-weight:800; }
+.pt-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; align-items:stretch; }
+.pt-category-grid > .game-card { width:100%; min-width:0; min-height:230px; height:100%; margin:0; text-decoration:none; }
+.game-card[hidden],.pt-category-block[hidden] { display:none !important; }
+.game-arcade-item { border-top:3px solid #37eaff !important; }
+.pt-sound-toggle { margin-left:auto; padding:10px 14px; border:1px solid var(--border); border-radius:11px; background:var(--surface-2); color:var(--text); font:800 12px 'DM Sans',sans-serif; cursor:pointer; }
+
+/* Oyun açıkken sayfa yerine oyun ekranı görünür. */
+#playSection:not(.hidden) { position:fixed; inset:0; z-index:1000; width:100%; height:100vh; height:100dvh; max-width:none; margin:0; padding:clamp(10px,2vw,24px); overflow:auto; background:radial-gradient(circle at 50% 0%,#1b2a4b 0%,#080d19 62%); }
+#playSection .play-top { max-width:1200px; margin:0 auto 12px; }
+#playSection .game-panel { width:min(1200px,100%); min-height:calc(100% - 65px); margin:0 auto; padding:clamp(12px,2vw,24px); border-radius:20px; display:flex; flex-direction:column; }
+#playSection #gameTitle { flex:0 0 auto; margin:0 0 12px; font-size:clamp(20px,3vw,28px); }
+#playSection #gamePanel { flex:1 1 auto; width:100%; min-height:0; overflow:auto; overscroll-behavior:contain; }
+body.game-is-open { overflow:hidden; }
+#gamePanel canvas { max-width:100%; touch-action:pan-y; }
+#gamePanel button { touch-action:manipulation; }
+
+@media(max-width:920px) { .pt-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; } }
+@media(max-width:560px) {
+  .pt-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .pt-category-block { margin:25px 0 32px; }
+  .pt-category-heading { align-items:flex-start; }
+  .pt-category-heading p { max-width:230px; line-height:1.45; }
+  .pt-category-heading > span { font-size:10px; padding:5px 8px; }
+  .pt-category-grid > .game-card { min-height:190px !important; padding:13px !important; border-radius:15px !important; gap:8px !important; }
+  .pt-category-grid .game-card-title { font-size:15px !important; }
+  .pt-category-grid .game-card-desc { font-size:11px !important; }
+  .pt-category-grid .game-illustration { width:42px !important; height:42px !important; font-size:22px !important; }
+  #playSection:not(.hidden) { padding:8px; }
+  #playSection .game-panel { min-height:calc(100% - 54px); padding:12px; border-radius:14px; }
+  #playSection .play-top { gap:8px; }
+  #playSection .back-btn,#ptSoundToggle { padding:9px 10px; font-size:11px; }
+}
+#oyunlar .game-grid { display:block !important; width:100%; }
