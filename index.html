@@ -1,27 +1,28 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ff7500">
-  <meta name="description" content="PlayTroop: Eğlenceli mini oyunlar, zeka oyunları ve arkadaşlarınla çevrim içi düellolar.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111126">
+  <meta name="description" content="PlayTroop - Mini oyunlar, zeka oyunları ve arkadaşlarınla çevrim içi düellolar.">
 
-  <title>PlayTroop | Oyna, Eğlen, Yarış!</title>
+  <title>PlayTroop – Oyna. Eğlen. Kazan!</title>
 
+  <!-- Yazı tipleri -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <!-- Tasarım dosyaları -->
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="auth.css">
 </head>
 
 <body>
 
+  <!-- HEADER -->
   <header class="topbar">
-
     <a class="brand" href="#">
       <span class="brand-mark">🐒</span>
       <span>PLAY<span class="brand-accent">TROOP</span></span>
@@ -31,101 +32,94 @@
       <a href="#oyunlar">Oyunlar</a>
       <a href="duello.html">Düello</a>
       <a href="#profil">Profilim</a>
-      <a href="#hakkinda">Hakkında</a>
+      <a href="#hakkinda">Hakkımızda</a>
     </nav>
 
     <div class="header-actions">
-
       <div class="auth-actions">
-
-        <button id="authOpenBtn" type="button">
-          Giriş Yap / Kayıt Ol
-        </button>
+        <button id="authOpenBtn" type="button">Giriş Yap / Kayıt Ol</button>
 
         <div id="authUserArea" hidden>
           <span id="authUserLabel"></span>
-          <button id="authLogoutBtn" type="button">
-            Çıkış Yap
-          </button>
+          <button id="authLogoutBtn" type="button">Çıkış Yap</button>
         </div>
-
       </div>
 
-      <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">
-        ☼
-      </button>
+      <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">☼</button>
 
       <a class="header-play" href="#oyunlar">
-        Hemen oyna <span>↗</span>
+        OYNA <span>↗</span>
       </a>
-
     </div>
-
   </header>
 
   <main>
 
+    <!-- HERO -->
     <section class="hero">
 
       <div class="hero-copy">
 
         <div class="eyebrow">
           <span class="pulse"></span>
-          OYNA, EĞLEN, YARIŞ!
+          PLAYTROOP EVRENİNE HOŞ GELDİN!
         </div>
 
-        <h1>Her gün yeni bir <em>eğlence.</em></h1>
+        <h1>
+          Sıkılmaya<br>
+          <span class="hero-highlight">yer yok!</span>
+        </h1>
 
         <p>
-          Oyna, düşün, keşfet. Eğlenceli mini oyunlarla keyifli vakit geçir, arkadaşlarınla yarış ve kendi rekorlarını kır.
+          Bir oyun seç, eğlenceye dal! Zekanı test et, rekorlarını kır,
+          arkadaşlarına meydan oku. PlayTroop'ta eğlence hiç bitmez.
         </p>
 
         <div class="hero-actions">
-
           <a class="primary-btn" href="#oyunlar">
-            Oyunları keşfet <span>↘</span>
+            HEMEN OYNA <span>→</span>
           </a>
 
           <a class="secondary-btn" href="duello.html">
-            ⚔ Arkadaşınla yarış
+            ⚔ DÜELLOYA KATIL
           </a>
-
         </div>
 
         <div class="hero-proof">
-          <span class="proof-icon">✦</span>
-          <span>Her gün yeni bir oyun ve meydan okuma</span>
+          <span>⚡</span>
+          Her gün yeni oyunlar, yeni heyecanlar!
         </div>
 
       </div>
 
-      <div class="hero-art" aria-hidden="true">
-
+      <div class="hero-art" aria-label="PlayTroop maskotu">
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
 
         <div class="hero-brain">
           <div class="brain-glow">🐒</div>
-          <strong>PLAY<br>BEYOND.</strong>
-          <small>PLAYTROOP / 001</small>
+          <strong>LET'S<br>PLAY!</strong>
+          <small>PLAYTROOP CLUB</small>
         </div>
 
-        <span class="floating-symbol symbol-one">9</span>
+        <span class="floating-symbol symbol-one">2048</span>
         <span class="floating-symbol symbol-two">+</span>
         <span class="floating-symbol symbol-three">?</span>
         <span class="floating-symbol symbol-four">✦</span>
-
       </div>
+
+      <div class="hero-decoration">PLAY<br>MORE.</div>
 
     </section>
 
+    <!-- İSTATİSTİKLER -->
     <section class="quick-stats">
 
       <div class="quick-stat">
         <span class="stat-icon">🎮</span>
         <div>
-          <strong>05</strong>
-          <small>Oyun</small>
+          <strong>04</strong>
+          <small>Mini oyun</small>
         </div>
       </div>
 
@@ -147,93 +141,97 @@
 
     </section>
 
+    <!-- OYUNLAR -->
     <section class="section" id="oyunlar">
 
       <div class="section-heading">
-
         <div>
-          <div class="eyebrow">OYUN KÜTÜPHANESİ</div>
-          <h2>Bugün ne oynuyoruz?</h2>
+          <div class="eyebrow">🎯 OYUN ALANI</div>
+          <h2>Eğlenceyi <span>seç!</span></h2>
           <p class="section-subtitle">
-            Kendine bir meydan okuma seç.
+            Favori oyununu bul ve kendi rekorunu kır.
           </p>
         </div>
 
-        <span class="game-count">05 OYUN</span>
-
+        <span class="game-count">04 OYUN</span>
       </div>
 
       <div class="game-grid">
 
-        <button class="game-card" data-game="sudoku">
+        <button class="game-card sudoku-card" data-game="sudoku">
           <span class="game-icon purple">▦</span>
-          <span class="game-tag">MANTIK</span>
+          <span class="game-tag">🧠 ZEKA</span>
           <strong>Sudoku</strong>
-          <small>9×9 sayı bulmacası</small>
+          <small>Rakamların gizemini çöz!</small>
           <span class="card-arrow">↗</span>
+          <span class="game-decoration">9×9</span>
         </button>
 
-        <button class="game-card" data-game="2048">
+        <button class="game-card number-card" data-game="2048">
           <span class="game-icon orange">²</span>
-          <span class="game-tag">SAYILAR</span>
+          <span class="game-tag">🔢 SAYILAR</span>
           <strong>2048</strong>
-          <small>Aynı sayıları birleştir</small>
+          <small>Sayıları birleştir, hedefe ulaş!</small>
           <span class="card-arrow">↗</span>
+          <span class="game-decoration">2048</span>
         </button>
 
-        <button class="game-card" data-game="memory">
+        <button class="game-card memory-card" data-game="memory">
           <span class="game-icon blue">▧</span>
-          <span class="game-tag">HAFIZA</span>
+          <span class="game-tag">✨ HAFIZA</span>
           <strong>Hafıza Kartları</strong>
-          <small>Eşleşen çiftleri bul</small>
+          <small>Ne kadar iyi hatırlıyorsun?</small>
           <span class="card-arrow">↗</span>
+          <span class="game-decoration">?</span>
         </button>
 
-        <button class="game-card" data-game="word">
+        <button class="game-card word-card" data-game="word">
           <span class="game-icon green">Aa</span>
-          <span class="game-tag">KELİME</span>
+          <span class="game-tag">🔤 KELİME</span>
           <strong>Kelime Bul</strong>
-          <small>Karışık harfleri çöz</small>
+          <small>Harfleri birleştir, kelimeyi bul!</small>
           <span class="card-arrow">↗</span>
+          <span class="game-decoration">ABC</span>
         </button>
 
         <a class="game-card duel-card" href="duello.html">
           <span class="game-icon red">⚔</span>
-          <span class="game-tag">CANLI 2P</span>
+          <span class="game-tag">🔥 ÇOK OYUNCULU</span>
           <strong>PlayTroop Düellosu</strong>
-          <small>Arkadaşınla kapış</small>
+          <small>Arkadaşına meydan oku!</small>
           <span class="card-arrow">↗</span>
+          <span class="game-decoration">VS</span>
         </a>
 
       </div>
 
     </section>
 
+    <!-- OYUN EKRANI -->
     <section class="play-section hidden" id="playSection">
 
       <div class="play-heading">
-
         <div>
-          <div class="eyebrow">ŞİMDİ OYNUYORSUN</div>
+          <div class="eyebrow">🎮 OYUN ZAMANI</div>
           <h2 id="gameTitle">Sudoku</h2>
         </div>
 
         <button class="back-btn" id="backBtn">
           ← Oyunlara dön
         </button>
-
       </div>
 
       <div class="game-panel" id="gamePanel"></div>
 
     </section>
 
+    <!-- PROFİL -->
     <section class="daily-section" id="profil">
 
       <div class="daily-intro">
-        <div class="eyebrow">SANA ÖZEL</div>
-        <h2>Oyun profilin</h2>
-        <p>Oyunlarını oyna, XP kazan ve günlük serini koru.</p>
+        <div class="eyebrow">🏆 OYUNCU MERKEZİ</div>
+        <h2>Senin <span>profilin!</span></h2>
+        <p>Oyna, XP kazan, seviyeni yükselt ve başarılarını göster.</p>
       </div>
 
       <div class="profile-card">
@@ -264,7 +262,6 @@
         </div>
 
         <div class="profile-stats">
-
           <div>
             <strong id="gamesPlayed">0</strong>
             <span>Oynanan oyun</span>
@@ -279,93 +276,88 @@
             <strong id="bestStreak">0</strong>
             <span>En iyi seri</span>
           </div>
-
         </div>
 
       </div>
 
+      <!-- GÜNLÜK ÖDÜL -->
       <div class="daily-card">
 
         <div class="daily-heading">
-
           <div>
-            <span class="daily-label">GÜNLÜK GÖREV</span>
-            <h3>Bugünün ödülü</h3>
+            <span class="daily-label">🎁 GÜNLÜK SÜRPRİZ</span>
+            <h3>Ödülünü kap!</h3>
           </div>
 
           <span class="reward">+10 XP</span>
-
         </div>
 
-        <p>Bugün PlayTroop'a giriş yap ve günlük ödülünü al.</p>
+        <p>Her gün giriş yap, ödülünü topla ve serini devam ettir.</p>
 
         <button class="claim-btn" id="claimDaily">
-          Günlük ödülü al
+          🎁 ÖDÜLÜMÜ AL
         </button>
 
-        <small id="dailyMessage">
-          Ödül her gün yenilenir.
-        </small>
+        <small id="dailyMessage">Ödül her gün yenilenir.</small>
 
       </div>
 
     </section>
 
+    <!-- DÜELLO BANNER -->
     <section class="challenge-banner">
 
       <div>
+        <span class="eyebrow">⚔ MEYDAN OKUMAYA HAZIR MISIN?</span>
 
-        <span class="eyebrow">MEYDAN OKUMA ZAMANI</span>
-
-        <h2>Arkadaşından daha hızlı düşünebilir misin?</h2>
+        <h2>Arkadaşını yenebilecek misin?</h2>
 
         <p>
-          Online düelloya katıl, soruları cevapla ve arkadaşlarınla yarış.
+          Rakibini bul, düelloya başla ve kimin daha hızlı olduğunu göster!
         </p>
 
         <a href="duello.html" class="primary-btn">
-          Düelloya katıl <span>⚔</span>
+          DÜELLOYA GİR <span>→</span>
         </a>
-
       </div>
 
-      <div class="challenge-art">⚡</div>
+      <div class="challenge-art">🏆</div>
 
     </section>
 
+    <!-- HAKKIMIZDA -->
     <section class="about" id="hakkinda">
 
       <div class="about-symbol">✳</div>
 
       <div>
+        <div class="eyebrow">BİZ KİMİZ?</div>
 
-        <div class="eyebrow">PLAYTROOP HAKKINDA</div>
-
-        <h2>Oyna, eğlen,<br>ekibinle yarış!</h2>
+        <h2>PlayTroop dünyasına<br>hoş geldin!</h2>
 
         <p>
-          PlayTroop, boş zamanlarını eğlenceli mini oyunlarla değerlendirebileceğin, arkadaşlarınla yarışabileceğin ve yeni rekorlar kırabileceğin bağımsız bir oyun platformudur. Her oyun yeni bir eğlence, her gün yeni bir meydan okumadır.
+          PlayTroop; zeka oyunlarını, eğlenceli mini oyunları ve
+          arkadaşlar arası rekabeti bir araya getiren bağımsız
+          bir oyun platformudur. Burada her oyun yeni bir macera,
+          her rekor yeni bir başarıdır.
         </p>
-
       </div>
 
     </section>
 
   </main>
 
+  <!-- FOOTER -->
   <footer>
-
     <a class="brand" href="#">
       <span class="brand-mark">🐒</span>
       <span>PLAY<span class="brand-accent">TROOP</span></span>
     </a>
 
-    <span>
-      © <span id="year"></span> PlayTroop. Oyna, eğlen, yarış!
-    </span>
-
+    <span>© <span id="year"></span> PlayTroop. Oyna. Eğlen. Kazan!</span>
   </footer>
 
+  <!-- MOBİL ALT MENÜ -->
   <nav class="mobile-nav">
 
     <a href="#" class="mobile-nav-item">
@@ -373,7 +365,7 @@
     </a>
 
     <a href="#oyunlar" class="mobile-nav-item">
-      <span>▦</span>Oyunlar
+      <span>🎮</span>Oyunlar
     </a>
 
     <a href="duello.html" class="mobile-nav-item">
@@ -381,33 +373,24 @@
     </a>
 
     <a href="#profil" class="mobile-nav-item">
-      <span>◉</span>Profilim
+      <span>👤</span>Profilim
     </a>
 
   </nav>
 
-  <!-- GİRİŞ VE KAYIT PENCERESİ -->
-
+  <!-- GİRİŞ / KAYIT MODALI -->
   <div id="authModal" class="auth-modal" hidden>
 
     <div class="auth-card">
 
       <button id="authCloseBtn" type="button">×</button>
 
-      <h2>PlayTroop'a Katıl</h2>
-
+      <h2>PlayTroop'a Katıl!</h2>
       <p>Oyna, eğlen, puanlarını biriktir!</p>
 
       <div class="auth-tabs">
-
-        <button id="authLoginTab" class="active" type="button">
-          Giriş Yap
-        </button>
-
-        <button id="authRegisterTab" type="button">
-          Kayıt Ol
-        </button>
-
+        <button id="authLoginTab" class="active" type="button">Giriş Yap</button>
+        <button id="authRegisterTab" type="button">Kayıt Ol</button>
       </div>
 
       <form id="authForm">
@@ -427,9 +410,7 @@
           required
         >
 
-        <button id="authSubmitBtn" type="submit">
-          Giriş Yap
-        </button>
+        <button id="authSubmitBtn" type="submit">Giriş Yap</button>
 
       </form>
 
@@ -443,8 +424,7 @@
 
   </div>
 
-  <!-- JAVASCRIPT DOSYALARI -->
-
+  <!-- JAVASCRIPT -->
   <script src="app.js"></script>
   <script src="extras.js"></script>
   <script type="module" src="auth.js"></script>
