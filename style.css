@@ -1,270 +1,518 @@
 
-/* İLK AÇILIŞ: KOYU TEMA */
+/* =====================================
+   PLAYTROOP - DARK MODERN DESIGN
+   ===================================== */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1020;
+  --bg-secondary: #10182a;
+  --surface: #151f33;
+  --surface-hover: #1b2940;
+
+  --border: #26344d;
+
+  --text: #edf2fa;
+  --text-secondary: #a5b2c7;
+  --muted: #77869e;
+
+  --primary: #718cf0;
+  --primary-hover: #829af5;
+  --primary-soft: #202e50;
+
+  --success: #55b995;
+  --danger: #dc737b;
+  --warning: #d6ad68;
+
+  --shadow: 0 8px 28px rgba(0,0,0,.22);
+}
+
+/* GENEL */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
 body {
-  --bg: #171525;
-  --surface: #252238;
-  --surface-2: #302b43;
-  --ink: #ffffff;
-  --text: #f1edfa;
-  --muted: #d0c9df;
-  --soft-text: #c0b8d1;
-  --line: #403a55;
-
-  background: #171525;
-  color: #ffffff;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  transition: background .25s ease, color .25s ease;
 }
 
-/* Koyu tema yüzeyleri */
-.topbar,
-.quick-stats,
-.profile-card,
-.game-panel {
-  background: #252238;
-  border-color: #403a55;
-  color: #ffffff;
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* HEADER */
+
+header,
+.navbar,
+nav {
+  background: rgba(11,16,32,.96);
+  border-bottom: 1px solid var(--border);
+}
+
+header {
+  position: relative;
+  z-index: 10;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+nav {
+  color: var(--text);
+}
+
+.logo,
 .brand,
-.desktop-nav a,
-.quick-stats b,
-.profile-info h3,
-.level-line {
-  color: #ffffff;
+.site-logo {
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -.5px;
 }
 
-.brand small,
-.quick-stats small,
-.profile-achievements small,
-.progress-label {
-  color: #d0c9df;
+nav a {
+  color: var(--text-secondary);
+  transition: color .2s;
 }
 
-.icon-btn,
-.header-stats span {
-  background: #39324e;
-  color: #ffffff;
+nav a:hover {
+  color: var(--primary);
 }
 
-.login-btn {
-  background: #f47d35;
-  color: #ffffff;
+/* ANA ALAN */
+
+main,
+section {
+  color: var(--text);
 }
 
-/* Koyu temada ana karşılama */
+.container,
+.wrapper {
+  width: min(1120px, calc(100% - 36px));
+  margin-inline: auto;
+}
+
 .hero {
-  background: linear-gradient(120deg, #352b47, #292944);
+  padding: 65px 0 45px;
 }
 
 .hero h1 {
-  color: #ffffff;
+  color: var(--text);
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -1.5px;
 }
 
-.hero h1 em {
-  color: #ffad73;
+.hero p {
+  color: var(--text-secondary);
+  font-size: 16px;
 }
 
-.hero-copy > p,
-.hero-proof {
-  color: #e5deed;
+/* BAŞLIKLAR */
+
+h1, h2, h3, h4 {
+  color: var(--text);
+  line-height: 1.3;
 }
 
-/* Diğer bölümler */
-.section-heading h2,
-.about h2 {
-  color: #ffffff;
+p {
+  color: var(--text-secondary);
 }
 
-.section-heading p,
-.about p {
-  color: #d0c9df;
+.section-title {
+  margin-bottom: 24px;
 }
 
-.daily-card {
-  background: #302a48;
+/* OYUN KARTLARI */
+
+.card,
+.game-card,
+.category-card,
+.play-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: background .2s, border-color .2s, transform .2s;
 }
 
-.daily-text h2 {
-  color: #ffffff;
+.card:hover,
+.game-card:hover,
+.category-card:hover,
+.play-card:hover {
+  background: var(--surface-hover);
+  border-color: #405477;
+  transform: translateY(-3px);
 }
 
-.daily-text p {
-  color: #e0d9ed;
+.card h3,
+.game-card h3,
+.category-card h3 {
+  color: var(--text);
 }
 
-.about {
-  background: #29263e;
+.card p,
+.game-card p,
+.category-card p {
+  color: var(--text-secondary);
 }
 
-.challenge-banner {
-  background: #203e38;
+/* BUTONLAR */
+
+button,
+.btn,
+.primary-btn {
+  transition: background .2s, border-color .2s;
 }
 
-.challenge-banner h2 {
-  color: #ffffff;
+.btn,
+.primary-btn {
+  background: var(--primary);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-weight: 650;
 }
 
-.challenge-banner p {
-  color: #d2e9df;
+.btn:hover,
+.primary-btn:hover {
+  background: var(--primary-hover);
 }
+
+button.secondary,
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button.secondary:hover,
+.btn-secondary:hover {
+  background: var(--surface-hover);
+}
+
+/* OYUN PANELİ */
+
+#gamePanel,
+.game-panel,
+.game-container {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+#gameTitle {
+  color: var(--text);
+}
+
+/* FORM ELEMANLARI */
+
+input,
+select,
+textarea {
+  background: #101a2d;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px 13px;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(113,140,240,.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+/* OYUN İÇİ KARELER */
+
+.cell,
+.tile,
+.game-cell {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cell:hover,
+.game-cell:hover {
+  background: var(--surface-hover);
+}
+
+/* SUDOKU */
+
+.sudoku-grid {
+  background: var(--border);
+  gap: 2px;
+}
+
+.sudoku-grid button {
+  background: #18243a;
+  color: var(--text);
+  border: 0;
+}
+
+.sudoku-grid button.selected {
+  background: #30446c;
+  color: #fff;
+}
+
+.sudoku-grid button.fixed {
+  color: #a9bce9;
+  font-weight: 800;
+}
+
+/* 2048 */
+
+.tile {
+  border-radius: 8px;
+}
+
+/* HAFIZA KARTLARI */
+
+.memory-card {
+  background: #19263c;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.memory-card.flipped,
+.memory-card.matched {
+  background: #263b5c;
+}
+
+/* SKOR VE BİLGİ ALANLARI */
+
+.score,
+.stat,
+.info-box {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.score strong,
+.stat strong {
+  color: var(--text);
+}
+
+/* ETİKETLER */
+
+.badge,
+.tag {
+  background: var(--primary-soft);
+  color: #c3d0fa;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+
+/* FOOTER */
 
 footer {
-  border-color: #403a55;
+  background: #090e1b;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  padding: 30px 16px;
 }
 
-footer p,
-footer > span {
-  color: #d0c9df;
+footer p {
+  color: var(--muted);
 }
 
-/* Renkli oyun kartlarında koyu yazı korunur */
-.game-card {
-  color: #292538;
+/* GEÇİŞLER */
+
+.hidden {
+  display: none !important;
 }
 
-.game-card-title,
-.game-card-desc,
-.game-play {
-  color: #292538;
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
-.game-ribbon {
-  color: #393348;
-  background: rgba(255,255,255,.95);
-}
+/* =====================================
+   GECE MODU
+   body.light sınıfı varsa aktif olur.
+   ===================================== */
 
-/* Profil ilerleme çubuğu */
-.progress-track {
-  background: #45405a;
-}
-
-/* Giriş penceresi okunaklı kalsın */
-.auth-card {
-  background: #ffffff;
-  color: #242238;
-}
-
-/* Açık temaya geçiş */
 body.light {
-  --bg: #f6f7fb;
-  --surface: #ffffff;
-  --surface-2: #f0f1f8;
-  --ink: #242238;
-  --text: #302c40;
-  --muted: #625f70;
-  --soft-text: #777386;
-  --line: #e5e7ef;
+  color-scheme: dark;
 
-  background: #f6f7fb;
-  color: #242238;
+  --bg: #080c16;
+  --bg-secondary: #0d1422;
+  --surface: #111b2c;
+  --surface-hover: #17243a;
+
+  --border: #202d42;
+
+  --text: #dce4f0;
+  --text-secondary: #929fb3;
+  --muted: #697990;
+
+  --primary: #8492c7;
+  --primary-hover: #98a5d7;
+  --primary-soft: #1b2740;
+
+  --success: #65a98f;
+  --danger: #c4777e;
+  --warning: #b99b69;
+
+  --shadow: 0 8px 25px rgba(0,0,0,.28);
 }
 
-body.light .topbar,
-body.light .quick-stats,
-body.light .profile-card,
-body.light .game-panel {
-  background: #ffffff;
-  border-color: #e5e7ef;
-  color: #242238;
+body.light,
+body.light .navbar,
+body.light header,
+body.light nav {
+  background-color: var(--bg);
 }
 
-body.light .brand,
-body.light .desktop-nav a,
-body.light .quick-stats b,
-body.light .profile-info h3,
-body.light .level-line {
-  color: #242238;
+body.light .card,
+body.light .game-card,
+body.light .category-card,
+body.light .play-card,
+body.light #gamePanel,
+body.light .game-panel,
+body.light .game-container {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
 }
 
-body.light .brand small,
-body.light .quick-stats small,
-body.light .profile-achievements small,
-body.light .progress-label {
-  color: #625f70;
+body.light .btn,
+body.light .primary-btn {
+  background: #596b9e;
+  color: #fff;
 }
 
-body.light .hero {
-  background: linear-gradient(120deg, #fff0e8, #eeeaff);
+body.light input,
+body.light select,
+body.light textarea {
+  background: #0d1422;
+  color: var(--text);
+  border-color: var(--border);
 }
 
-body.light .hero h1,
-body.light .section-heading h2,
-body.light .about h2 {
-  color: #242238;
+body.light .sudoku-grid button {
+  background: #111c30;
+  color: var(--text);
 }
 
-body.light .hero h1 em {
-  color: #e96d27;
-}
-
-body.light .hero-copy > p,
-body.light .hero-proof,
-body.light .section-heading p,
-body.light .about p {
-  color: #514b5a;
-}
-
-body.light .daily-card {
-  background: #e9e4ff;
-}
-
-body.light .daily-text h2 {
-  color: #292538;
-}
-
-body.light .daily-text p {
-  color: #514b60;
-}
-
-body.light .about {
-  background: #edf0ff;
-}
-
-body.light .challenge-banner {
-  background: #dff5eb;
-}
-
-body.light .challenge-banner h2 {
-  color: #253c35;
-}
-
-body.light .challenge-banner p {
-  color: #4b6d60;
+body.light .memory-card {
+  background: #17243a;
+  color: var(--text);
 }
 
 body.light footer {
-  border-color: #e5e7ef;
+  background: #070b13;
 }
 
-body.light footer p,
-body.light footer > span {
-  color: #625f70;
+/* =====================================
+   MOBİL UYUMLULUK
+   ===================================== */
+
+@media (max-width: 768px) {
+
+  .container,
+  .wrapper {
+    width: calc(100% - 28px);
+  }
+
+  .hero {
+    padding: 42px 0 30px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero p {
+    font-size: 14px;
+  }
+
+  .card,
+  .game-card,
+  .category-card,
+  .play-card {
+    border-radius: 13px;
+  }
+
+  #gamePanel,
+  .game-panel,
+  .game-container {
+    padding: 14px;
+  }
+
+  button,
+  .btn {
+    max-width: 100%;
+  }
+
+  .sudoku-grid {
+    width: 100%;
+  }
+
+  footer {
+    padding: 24px 14px;
+  }
 }
 
-body.light .icon-btn,
-body.light .header-stats span {
-  background: #f0edff;
-  color: #39314e;
-}
+@media (max-width: 420px) {
 
-body.light .login-btn {
-  background: #292538;
-  color: #ffffff;
-}
+  .hero h1 {
+    font-size: 28px;
+  }
 
-body.light .progress-track {
-  background: #f0ecf8;
-}
+  .container,
+  .wrapper {
+    width: calc(100% - 22px);
+  }
 
-body.light .back-btn {
-  background: #ffffff;
-  color: #242238;
-}
-
-body.light .mobile-nav {
-  background: rgba(255,255,255,.97);
-  border-color: #e7e8ef;
-}
-
-body.light .mobile-nav small {
-  color: #514d60;
+  #gamePanel {
+    padding: 10px;
+  }
 }
