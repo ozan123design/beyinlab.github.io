@@ -1,14 +1,15 @@
 
 (() => {
   const KEY = "beyinlab_player_v1";
+  const COMPLETED_KEY = "playtroop_completed_ids_v1";
 
   const getToday = () => {
     const date = new Date();
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
   };
 
   const defaultPlayer = () => ({
@@ -32,12 +33,23 @@
       return {
         ...defaultPlayer(),
         ...saved,
-        xp: Number(saved.xp) || 0,
-        gamesPlayed: Number(saved.gamesPlayed) || 0,
-        activeDays: Array.isArray(saved.activeDays) ? saved.activeDays : []
+        xp: Math.max(0, Number(saved.xp) || 0),
+        gamesPlayed: Math.max(0, Number(saved.gamesPlayed) || 0),
+        activeDays: Array.isArray(saved.activeDays)
+          ? saved.activeDays
+          : []
       };
     } catch {
       return defaultPlayer();
+    }
+  }
+
+  function getCompletedIds() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(COMPLETED_KEY));
+      return Array.isArray(ids) ? ids : [];
+    } catch {
+      return [];
     }
   }
 
@@ -153,15 +165,31 @@
     }
   }
 
-  // Siteye girilen günü kaydet.
   addActiveDay();
   save();
 
-  // Oyun tamamlanınca XP ver.
   document.addEventListener("playtroop:game-complete", (event) => {
-    const game = event.detail?.game;
+    const detail = event.detail || {};
+    const game = detail.game;
+    const completionId = detail.completionId;
 
-    if (!game) return;
+    if (!game || !completionId) return;
+
+    const completedIds = getCompletedIds();
+
+    if (completedIds.includes(completionId)) return;
+
+    completedIds.push(completionId);
+
+    try {
+      localStorage.setItem(
+        COMPLETED_KEY,
+        JSON.stringify(completedIds.slice(-500))
+      );
+    } catch (error) {
+      console.warn("Tamamlanma kaydı kaydedilemedi:", error);
+      return;
+    }
 
     player.gamesPlayed += 1;
     player.xp += 10;
@@ -170,7 +198,6 @@
     save();
   });
 
-  // Günlük ödül
   const claim = document.getElementById("claimDaily");
 
   if (claim) {
