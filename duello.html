@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beyin Düellosu | Beyinlab</title>
+  <title>PlayTroop Düello</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #111318;
       color: #f4f6fb;
       margin: 0;
-      padding: 24px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      min-height: 100vh;
+      min-height: 100dvh;
+      box-sizing: border-box;
     }
     .card {
-      max-width: 560px;
+      width: min(680px, 100%);
+      min-height: calc(100dvh - 24px);
+      box-sizing: border-box;
       margin: 0 auto;
       background: #1b1f29;
       border: 1px solid #2d3342;
@@ -47,6 +52,7 @@
     button.secondary {
       background: #2b3242;
     }
+    #soundToggle { float:right; background:#25334b; border:1px solid #394154; }
     .options {
       display: grid;
       gap: 8px;
@@ -64,7 +70,8 @@
 </head>
 <body>
   <div class="card">
-    <h2>Beyin Düellosu</h2>
+    <button id="soundToggle" type="button" aria-pressed="true">🔊 Ses açık</button>
+    <h2>PlayTroop Düello</h2>
 
     <div class="row">
       <input id="playerName" type="text" placeholder="Adın" />
