@@ -1,126 +1,166 @@
 
-.auth-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.auth-actions button,
-.auth-card button {
-  cursor: pointer;
-  border: 0;
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-weight: 600;
-}
-
-#authOpenBtn,
-#authSubmitBtn {
-  background: #8065f5;
-  color: white;
-}
-
-#authUserArea {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: white;
-}
-
-[hidden] {
-  display: none !important;
-}
+/* PLAYTROOP AUTH DESIGN */
 
 .auth-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgba(0,0,0,.78);
+  animation: authFadeIn .2s ease;
+}
+
+@keyframes authFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .auth-card {
+  max-width: 430px;
   width: 100%;
-  max-width: 390px;
-  padding: 28px;
-  border-radius: 20px;
-  background: #171c30;
-  color: white;
-  position: relative;
-  box-shadow: 0 20px 70px #0008;
+  padding: 36px 30px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,121,24,.13), transparent 35%),
+    #202039;
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 30px 100px rgba(0,0,0,.55);
+  animation: authCardIn .3s ease;
+}
+
+@keyframes authCardIn {
+  from {
+    transform: translateY(15px) scale(.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 .auth-card h2 {
-  margin: 0 0 8px;
-}
-
-.auth-card input {
-  width: 100%;
-  box-sizing: border-box;
-  margin: 8px 0;
-  padding: 14px;
-  border-radius: 9px;
-  border: 1px solid #414761;
-  background: #101426;
+  font-family: 'Outfit', sans-serif;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -1px;
   color: white;
 }
 
-.auth-card form button,
-#googleAuthBtn {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.auth-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 20px 0;
-}
-
-.auth-tabs button {
-  flex: 1;
-  background: #292f46;
-  color: white;
-}
-
-.auth-tabs button.active {
-  background: #8065f5;
+.auth-card > p {
+  color: #aaa9c1;
+  font-size: 13px;
 }
 
 #authCloseBtn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: transparent;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #aaa9c1;
+  background: rgba(255,255,255,.07);
+  transition: .2s;
+}
+
+#authCloseBtn:hover {
   color: white;
-  font-size: 22px;
+  background: #ff7918;
+}
+
+.auth-tabs {
+  padding: 5px;
+  border-radius: 13px;
+  background: #151529;
+}
+
+.auth-tabs button {
+  border: none;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  transition: .2s;
+}
+
+.auth-tabs button.active {
+  background: linear-gradient(135deg, #ff922e, #ff6516);
+  box-shadow: 0 5px 15px rgba(255,121,24,.2);
+}
+
+#authForm {
+  gap: 14px;
+}
+
+#authForm input {
+  min-height: 49px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: #151529;
+  color: white;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  padding: 14px 16px;
+  transition: .2s;
+}
+
+#authForm input:focus {
+  border-color: #ff7918;
+  box-shadow: 0 0 0 3px rgba(255,121,24,.1);
+}
+
+#authForm input::placeholder {
+  color: #77778e;
+}
+
+#authForm button {
+  min-height: 49px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff922e, #ff6516);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  transition: .2s;
+}
+
+#authForm button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255,121,24,.25);
 }
 
 #googleAuthBtn {
-  background: white;
-  color: #222;
+  min-height: 48px;
+  border-radius: 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+#googleAuthBtn:hover {
+  background: #41415e;
 }
 
 #authMessage {
-  font-size: 13px;
+  color: #ffb16b;
+  text-align: center;
+  line-height: 1.5;
   overflow-wrap: anywhere;
-  margin-top: 14px;
 }
 
-@media(max-width: 600px) {
-  .auth-card {
-    padding: 22px;
-  }
+body.light .auth-card {
+  background: #fff;
+  color: #202036;
+}
 
-  .auth-actions {
-    gap: 5px;
-  }
+body.light .auth-card h2 {
+  color: #202036;
+}
 
-  #authUserLabel {
-    max-width: 90px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+body.light #authForm input {
+  background: #f4f4fa;
+  color: #202036;
+  border-color: #e5e5ef;
+}
+
+body.light #googleAuthBtn {
+  background: #eeeef5;
+  color: #202036;
 }
