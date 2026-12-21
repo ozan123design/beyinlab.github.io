@@ -8,32 +8,71 @@ const gameTitle = $("#gameTitle");
 let currentGame = null;
 let gameCompleted = false;
 let gameTimer = null;
+let memoryTimer = null;
+let memoryFlipTimeout = null;
 let touchStart = null;
 
 // Sayfa başlangıcı
-$("#year").textContent = new Date().getFullYear();
+const yearElement = $("#year");
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
 
-$("#themeBtn").addEventListener("click", () => {
-  document.body.classList.toggle("light");
-});
+// Tema
+const themeButton = $("#themeBtn");
 
-$("#backBtn").addEventListener("click", () => {
-  stopGameTimer();
-  playSection.classList.add("hidden");
-  $("#oyunlar").scrollIntoView({ behavior: "smooth" });
-});
+if (themeButton) {
+  themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+  });
+}
 
+// Oyuna geri dön
+const backButton = $("#backBtn");
+
+if (backButton) {
+  backButton.addEventListener("click", () => {
+    stopGameTimer();
+
+    if (playSection) {
+      playSection.classList.add("hidden");
+    }
+
+    const gamesSection = $("#oyunlar");
+    if (gamesSection) {
+      gamesSection.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+}
+
+// Oyun kartları
 document.querySelectorAll(".game-card[data-game]").forEach((card) => {
-  card.addEventListener("click", () => openGame(card.dataset.game));
+  card.addEventListener("click", () => {
+    openGame(card.dataset.game);
+  });
 });
 
+// Bütün zamanlayıcıları durdur
 function stopGameTimer() {
   if (gameTimer) {
     clearInterval(gameTimer);
     gameTimer = null;
   }
+
+  if (memoryTimer) {
+    clearInterval(memoryTimer);
+    memoryTimer = null;
+  }
+
+  if (memoryFlipTimeout) {
+    clearTimeout(memoryFlipTimeout);
+    memoryFlipTimeout = null;
+  }
+
+  touchStart = null;
 }
 
+// Oyun tamamlandı
 function completeGame(message) {
   if (gameCompleted) return;
 
@@ -41,20 +80,24 @@ function completeGame(message) {
   stopGameTimer();
 
   const feedback = $("#gameFeedback");
-  if (feedback) feedback.textContent = message;
 
-  // XP sistemi bu olayı dinleyecek.
-  document.dispatchEvent(new CustomEvent("playtroop:game-complete", {
-    detail: { game: currentGame }
-  }));
+  if (feedback) {
+    feedback.textContent = message;
+  }
+
+  document.dispatchEvent(
+    new CustomEvent("playtroop:game-complete", {
+      detail: {
+        game: currentGame,
+        xp: 10
+      }
+    })
+  );
 }
 
+// Oyun aç
 function openGame(name) {
   stopGameTimer();
-
-  currentGame = name;
-  gameCompleted = false;
-  playSection.classList.remove("hidden");
 
   const titles = {
     sudoku: "Mini Sudoku",
@@ -65,6 +108,10 @@ function openGame(name) {
 
   if (!titles[name]) return;
 
+  currentGame = name;
+  gameCompleted = false;
+
+  playSection.classList.remove("hidden");
   gameTitle.textContent = titles[name];
 
   if (name === "sudoku") renderSudoku();
@@ -80,15 +127,15 @@ function openGame(name) {
 // =====================================================
 
 const sudokuPuzzle = [
-  [5,3,0,0,7,0,0,0,0],
-  [6,0,0,1,9,5,0,0,0],
-  [0,9,8,0,0,0,0,6,0],
-  [8,0,0,0,6,0,0,0,3],
-  [4,0,0,8,0,3,0,0,1],
-  [7,0,0,0,2,0,0,0,6],
-  [0,6,0,0,0,0,2,8,0],
-  [0,0,0,4,1,9,0,0,5],
-  [0,0,0,0,8,0,0,7,9]
+  [5, 3, 0, 0, 7, 0, 0, 0, 0],
+  [6, 0, 0, 1, 9, 5, 0, 0, 0],
+  [0, 9, 8, 0, 0, 0, 0, 6, 0],
+  [8, 0, 0, 0, 6, 0, 0, 0, 3],
+  [4, 0, 0, 8, 0, 3, 0, 0, 1],
+  [7, 0, 0, 0, 2, 0, 0, 0, 6],
+  [0, 6, 0, 0, 0, 0, 2, 8, 0],
+  [0, 0, 0, 4, 1, 9, 0, 0, 5],
+  [0, 0, 0, 0, 8, 0, 0, 7, 9]
 ];
 
 let sudokuBoard = [];
@@ -111,6 +158,7 @@ function renderSudoku() {
         ${[1,2,3,4,5,6,7,8,9].map(n =>
           `<button type="button" data-number="${n}">${n}</button>`
         ).join("")}
+
         <button type="button" data-number="0">⌫</button>
       </div>
 
@@ -124,7 +172,7 @@ function renderSudoku() {
 
   $("#sudokuBoard").addEventListener("click", (event) => {
     const cell = event.target.closest("[data-index]");
-    if (!cell) return;
+    if (!cell || gameCompleted) return;
 
     const index = Number(cell.dataset.index);
     const row = Math.floor(index / 9);
@@ -136,26 +184,26 @@ function renderSudoku() {
     drawSudoku();
   });
 
-  document.querySelector(".number-pad").addEventListener("click", (event) => {
+  $(".number-pad").addEventListener("click", (event) => {
     const button = event.target.closest("[data-number]");
+
     if (!button || sudokuSelected < 0 || gameCompleted) return;
 
     const number = Number(button.dataset.number);
     const row = Math.floor(sudokuSelected / 9);
     const col = sudokuSelected % 9;
 
-    if (sudokuPuzzle[row][col] !== 0) return;
-
     sudokuBoard[row][col] = number;
+
     drawSudoku();
 
-    if (sudokuBoard.flat().every(value => value !== 0)) {
-      if (isSudokuSolved()) {
-        completeGame("Tebrikler! Sudoku'yu tamamladın. +10 XP kazandın!");
-      } else {
-        $("#gameFeedback").textContent =
-          "Bazı sayılar hatalı. Kontrol edip tekrar dene.";
-      }
+    if (isSudokuSolved()) {
+      completeGame("Tebrikler! Sudoku'yu tamamladın. +10 XP kazandın!");
+    } else if (sudokuBoard.flat().every(value => value !== 0)) {
+      $("#gameFeedback").textContent =
+        "Bazı sayılar hatalı. Kontrol edip tekrar dene.";
+    } else {
+      $("#gameFeedback").textContent = "Devam et, doğru yoldasın!";
     }
   });
 
@@ -215,17 +263,23 @@ function isSudokuSolved() {
 
 // Sudoku klavye kontrolü
 document.addEventListener("keydown", (event) => {
-  if (currentGame !== "sudoku" || playSection.classList.contains("hidden")) return;
+  if (
+    currentGame !== "sudoku" ||
+    playSection.classList.contains("hidden")
+  ) return;
+
+  if (event.target.matches("input, textarea")) return;
 
   if (event.key >= "1" && event.key <= "9") {
     const button = document.querySelector(
       `.number-pad [data-number="${event.key}"]`
     );
+
     if (button) button.click();
   }
 
   if (event.key === "Backspace" || event.key === "Delete") {
-    const button = document.querySelector('.number-pad [data-number="0"]');
+    const button = $('.number-pad [data-number="0"]');
     if (button) button.click();
   }
 });
@@ -245,7 +299,9 @@ function render2048() {
   gameOver2048 = false;
 
   try {
-    best2048 = Number(localStorage.getItem("playtroop_2048_best")) || 0;
+    best2048 = Number(
+      localStorage.getItem("playtroop_2048_best")
+    ) || 0;
   } catch {
     best2048 = 0;
   }
@@ -259,6 +315,7 @@ function render2048() {
         <span>Skor: <b id="score2048">0</b></span>
         <span>Rekor: <b id="best2048">${best2048}</b></span>
       </div>
+
       <button type="button" id="reset2048">Yeni oyun</button>
     </div>
 
@@ -269,12 +326,14 @@ function render2048() {
     </p>
 
     <div class="game-controls">
-      <button type="button" data-direction="left">←</button>
+      <button type="button" data-direction="left" aria-label="Sola">←</button>
+
       <div>
-        <button type="button" data-direction="up">↑</button>
-        <button type="button" data-direction="down">↓</button>
+        <button type="button" data-direction="up" aria-label="Yukarı">↑</button>
+        <button type="button" data-direction="down" aria-label="Aşağı">↓</button>
       </div>
-      <button type="button" data-direction="right">→</button>
+
+      <button type="button" data-direction="right" aria-label="Sağa">→</button>
     </div>
   `;
 
@@ -282,7 +341,7 @@ function render2048() {
 
   $("#reset2048").addEventListener("click", render2048);
 
-  document.querySelector(".game-controls").addEventListener("click", (event) => {
+  $(".game-controls").addEventListener("click", (event) => {
     const button = event.target.closest("[data-direction]");
     if (button) move2048(button.dataset.direction);
   });
@@ -291,7 +350,11 @@ function render2048() {
 
   board.addEventListener("touchstart", (event) => {
     const touch = event.touches[0];
-    touchStart = { x: touch.clientX, y: touch.clientY };
+
+    touchStart = {
+      x: touch.clientX,
+      y: touch.clientY
+    };
   }, { passive: true });
 
   board.addEventListener("touchend", (event) => {
@@ -321,6 +384,7 @@ function add2048() {
   if (!empty.length) return;
 
   const index = empty[Math.floor(Math.random() * empty.length)];
+
   grid2048[index] = Math.random() < 0.9 ? 2 : 4;
 }
 
@@ -352,7 +416,9 @@ function move2048(direction) {
       return (3 - i) * 4 + line;
     });
 
-    let values = indexes.map(index => grid2048[index]).filter(Boolean);
+    let values = indexes
+      .map(index => grid2048[index])
+      .filter(Boolean);
 
     for (let i = 0; i < values.length - 1; i++) {
       if (values[i] === values[i + 1]) {
@@ -375,8 +441,12 @@ function move2048(direction) {
 
   if (score2048 > best2048) {
     best2048 = score2048;
+
     try {
-      localStorage.setItem("playtroop_2048_best", String(best2048));
+      localStorage.setItem(
+        "playtroop_2048_best",
+        String(best2048)
+      );
     } catch {}
   }
 
@@ -391,8 +461,10 @@ function move2048(direction) {
 
   if (!canMove2048()) {
     gameOver2048 = true;
+
     $("#gameFeedback").textContent =
-      "Oyun bitti! Skorun: " + score2048 + ". Yeni oyun başlatabilirsin.";
+      "Oyun bitti! Skorun: " + score2048 +
+      ". Yeni oyun başlatabilirsin.";
   }
 }
 
@@ -403,16 +475,27 @@ function canMove2048() {
     for (let c = 0; c < 4; c++) {
       const index = r * 4 + c;
 
-      if (c < 3 && grid2048[index] === grid2048[index + 1]) return true;
-      if (r < 3 && grid2048[index] === grid2048[index + 4]) return true;
+      if (
+        c < 3 &&
+        grid2048[index] === grid2048[index + 1]
+      ) return true;
+
+      if (
+        r < 3 &&
+        grid2048[index] === grid2048[index + 4]
+      ) return true;
     }
   }
 
   return false;
 }
 
+// 2048 klavye kontrolü
 document.addEventListener("keydown", (event) => {
-  if (currentGame !== "2048" || playSection.classList.contains("hidden")) return;
+  if (
+    currentGame !== "2048" ||
+    playSection.classList.contains("hidden")
+  ) return;
 
   const directions = {
     ArrowLeft: "left",
@@ -433,18 +516,21 @@ document.addEventListener("keydown", (event) => {
 // HAFIZA KARTLARI
 // =====================================================
 
-let memoryTimer = null;
-
 function renderMemory() {
-  if (memoryTimer) clearInterval(memoryTimer);
-  memoryTimer = null;
+  stopGameTimer();
 
   const symbols = [
     "🐱", "🐶", "🦊", "🐼",
     "🐸", "🦁", "🐵", "🐧"
   ];
 
-  const cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+  const cards = [...symbols, ...symbols];
+
+  // Kartları karıştır
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
 
   let firstCard = null;
   let locked = false;
@@ -460,13 +546,18 @@ function renderMemory() {
         <span>Eşleşme: <b id="memoryMatches">0/8</b></span>
         <span>Süre: <b id="memoryTime">00:00</b></span>
       </div>
+
       <button type="button" id="memoryReset">Yeniden başlat</button>
     </div>
 
     <div class="memory-grid" id="memoryGrid">
       ${cards.map((symbol, index) => `
-        <button type="button" class="memory-card" data-index="${index}"
-          aria-label="Kapalı kart">?</button>
+        <button
+          type="button"
+          class="memory-card"
+          data-index="${index}"
+          aria-label="Kapalı kart"
+        >?</button>
       `).join("")}
     </div>
 
@@ -491,6 +582,7 @@ function renderMemory() {
 
   function startTimer() {
     if (started) return;
+
     started = true;
 
     memoryTimer = setInterval(() => {
@@ -539,13 +631,16 @@ function renderMemory() {
           `Tebrikler! 8 çifti ${moves} hamlede buldun. +10 XP kazandın!`
         );
       } else {
-        $("#gameFeedback").textContent = "Harika! Bir çift daha buldun.";
+        $("#gameFeedback").textContent =
+          "Harika! Bir çift daha buldun.";
       }
     } else {
       locked = true;
-      $("#gameFeedback").textContent = "Eşleşmedi. Tekrar dene!";
 
-      setTimeout(() => {
+      $("#gameFeedback").textContent =
+        "Eşleşmedi. Tekrar dene!";
+
+      memoryFlipTimeout = setTimeout(() => {
         previousCard.textContent = "?";
         card.textContent = "?";
 
@@ -557,6 +652,7 @@ function renderMemory() {
 
         firstCard = null;
         locked = false;
+        memoryFlipTimeout = null;
       }, 750);
     }
 
@@ -571,11 +667,11 @@ function renderMemory() {
 // =====================================================
 
 const words = [
-  "BULMACA", "ZEKA", "DÜŞÜNCE", "MERAK",
-  "OYUN", "BEYİN", "MANTIK", "HAFIZA",
-  "KİTAP", "KALEM", "DÜNYA", "YILDIZ",
-  "ROBOT", "BİLİM", "UZAY", "GEZEGEN",
-  "PENCERE", "BİLGİ", "HAYAL", "MACERA"
+  "BULMACA", "MERAK", "OYUN", "BEYİN",
+  "MANTIK", "HAFIZA", "KİTAP", "KALEM",
+  "DÜNYA", "YILDIZ", "ROBOT", "BİLİM",
+  "UZAY", "GEZEGEN", "PENCERE", "BİLGİ",
+  "HAYAL", "MACERA", "ÇİÇEK", "DENİZ"
 ];
 
 let currentWord = "";
@@ -604,7 +700,9 @@ function renderWord() {
 
   gamePanel.innerHTML = `
     <div class="word-box">
-      <div class="status">Karışık harfleri çöz ve kelimeyi bul!</div>
+      <div class="status">
+        Karışık harfleri çöz ve kelimeyi bul!
+      </div>
 
       <div class="word-letters" id="wordLetters">
         ${shuffleWord(currentWord)}
@@ -623,6 +721,7 @@ function renderWord() {
         <button type="button" class="action-btn" id="wordCheck">
           Kontrol et
         </button>
+
         <button type="button" class="action-btn" id="wordNew">
           Yeni kelime
         </button>
@@ -640,16 +739,22 @@ function renderWord() {
   $("#wordInput").addEventListener("keydown", (event) => {
     if (event.key === "Enter") checkWord();
   });
+
+  $("#wordInput").focus();
 }
 
 function checkWord() {
   if (gameCompleted) return;
 
   const input = $("#wordInput");
-  const guess = input.value.trim().toLocaleUpperCase("tr-TR");
+
+  const guess = input.value
+    .trim()
+    .toLocaleUpperCase("tr-TR");
 
   if (!guess) {
-    $("#gameFeedback").textContent = "Önce bir tahmin yazmalısın.";
+    $("#gameFeedback").textContent =
+      "Önce bir tahmin yazmalısın.";
     return;
   }
 
@@ -661,7 +766,9 @@ function checkWord() {
     );
   } else {
     $("#gameFeedback").textContent =
-      "Bu sefer olmadı. Tekrar dene! Deneme: " + wordAttempts;
+      "Bu sefer olmadı. Tekrar dene! Deneme: " +
+      wordAttempts;
+
     input.select();
   }
 }
