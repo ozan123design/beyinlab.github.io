@@ -6,98 +6,165 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111126">
   <meta name="description" content="BeyinLab: Sudoku, 2048, hafıza ve kelime oyunlarıyla zihnini geliştir.">
+
   <title>BeyinLab | Zihnini Canlı Tut</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="auth.css">
 </head>
+
 <body>
+
   <header class="topbar">
+
     <a class="brand" href="#">
       <span class="brand-mark">🧠</span>
       <span>BEYİN<span class="brand-accent">LAB</span></span>
     </a>
+
     <nav class="desktop-nav">
       <a href="#oyunlar">Oyunlar</a>
       <a href="duello.html">Düello</a>
       <a href="#profil">Profilim</a>
       <a href="#hakkinda">Hakkında</a>
     </nav>
+
     <div class="header-actions">
-      
-<div class="auth-actions">
-  <button id="authOpenBtn">Giriş Yap / Kayıt Ol</button>
 
-  <div id="authUserArea" hidden>
-    <span id="authUserLabel"></span>
-    <button id="authLogoutBtn">Çıkış Yap</button>
-  </div>
-</div>
+      <div class="auth-actions">
 
-      <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">☼</button>
-      <a class="header-play" href="#oyunlar">Hemen oyna <span>↗</span></a>
+        <button id="authOpenBtn" type="button">
+          Giriş Yap / Kayıt Ol
+        </button>
+
+        <div id="authUserArea" hidden>
+          <span id="authUserLabel"></span>
+          <button id="authLogoutBtn" type="button">
+            Çıkış Yap
+          </button>
+        </div>
+
+      </div>
+
+      <button class="theme-btn" id="themeBtn" aria-label="Temayı değiştir">
+        ☼
+      </button>
+
+      <a class="header-play" href="#oyunlar">
+        Hemen oyna <span>↗</span>
+      </a>
+
     </div>
+
   </header>
 
   <main>
+
     <section class="hero">
+
       <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> ZİHNİNİ HAREKETE GEÇİR</div>
-        <h1>Her gün biraz daha <em>zeki.</em></h1>
-        <p>Oyna, düşün, keşfet. Eğlenceli zeka oyunlarıyla zihnini canlı tut ve kendi rekorlarını kır.</p>
-        <div class="hero-actions">
-          <a class="primary-btn" href="#oyunlar">Oyunları keşfet <span>↘</span></a>
-          <a class="secondary-btn" href="duello.html">⚔ Arkadaşınla yarış</a>
+
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          ZİHNİNİ HAREKETE GEÇİR
         </div>
+
+        <h1>Her gün biraz daha <em>zeki.</em></h1>
+
+        <p>
+          Oyna, düşün, keşfet. Eğlenceli zeka oyunlarıyla zihnini canlı tut ve kendi rekorlarını kır.
+        </p>
+
+        <div class="hero-actions">
+
+          <a class="primary-btn" href="#oyunlar">
+            Oyunları keşfet <span>↘</span>
+          </a>
+
+          <a class="secondary-btn" href="duello.html">
+            ⚔ Arkadaşınla yarış
+          </a>
+
+        </div>
+
         <div class="hero-proof">
           <span class="proof-icon">✦</span>
           <span>Her gün yeni bir zihinsel meydan okuma</span>
         </div>
+
       </div>
 
       <div class="hero-art" aria-hidden="true">
+
         <div class="orbit orbit-one"></div>
         <div class="orbit orbit-two"></div>
+
         <div class="hero-brain">
           <div class="brain-glow">🧠</div>
           <strong>THINK<br>BEYOND.</strong>
           <small>BEYİNLAB / 001</small>
         </div>
+
         <span class="floating-symbol symbol-one">9</span>
         <span class="floating-symbol symbol-two">+</span>
         <span class="floating-symbol symbol-three">?</span>
         <span class="floating-symbol symbol-four">✦</span>
+
       </div>
+
     </section>
 
     <section class="quick-stats">
+
       <div class="quick-stat">
         <span class="stat-icon">🎮</span>
-        <div><strong>05</strong><small>Oyun</small></div>
+        <div>
+          <strong>05</strong>
+          <small>Oyun</small>
+        </div>
       </div>
+
       <div class="quick-stat">
         <span class="stat-icon">⚡</span>
-        <div><strong id="headerXp">0 XP</strong><small>Toplam puanın</small></div>
+        <div>
+          <strong id="headerXp">0 XP</strong>
+          <small>Toplam puanın</small>
+        </div>
       </div>
+
       <div class="quick-stat">
         <span class="stat-icon">🔥</span>
-        <div><strong id="headerStreak">0 gün</strong><small>Giriş serin</small></div>
+        <div>
+          <strong id="headerStreak">0 gün</strong>
+          <small>Giriş serin</small>
+        </div>
       </div>
+
     </section>
 
     <section class="section" id="oyunlar">
+
       <div class="section-heading">
+
         <div>
           <div class="eyebrow">OYUN KÜTÜPHANESİ</div>
           <h2>Bugün ne oynuyoruz?</h2>
-          <p class="section-subtitle">Kendine bir meydan okuma seç.</p>
+          <p class="section-subtitle">
+            Kendine bir meydan okuma seç.
+          </p>
         </div>
+
         <span class="game-count">05 OYUN</span>
+
       </div>
 
       <div class="game-grid">
+
         <button class="game-card" data-game="sudoku">
           <span class="game-icon purple">▦</span>
           <span class="game-tag">MANTIK</span>
@@ -105,6 +172,7 @@
           <small>9×9 sayı bulmacası</small>
           <span class="card-arrow">↗</span>
         </button>
+
         <button class="game-card" data-game="2048">
           <span class="game-icon orange">²</span>
           <span class="game-tag">SAYILAR</span>
@@ -112,6 +180,7 @@
           <small>Aynı sayıları birleştir</small>
           <span class="card-arrow">↗</span>
         </button>
+
         <button class="game-card" data-game="memory">
           <span class="game-icon blue">▧</span>
           <span class="game-tag">HAFIZA</span>
@@ -119,6 +188,7 @@
           <small>Eşleşen çiftleri bul</small>
           <span class="card-arrow">↗</span>
         </button>
+
         <button class="game-card" data-game="word">
           <span class="game-icon green">Aa</span>
           <span class="game-tag">KELİME</span>
@@ -126,6 +196,7 @@
           <small>Karışık harfleri çöz</small>
           <span class="card-arrow">↗</span>
         </button>
+
         <a class="game-card duel-card" href="duello.html">
           <span class="game-icon red">⚔</span>
           <span class="game-tag">CANLI 2P</span>
@@ -133,21 +204,32 @@
           <small>Arkadaşınla kapış</small>
           <span class="card-arrow">↗</span>
         </a>
+
       </div>
+
     </section>
 
     <section class="play-section hidden" id="playSection">
+
       <div class="play-heading">
+
         <div>
           <div class="eyebrow">ŞİMDİ OYNUYORSUN</div>
           <h2 id="gameTitle">Sudoku</h2>
         </div>
-        <button class="back-btn" id="backBtn">← Oyunlara dön</button>
+
+        <button class="back-btn" id="backBtn">
+          ← Oyunlara dön
+        </button>
+
       </div>
+
       <div class="game-panel" id="gamePanel"></div>
+
     </section>
 
     <section class="daily-section" id="profil">
+
       <div class="daily-intro">
         <div class="eyebrow">SANA ÖZEL</div>
         <h2>Zihin gelişimin</h2>
@@ -155,128 +237,217 @@
       </div>
 
       <div class="profile-card">
+
         <div class="profile-top">
+
           <div class="avatar">🧠</div>
+
           <div class="profile-info">
             <strong>Zihin Kaşifi</strong>
             <span id="levelName">Seviye 1 · Yeni Başlayan</span>
           </div>
-          <div class="xp-total"><strong id="profileXp">0</strong><small>TOPLAM XP</small></div>
+
+          <div class="xp-total">
+            <strong id="profileXp">0</strong>
+            <small>TOPLAM XP</small>
+          </div>
+
         </div>
+
         <div class="level-track">
           <div class="level-track-fill" id="levelProgress"></div>
         </div>
+
         <div class="level-caption">
           <span id="levelCurrent">Seviye 1</span>
           <span id="levelNext">Sonraki seviye: 100 XP</span>
         </div>
+
         <div class="profile-stats">
-          <div><strong id="gamesPlayed">0</strong><span>Oynanan oyun</span></div>
-          <div><strong id="daysPlayed">0</strong><span>Aktif gün</span></div>
-          <div><strong id="bestStreak">0</strong><span>En iyi seri</span></div>
+
+          <div>
+            <strong id="gamesPlayed">0</strong>
+            <span>Oynanan oyun</span>
+          </div>
+
+          <div>
+            <strong id="daysPlayed">0</strong>
+            <span>Aktif gün</span>
+          </div>
+
+          <div>
+            <strong id="bestStreak">0</strong>
+            <span>En iyi seri</span>
+          </div>
+
         </div>
+
       </div>
 
       <div class="daily-card">
+
         <div class="daily-heading">
+
           <div>
             <span class="daily-label">GÜNLÜK GÖREV</span>
             <h3>Bugünün ödülü</h3>
           </div>
+
           <span class="reward">+10 XP</span>
+
         </div>
+
         <p>Bugün BeyinLab'a giriş yap ve günlük ödülünü al.</p>
-        <button class="claim-btn" id="claimDaily">Günlük ödülü al</button>
-        <small id="dailyMessage">Ödül her gün yenilenir.</small>
+
+        <button class="claim-btn" id="claimDaily">
+          Günlük ödülü al
+        </button>
+
+        <small id="dailyMessage">
+          Ödül her gün yenilenir.
+        </small>
+
       </div>
+
     </section>
 
     <section class="challenge-banner">
+
       <div>
+
         <span class="eyebrow">MEYDAN OKUMA ZAMANI</span>
+
         <h2>Arkadaşından daha hızlı düşünebilir misin?</h2>
-        <p>Online düelloya katıl, soruları cevapla ve kimin daha zeki olduğunu göster.</p>
-        <a href="duello.html" class="primary-btn">Düelloya katıl <span>⚔</span></a>
+
+        <p>
+          Online düelloya katıl, soruları cevapla ve kimin daha zeki olduğunu göster.
+        </p>
+
+        <a href="duello.html" class="primary-btn">
+          Düelloya katıl <span>⚔</span>
+        </a>
+
       </div>
+
       <div class="challenge-art">⚡</div>
+
     </section>
 
     <section class="about" id="hakkinda">
+
       <div class="about-symbol">✳</div>
+
       <div>
+
         <div class="eyebrow">BEYİNLAB HAKKINDA</div>
+
         <h2>Küçük molalar,<br>güçlü zihinler.</h2>
-        <p>BeyinLab, boş zamanlarını eğlenceli ve düşündürücü bulmacalarla değerlendirebilmen için hazırlanan bağımsız bir oyun platformudur. Her oyun yeni bir düşünme biçimi, her gün yeni bir meydan okumadır.</p>
+
+        <p>
+          BeyinLab, boş zamanlarını eğlenceli ve düşündürücü bulmacalarla değerlendirebilmen için hazırlanan bağımsız bir oyun platformudur. Her oyun yeni bir düşünme biçimi, her gün yeni bir meydan okumadır.
+        </p>
+
       </div>
+
     </section>
+
   </main>
 
   <footer>
-    <a class="brand" href="#"><span class="brand-mark">🧠</span><span>BEYİN<span class="brand-accent">LAB</span></span></a>
-    <span>© <span id="year"></span> BeyinLab. Zihnini canlı tut.</span>
+
+    <a class="brand" href="#">
+      <span class="brand-mark">🧠</span>
+      <span>BEYİN<span class="brand-accent">LAB</span></span>
+    </a>
+
+    <span>
+      © <span id="year"></span> BeyinLab. Zihnini canlı tut.
+    </span>
+
   </footer>
 
   <nav class="mobile-nav">
-    <a href="#" class="mobile-nav-item"><span>⌂</span>Ana sayfa</a>
-    <a href="#oyunlar" class="mobile-nav-item"><span>▦</span>Oyunlar</a>
-    <a href="duello.html" class="mobile-nav-item"><span>⚔</span>Düello</a>
-    <a href="#profil" class="mobile-nav-item"><span>◉</span>Profilim</a>
+
+    <a href="#" class="mobile-nav-item">
+      <span>⌂</span>Ana sayfa
+    </a>
+
+    <a href="#oyunlar" class="mobile-nav-item">
+      <span>▦</span>Oyunlar
+    </a>
+
+    <a href="duello.html" class="mobile-nav-item">
+      <span>⚔</span>Düello
+    </a>
+
+    <a href="#profil" class="mobile-nav-item">
+      <span>◉</span>Profilim
+    </a>
+
   </nav>
 
-  <script src="app.js"></script>
-  
-<div id="authModal" class="auth-modal" hidden>
-  <div class="auth-card">
+  <!-- GİRİŞ VE KAYIT PENCERESİ -->
 
-    <button id="authCloseBtn" type="button">×</button>
+  <div id="authModal" class="auth-modal" hidden>
 
-    <h2>BeyinLab'a Katıl</h2>
-    <p>Zihnini geliştir, puanlarını biriktir!</p>
+    <div class="auth-card">
 
-    <div class="auth-tabs">
-      <button id="authLoginTab" class="active" type="button">
-        Giriş Yap
+      <button id="authCloseBtn" type="button">×</button>
+
+      <h2>BeyinLab'a Katıl</h2>
+
+      <p>Zihnini geliştir, puanlarını biriktir!</p>
+
+      <div class="auth-tabs">
+
+        <button id="authLoginTab" class="active" type="button">
+          Giriş Yap
+        </button>
+
+        <button id="authRegisterTab" type="button">
+          Kayıt Ol
+        </button>
+
+      </div>
+
+      <form id="authForm">
+
+        <input
+          id="authEmail"
+          type="email"
+          placeholder="E-posta adresin"
+          required
+        >
+
+        <input
+          id="authPassword"
+          type="password"
+          placeholder="Şifren (en az 6 karakter)"
+          minlength="6"
+          required
+        >
+
+        <button id="authSubmitBtn" type="submit">
+          Giriş Yap
+        </button>
+
+      </form>
+
+      <button id="googleAuthBtn" type="button">
+        Google ile devam et
       </button>
 
-      <button id="authRegisterTab" type="button">
-        Kayıt Ol
-      </button>
+      <p id="authMessage" role="status"></p>
+
     </div>
 
-    <form id="authForm">
-      <input
-        id="authEmail"
-        type="email"
-        placeholder="E-posta adresin"
-        required
-      >
-
-      <input
-        id="authPassword"
-        type="password"
-        placeholder="Şifren (en az 6 karakter)"
-        minlength="6"
-        required
-      >
-
-      <button id="authSubmitBtn" type="submit">
-        Giriş Yap
-      </button>
-    </form>
-
-    <button id="googleAuthBtn" type="button">
-      Google ile devam et
-    </button>
-
-    <p id="authMessage" role="status"></p>
-
   </div>
-</div>
 
-<script type="module" src="auth.js"></script>
-</body>
-</html>
+  <!-- JAVASCRIPT DOSYALARI -->
 
+  <script src="app.js"></script>
   <script src="extras.js"></script>
+  <script type="module" src="auth.js"></script>
+
 </body>
 </html>
