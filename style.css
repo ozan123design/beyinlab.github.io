@@ -1501,5 +1501,341 @@ body.light .mobile-nav {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
+     
+/* ==================================================
+   PLAYTROOP - YENİ OYUN TASARIMLARI
+   ================================================== */
+
+#gamePanel {
+  text-align: center;
+}
+
+.game-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.game-toolbar button,
+.number-pad button,
+.game-controls button,
+.action-btn {
+  min-height: 42px;
+  padding: 9px 15px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.game-toolbar button:hover,
+.number-pad button:hover,
+.game-controls button:hover,
+.action-btn:hover {
+  background: var(--surface-3);
+}
+
+.game-scores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.game-scores span {
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.game-scores b {
+  color: var(--orange);
+}
+
+/* SUDOKU */
+
+.sudoku-wrap {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.sudoku-board {
+  width: min(100%, 450px);
+  aspect-ratio: 1;
+  margin: 0 auto 18px;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  border: 2px solid var(--text-2);
+  background: var(--border);
+  gap: 1px;
+}
+
+.sudoku-cell {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: clamp(13px, 3.5vw, 23px);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sudoku-cell:disabled {
+  background: var(--surface-3);
+  color: var(--orange);
+  opacity: 1;
+  cursor: default;
+}
+
+.sudoku-cell.selected {
+  background: var(--orange);
+  color: #24170e;
+}
+
+.sudoku-cell:nth-child(3n) {
+  border-right: 2px solid var(--text-2);
+}
+
+.sudoku-cell:nth-child(n+19):nth-child(-n+27),
+.sudoku-cell:nth-child(n+46):nth-child(-n+54) {
+  border-bottom: 2px solid var(--text-2);
+}
+
+.number-pad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 auto;
+}
+
+.number-pad button {
+  min-height: 48px;
+  font-size: 17px;
+}
+
+/* 2048 */
+
+.board2048 {
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  margin: 15px auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  background: #34445a;
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+}
+
+.tile2048 {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  background: #25354a;
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(18px, 5vw, 30px);
+  font-weight: 900;
+}
+
+.tile2048.v2 { background: #eee4da; color: #51483e; }
+.tile2048.v4 { background: #ede0c8; color: #51483e; }
+.tile2048.v8 { background: #f2b179; color: #fff; }
+.tile2048.v16 { background: #f59563; color: #fff; }
+.tile2048.v32 { background: #f67c5f; color: #fff; }
+.tile2048.v64 { background: #f65e3b; color: #fff; }
+.tile2048.v128 { background: #edcf72; color: #fff; font-size: clamp(16px, 4vw, 25px); }
+.tile2048.v256 { background: #edcc61; color: #fff; font-size: clamp(16px, 4vw, 25px); }
+.tile2048.v512 { background: #edc850; color: #fff; font-size: clamp(16px, 4vw, 25px); }
+.tile2048.v1024 { background: #edc53f; color: #fff; font-size: clamp(13px, 3.5vw, 22px); }
+.tile2048.v2048 { background: #edc22e; color: #fff; font-size: clamp(13px, 3.5vw, 22px); }
+
+.game-controls {
+  max-width: 240px;
+  margin: 15px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.game-controls button {
+  width: 58px;
+  height: 43px;
+  font-size: 20px;
+}
+
+/* HAFIZA */
+
+.memory-grid {
+  width: min(100%, 440px);
+  margin: 15px auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.memory-card {
+  min-width: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--text);
+  font-size: clamp(24px, 7vw, 43px);
+  cursor: pointer;
+  transition: transform .18s, background .18s;
+}
+
+.memory-card:not(.flipped):not(.matched):hover {
+  transform: translateY(-3px);
+  background: var(--surface-3);
+}
+
+.memory-card.flipped {
+  background: #e8edf7;
+  color: #182033;
+  border-color: #9aafd3;
+}
+
+.memory-card.matched {
+  background: #176b50;
+  border-color: #36b58a;
+  color: white;
+  cursor: default;
+}
+
+/* KELİME BUL */
+
+.word-box {
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+
+.word-letters {
+  margin: 25px 0;
+  padding: 22px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--orange);
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(25px, 7vw, 38px);
+  font-weight: 900;
+  letter-spacing: 5px;
+  overflow-wrap: anywhere;
+}
+
+.word-box input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  text-align: center;
+  font-size: 16px;
+}
+
+.word-box input::placeholder {
+  color: var(--muted);
+}
+
+.word-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.feedback {
+  min-height: 28px;
+  margin: 18px 0 0;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.status {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 500px) {
+  .game-panel {
+    padding: 12px;
+  }
+
+  .game-toolbar {
+    align-items: stretch;
+  }
+
+  .game-toolbar > button {
+    min-height: 40px;
+  }
+
+  .game-scores {
+    width: 100%;
+    gap: 5px;
+  }
+
+  .game-scores span {
+    flex: 1;
+    padding: 7px 5px;
+    font-size: 10px;
+  }
+
+  .board2048 {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .memory-grid {
+    gap: 7px;
+  }
+
+  .memory-card {
+    border-radius: 9px;
+  }
+
+  .number-pad {
+    gap: 5px;
+  }
+
+  .number-pad button {
+    min-height: 43px;
+    padding: 5px;
+  }
+}
+
   }
 }
