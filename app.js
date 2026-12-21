@@ -1,285 +1,437 @@
 
-const $ = s => document.querySelector(s);
+const $ = (selector) => document.querySelector(selector);
 
-const playSection = $('#playSection');
-const gamePanel = $('#gamePanel');
-const gameTitle = $('#gameTitle');
+const playSection = $("#playSection");
+const gamePanel = $("#gamePanel");
+const gameTitle = $("#gameTitle");
 
-$('#year').textContent = new Date().getFullYear();
+let currentGame = null;
+let gameCompleted = false;
+let gameTimer = null;
+let touchStart = null;
 
-$('#themeBtn').addEventListener('click', () => {
-  document.body.classList.toggle('light');
+// Sayfa başlangıcı
+$("#year").textContent = new Date().getFullYear();
+
+$("#themeBtn").addEventListener("click", () => {
+  document.body.classList.toggle("light");
 });
 
-$('#backBtn').addEventListener('click', () => {
-  playSection.classList.add('hidden');
-  $('#oyunlar').scrollIntoView({ behavior: 'smooth' });
+$("#backBtn").addEventListener("click", () => {
+  stopGameTimer();
+  playSection.classList.add("hidden");
+  $("#oyunlar").scrollIntoView({ behavior: "smooth" });
 });
 
-document.querySelectorAll('.game-card').forEach(card => {
-  card.addEventListener('click', () => openGame(card.dataset.game));
+document.querySelectorAll(".game-card[data-game]").forEach((card) => {
+  card.addEventListener("click", () => openGame(card.dataset.game));
 });
+
+function stopGameTimer() {
+  if (gameTimer) {
+    clearInterval(gameTimer);
+    gameTimer = null;
+  }
+}
+
+function completeGame(message) {
+  if (gameCompleted) return;
+
+  gameCompleted = true;
+  stopGameTimer();
+
+  const feedback = $("#gameFeedback");
+  if (feedback) feedback.textContent = message;
+
+  // XP sistemi bu olayı dinleyecek.
+  document.dispatchEvent(new CustomEvent("playtroop:game-complete", {
+    detail: { game: currentGame }
+  }));
+}
 
 function openGame(name) {
-  playSection.classList.remove('hidden');
+  stopGameTimer();
+
+  currentGame = name;
+  gameCompleted = false;
+  playSection.classList.remove("hidden");
 
   const titles = {
-    sudoku: 'Sudoku',
-    '2048': '2048',
-    memory: 'Hafıza Kartları',
-    word: 'Kelime Bul'
+    sudoku: "Mini Sudoku",
+    "2048": "2048",
+    memory: "Hafıza Kartları",
+    word: "Kelime Bul"
   };
+
+  if (!titles[name]) return;
 
   gameTitle.textContent = titles[name];
 
-  if (name === 'sudoku') renderSudoku();
-  if (name === '2048') render2048();
-  if (name === 'memory') renderMemory();
-  if (name === 'word') renderWord();
+  if (name === "sudoku") renderSudoku();
+  if (name === "2048") render2048();
+  if (name === "memory") renderMemory();
+  if (name === "word") renderWord();
 
-  playSection.scrollIntoView({ behavior: 'smooth' });
+  playSection.scrollIntoView({ behavior: "smooth" });
 }
 
+// =====================================================
 // SUDOKU
+// =====================================================
+
+const sudokuPuzzle = [
+  [5,3,0,0,7,0,0,0,0],
+  [6,0,0,1,9,5,0,0,0],
+  [0,9,8,0,0,0,0,6,0],
+  [8,0,0,0,6,0,0,0,3],
+  [4,0,0,8,0,3,0,0,1],
+  [7,0,0,0,2,0,0,0,6],
+  [0,6,0,0,0,0,2,8,0],
+  [0,0,0,4,1,9,0,0,5],
+  [0,0,0,0,8,0,0,7,9]
+];
+
+let sudokuBoard = [];
+let sudokuSelected = -1;
 
 function renderSudoku() {
-  const puzzle = [
-    [5,3,0,0,7,0,0,0,0],
-    [6,0,0,1,9,5,0,0,0],
-    [0,9,8,0,0,0,0,6,0],
-    [8,0,0,0,6,0,0,0,3],
-    [4,0,0,8,0,3,0,0,1],
-    [7,0,0,0,2,0,0,0,6],
-    [0,6,0,0,0,0,2,8,0],
-    [0,0,0,4,1,9,0,0,5],
-    [0,0,0,0,8,0,0,7,9]
-  ];
-
-  let board = puzzle.map(r => r.slice());
-  let selected = -1;
+  sudokuBoard = sudokuPuzzle.map(row => row.slice());
+  sudokuSelected = -1;
 
   gamePanel.innerHTML = `
     <div class="game-toolbar">
-      <span class="status">Boş hücreleri 1–9 ile doldur.</span>
-      <button id="sudokuReset">Yeniden başlat</button>
+      <span class="status">Boş hücreleri 1–9 arasında doldur.</span>
+      <button type="button" id="sudokuReset">Yeniden başlat</button>
     </div>
+
     <div class="sudoku-wrap">
       <div class="sudoku-board" id="sudokuBoard"></div>
+
       <div class="number-pad">
         ${[1,2,3,4,5,6,7,8,9].map(n =>
-          `<button data-n="${n}">${n}</button>`
-        ).join('')}
-        <button data-n="0">⌫</button>
+          `<button type="button" data-number="${n}">${n}</button>`
+        ).join("")}
+        <button type="button" data-number="0">⌫</button>
       </div>
-      <p class="feedback" id="sudokuFeedback"></p>
+
+      <p class="feedback" id="gameFeedback" aria-live="polite">
+        Bir hücre seç ve sayı gir.
+      </p>
     </div>
   `;
 
-  const draw = () => {
-    $('#sudokuBoard').innerHTML = board.flatMap((row, r) =>
-      row.map((v, c) => {
-        let i = r * 9 + c;
-        return `<input class="sudoku-cell ${puzzle[r][c] ? 'fixed' : ''} ${selected === i ? 'selected' : ''}"
-          data-i="${i}" value="${v || ''}"
-          ${puzzle[r][c] ? 'readonly' : ''}
-          inputmode="numeric" maxlength="1">`;
-      })
-    ).join('');
-  };
+  drawSudoku();
 
-  draw();
-
-  $('#sudokuBoard').addEventListener('click', e => {
-    let cell = e.target.closest('[data-i]');
+  $("#sudokuBoard").addEventListener("click", (event) => {
+    const cell = event.target.closest("[data-index]");
     if (!cell) return;
 
-    let i = +cell.dataset.i;
-    let r = Math.floor(i / 9);
-    let c = i % 9;
+    const index = Number(cell.dataset.index);
+    const row = Math.floor(index / 9);
+    const col = index % 9;
 
-    if (puzzle[r][c]) return;
+    if (sudokuPuzzle[row][col] !== 0) return;
 
-    selected = i;
-    draw();
+    sudokuSelected = index;
+    drawSudoku();
   });
 
-  document.querySelectorAll('.number-pad button').forEach(b => {
-    b.addEventListener('click', () => {
-      if (selected < 0) return;
+  document.querySelector(".number-pad").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-number]");
+    if (!button || sudokuSelected < 0 || gameCompleted) return;
 
-      let r = Math.floor(selected / 9);
-      let c = selected % 9;
+    const number = Number(button.dataset.number);
+    const row = Math.floor(sudokuSelected / 9);
+    const col = sudokuSelected % 9;
 
-      if (!puzzle[r][c]) board[r][c] = +b.dataset.n;
+    if (sudokuPuzzle[row][col] !== 0) return;
 
-      draw();
+    sudokuBoard[row][col] = number;
+    drawSudoku();
 
-      if (board.every((row, ri) =>
-        row.every((v, ci) => v !== 0 && validSudoku(board, ri, ci))
-      )) {
-        $('#sudokuFeedback').textContent =
-          'Tebrikler! Bulmacayı tamamladın.';
+    if (sudokuBoard.flat().every(value => value !== 0)) {
+      if (isSudokuSolved()) {
+        completeGame("Tebrikler! Sudoku'yu tamamladın. +10 XP kazandın!");
+      } else {
+        $("#gameFeedback").textContent =
+          "Bazı sayılar hatalı. Kontrol edip tekrar dene.";
       }
-    });
+    }
   });
 
-  $('#sudokuReset').onclick = () => {
-    board = puzzle.map(r => r.slice());
-    selected = -1;
-    draw();
-    $('#sudokuFeedback').textContent = '';
-  };
+  $("#sudokuReset").addEventListener("click", renderSudoku);
 }
 
-function validSudoku(b, r, c) {
-  let v = b[r][c];
-  if (!v) return false;
+function drawSudoku() {
+  const board = $("#sudokuBoard");
+  if (!board) return;
 
-  for (let i = 0; i < 9; i++) {
-    if (i !== c && b[r][i] === v) return false;
-    if (i !== r && b[i][c] === v) return false;
-  }
+  board.innerHTML = sudokuBoard.map((row, r) =>
+    row.map((value, c) => {
+      const index = r * 9 + c;
+      const fixed = sudokuPuzzle[r][c] !== 0;
+      const selected = sudokuSelected === index;
 
-  let br = Math.floor(r / 3) * 3;
-  let bc = Math.floor(c / 3) * 3;
+      return `
+        <button
+          type="button"
+          class="sudoku-cell ${fixed ? "fixed" : ""} ${selected ? "selected" : ""}"
+          data-index="${index}"
+          ${fixed ? "disabled" : ""}
+          aria-label="${r + 1}. satır ${c + 1}. sütun"
+        >${value || ""}</button>
+      `;
+    }).join("")
+  ).join("");
+}
 
-  for (let y = br; y < br + 3; y++) {
-    for (let x = bc; x < bc + 3; x++) {
-      if ((y !== r || x !== c) && b[y][x] === v) return false;
+function isSudokuSolved() {
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const value = sudokuBoard[r][c];
+
+      if (!value) return false;
+
+      for (let i = 0; i < 9; i++) {
+        if (i !== c && sudokuBoard[r][i] === value) return false;
+        if (i !== r && sudokuBoard[i][c] === value) return false;
+      }
+
+      const startRow = Math.floor(r / 3) * 3;
+      const startCol = Math.floor(c / 3) * 3;
+
+      for (let y = startRow; y < startRow + 3; y++) {
+        for (let x = startCol; x < startCol + 3; x++) {
+          if ((y !== r || x !== c) && sudokuBoard[y][x] === value) {
+            return false;
+          }
+        }
+      }
     }
   }
 
   return true;
 }
 
-// 2048
+// Sudoku klavye kontrolü
+document.addEventListener("keydown", (event) => {
+  if (currentGame !== "sudoku" || playSection.classList.contains("hidden")) return;
 
-let grid2048, score2048;
+  if (event.key >= "1" && event.key <= "9") {
+    const button = document.querySelector(
+      `.number-pad [data-number="${event.key}"]`
+    );
+    if (button) button.click();
+  }
+
+  if (event.key === "Backspace" || event.key === "Delete") {
+    const button = document.querySelector('.number-pad [data-number="0"]');
+    if (button) button.click();
+  }
+});
+
+// =====================================================
+// 2048
+// =====================================================
+
+let grid2048 = [];
+let score2048 = 0;
+let best2048 = 0;
+let gameOver2048 = false;
 
 function render2048() {
   grid2048 = Array(16).fill(0);
   score2048 = 0;
+  gameOver2048 = false;
+
+  try {
+    best2048 = Number(localStorage.getItem("playtroop_2048_best")) || 0;
+  } catch {
+    best2048 = 0;
+  }
 
   add2048();
   add2048();
 
   gamePanel.innerHTML = `
     <div class="game-toolbar">
-      <span class="status" id="score2048"></span>
-      <button id="reset2048">Yeni oyun</button>
+      <div class="game-scores">
+        <span>Skor: <b id="score2048">0</b></span>
+        <span>Rekor: <b id="best2048">${best2048}</b></span>
+      </div>
+      <button type="button" id="reset2048">Yeni oyun</button>
     </div>
-    <div class="board2048" id="board2048"></div>
-    <p class="feedback" id="feedback2048">
+
+    <div class="board2048" id="board2048" aria-label="2048 oyun alanı"></div>
+
+    <p class="feedback" id="gameFeedback" aria-live="polite">
       Aynı sayıları birleştirerek 2048'e ulaş!
     </p>
+
+    <div class="game-controls">
+      <button type="button" data-direction="left">←</button>
+      <div>
+        <button type="button" data-direction="up">↑</button>
+        <button type="button" data-direction="down">↓</button>
+      </div>
+      <button type="button" data-direction="right">→</button>
+    </div>
   `;
 
   draw2048();
 
-  $('#reset2048').onclick = render2048;
+  $("#reset2048").addEventListener("click", render2048);
+
+  document.querySelector(".game-controls").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-direction]");
+    if (button) move2048(button.dataset.direction);
+  });
+
+  const board = $("#board2048");
+
+  board.addEventListener("touchstart", (event) => {
+    const touch = event.touches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+
+  board.addEventListener("touchend", (event) => {
+    if (!touchStart) return;
+
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+
+    touchStart = null;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      move2048(dx > 0 ? "right" : "left");
+    } else {
+      move2048(dy > 0 ? "down" : "up");
+    }
+  }, { passive: true });
 }
 
 function add2048() {
-  let empty = grid2048
-    .map((v, i) => v ? null : i)
-    .filter(v => v !== null);
+  const empty = grid2048
+    .map((value, index) => value === 0 ? index : -1)
+    .filter(index => index !== -1);
 
-  if (empty.length) {
-    grid2048[empty[Math.floor(Math.random() * empty.length)]] =
-      Math.random() < 0.9 ? 2 : 4;
-  }
+  if (!empty.length) return;
+
+  const index = empty[Math.floor(Math.random() * empty.length)];
+  grid2048[index] = Math.random() < 0.9 ? 2 : 4;
 }
 
 function draw2048() {
-  $('#board2048').innerHTML = grid2048.map(v =>
-    `<div class="tile2048 ${v ? 'v' + v : ''}">${v || ''}</div>`
-  ).join('');
+  const board = $("#board2048");
+  if (!board) return;
 
-  $('#score2048').textContent =
-    'Skor: ' + score2048 + ' · Ok tuşları veya kaydırma ile oyna';
+  board.innerHTML = grid2048.map(value => `
+    <div class="tile2048 ${value ? "v" + value : ""}">
+      ${value || ""}
+    </div>
+  `).join("");
+
+  $("#score2048").textContent = score2048;
+  $("#best2048").textContent = best2048;
 }
 
-function move2048(dir) {
-  let old = grid2048.join(',');
+function move2048(direction) {
+  if (gameOver2048 || gameCompleted) return;
+
+  const previous = grid2048.slice();
+  let gained = 0;
 
   for (let line = 0; line < 4; line++) {
-    let ids = Array.from({ length: 4 }, (_, i) =>
-      dir === 'left' ? line * 4 + i :
-      dir === 'right' ? line * 4 + 3 - i :
-      dir === 'up' ? i * 4 + line :
-      (3 - i) * 4 + line
-    );
+    const indexes = Array.from({ length: 4 }, (_, i) => {
+      if (direction === "left") return line * 4 + i;
+      if (direction === "right") return line * 4 + 3 - i;
+      if (direction === "up") return i * 4 + line;
+      return (3 - i) * 4 + line;
+    });
 
-    let vals = ids.map(i => grid2048[i]).filter(Boolean);
+    let values = indexes.map(index => grid2048[index]).filter(Boolean);
 
-    for (let i = 0; i < vals.length - 1; i++) {
-      if (vals[i] === vals[i + 1]) {
-        vals[i] *= 2;
-        score2048 += vals[i];
-        vals.splice(i + 1, 1);
+    for (let i = 0; i < values.length - 1; i++) {
+      if (values[i] === values[i + 1]) {
+        values[i] *= 2;
+        gained += values[i];
+        values.splice(i + 1, 1);
       }
     }
 
-    while (vals.length < 4) vals.push(0);
-    ids.forEach((id, i) => grid2048[id] = vals[i]);
+    while (values.length < 4) values.push(0);
+
+    indexes.forEach((index, i) => {
+      grid2048[index] = values[i];
+    });
   }
 
-  if (old !== grid2048.join(',')) {
-    add2048();
-    draw2048();
+  if (previous.join(",") === grid2048.join(",")) return;
 
-    if (grid2048.includes(2048)) {
-      $('#feedback2048').textContent = 'Harika! 2048 taşına ulaştın!';
-    }
+  score2048 += gained;
+
+  if (score2048 > best2048) {
+    best2048 = score2048;
+    try {
+      localStorage.setItem("playtroop_2048_best", String(best2048));
+    } catch {}
   }
-}
 
-document.addEventListener('keydown', e => {
-  if ($('#board2048') && !playSection.classList.contains('hidden')) {
-    let d = {
-      ArrowLeft: 'left',
-      ArrowRight: 'right',
-      ArrowUp: 'up',
-      ArrowDown: 'down'
-    }[e.key];
+  add2048();
+  draw2048();
 
-    if (d) {
-      e.preventDefault();
-      move2048(d);
-    }
-  }
-});
-
-let touchStart = null;
-
-gamePanel.addEventListener('touchstart', e => {
-  touchStart = [
-    e.touches[0].clientX,
-    e.touches[0].clientY
-  ];
-}, { passive: true });
-
-gamePanel.addEventListener('touchend', e => {
-  if (!touchStart || !$('#board2048')) return;
-
-  let dx = e.changedTouches[0].clientX - touchStart[0];
-  let dy = e.changedTouches[0].clientY - touchStart[1];
-
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) {
-    touchStart = null;
+  if (grid2048.includes(2048)) {
+    gameOver2048 = true;
+    completeGame("Muhteşem! 2048'e ulaştın. +10 XP kazandın!");
     return;
   }
 
-  move2048(
-    Math.abs(dx) > Math.abs(dy)
-      ? (dx > 0 ? 'right' : 'left')
-      : (dy > 0 ? 'down' : 'up')
-  );
+  if (!canMove2048()) {
+    gameOver2048 = true;
+    $("#gameFeedback").textContent =
+      "Oyun bitti! Skorun: " + score2048 + ". Yeni oyun başlatabilirsin.";
+  }
+}
 
-  touchStart = null;
-}, { passive: true });
+function canMove2048() {
+  if (grid2048.includes(0)) return true;
 
-// YENİ 10x10 HAFIZA OYUNU
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const index = r * 4 + c;
+
+      if (c < 3 && grid2048[index] === grid2048[index + 1]) return true;
+      if (r < 3 && grid2048[index] === grid2048[index + 4]) return true;
+    }
+  }
+
+  return false;
+}
+
+document.addEventListener("keydown", (event) => {
+  if (currentGame !== "2048" || playSection.classList.contains("hidden")) return;
+
+  const directions = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    ArrowUp: "up",
+    ArrowDown: "down"
+  };
+
+  const direction = directions[event.key];
+
+  if (direction) {
+    event.preventDefault();
+    move2048(direction);
+  }
+});
+
+// =====================================================
+// HAFIZA KARTLARI
+// =====================================================
 
 let memoryTimer = null;
 
@@ -288,22 +440,13 @@ function renderMemory() {
   memoryTimer = null;
 
   const symbols = [
-    '◆','●','▲','★','♥','☀','✿','♫','♣','♠',
-    '☂','☯','⚽','⚡','☕','♛','♜','♞','✈','🚀',
-    '🌙','⭐','🍀','🍎','🍋','🍇','🍉','🍒','🍓','🥝',
-    '🐱','🐶','🦊','🐼','🐸','🦁','🐵','🐧','🦋','🐢',
-    '🎈','🎁','🎲','🎯','🎸','🎹','🏆','💎','🔔','🌈'
+    "🐱", "🐶", "🦊", "🐼",
+    "🐸", "🦁", "🐵", "🐧"
   ];
 
-  let cards = [...symbols, ...symbols];
+  const cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
 
-  // Fisher-Yates karıştırma
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-
-  let first = null;
+  let firstCard = null;
   let locked = false;
   let matches = 0;
   let moves = 0;
@@ -311,147 +454,43 @@ function renderMemory() {
   let started = false;
 
   gamePanel.innerHTML = `
-    <style>
-      .memory-game {
-        width: 100%;
-        margin: 0 auto;
-      }
-
-      .memory-toolbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 12px;
-      }
-
-      .memory-stats {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        font-size: 14px;
-        font-weight: 700;
-      }
-
-      .memory-grid {
-        display: grid;
-        grid-template-columns: repeat(10, minmax(0, 1fr));
-        gap: clamp(2px, 0.7vw, 6px);
-        width: min(100%, 560px);
-        margin: 12px auto;
-      }
-
-      .memory-card {
-        aspect-ratio: 1 / 1;
-        min-width: 0;
-        width: 100%;
-        padding: 0;
-        border: 1px solid #48536b;
-        border-radius: clamp(3px, 0.8vw, 8px);
-        background: #252e43;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: clamp(10px, 2.8vw, 25px);
-        font-weight: 700;
-        cursor: pointer;
-        transition: background .15s, transform .15s;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      .memory-card:not(.flipped):not(.matched):hover {
-        background: #384866;
-        transform: scale(.96);
-      }
-
-      .memory-card.flipped {
-        background: #e7edf9;
-        color: #182033;
-        border-color: #8da6d5;
-      }
-
-      .memory-card.matched {
-        background: #167a58;
-        color: white;
-        border-color: #32c995;
-        cursor: default;
-        opacity: .85;
-      }
-
-      .memory-card:disabled {
-        cursor: default;
-      }
-
-      .memory-feedback {
-        text-align: center;
-        font-weight: 700;
-        min-height: 25px;
-        margin-top: 12px;
-      }
-
-      @media (max-width: 400px) {
-        .memory-stats {
-          font-size: 12px;
-          gap: 7px;
-        }
-
-        .memory-grid {
-          gap: 2px;
-        }
-
-        .memory-card {
-          border-radius: 3px;
-        }
-      }
-    </style>
-
-    <div class="memory-game">
-      <div class="memory-toolbar">
-        <div class="memory-stats">
-          <span id="memoryMoves">Hamle: 0</span>
-          <span id="memoryMatches">Çift: 0/50</span>
-          <span id="memoryTime">Süre: 00:00</span>
-        </div>
-
-        <button type="button" id="memoryReset">Yeni oyun</button>
+    <div class="game-toolbar">
+      <div class="game-scores">
+        <span>Hamle: <b id="memoryMoves">0</b></span>
+        <span>Eşleşme: <b id="memoryMatches">0/8</b></span>
+        <span>Süre: <b id="memoryTime">00:00</b></span>
       </div>
-
-      <div class="memory-grid" id="memoryGrid">
-        ${cards.map((symbol, i) => `
-          <button
-            type="button"
-            class="memory-card"
-            data-i="${i}"
-            aria-label="Kapalı kart"
-          >?</button>
-        `).join('')}
-      </div>
-
-      <p class="memory-feedback" id="memoryFeedback" aria-live="polite">
-        Eşleşen 50 çifti bul!
-      </p>
+      <button type="button" id="memoryReset">Yeniden başlat</button>
     </div>
+
+    <div class="memory-grid" id="memoryGrid">
+      ${cards.map((symbol, index) => `
+        <button type="button" class="memory-card" data-index="${index}"
+          aria-label="Kapalı kart">?</button>
+      `).join("")}
+    </div>
+
+    <p class="feedback" id="gameFeedback" aria-live="polite">
+      Aynı sembolleri bul. Toplam 8 çift var!
+    </p>
   `;
 
-  const grid = $('#memoryGrid');
+  const grid = $("#memoryGrid");
 
   function updateStats() {
-    $('#memoryMoves').textContent = `Hamle: ${moves}`;
-    $('#memoryMatches').textContent = `Çift: ${matches}/50`;
+    $("#memoryMoves").textContent = moves;
+    $("#memoryMatches").textContent = matches + "/8";
 
-    const min = Math.floor(seconds / 60);
-    const sec = seconds % 60;
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
 
-    $('#memoryTime').textContent =
-      `Süre: ${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    $("#memoryTime").textContent =
+      String(minutes).padStart(2, "0") + ":" +
+      String(remaining).padStart(2, "0");
   }
 
   function startTimer() {
     if (started) return;
-
     started = true;
 
     memoryTimer = setInterval(() => {
@@ -460,136 +499,169 @@ function renderMemory() {
     }, 1000);
   }
 
-  grid.addEventListener('click', e => {
-    const button = e.target.closest('.memory-card');
+  grid.addEventListener("click", (event) => {
+    const card = event.target.closest(".memory-card");
 
-    if (!button || locked) return;
-    if (button.classList.contains('flipped')) return;
-    if (button.classList.contains('matched')) return;
+    if (!card || locked || gameCompleted) return;
+    if (card.classList.contains("flipped")) return;
+    if (card.classList.contains("matched")) return;
 
     startTimer();
 
-    const index = Number(button.dataset.i);
+    const index = Number(card.dataset.index);
 
-    button.textContent = cards[index];
-    button.classList.add('flipped');
-    button.setAttribute('aria-label', 'Açık kart');
+    card.textContent = cards[index];
+    card.classList.add("flipped");
+    card.setAttribute("aria-label", "Açık kart");
 
-    if (first === null) {
-      first = button;
+    if (!firstCard) {
+      firstCard = card;
       return;
     }
 
     moves++;
 
-    const firstIndex = Number(first.dataset.i);
+    const previousCard = firstCard;
+    const previousIndex = Number(previousCard.dataset.index);
 
-    if (cards[firstIndex] === cards[index]) {
-      first.classList.add('matched');
-      button.classList.add('matched');
+    if (cards[previousIndex] === cards[index]) {
+      previousCard.classList.add("matched");
+      card.classList.add("matched");
 
-      first.disabled = true;
-      button.disabled = true;
+      previousCard.disabled = true;
+      card.disabled = true;
 
-      first.setAttribute('aria-label', 'Eşleşen kart');
-      button.setAttribute('aria-label', 'Eşleşen kart');
-
-      first = null;
+      firstCard = null;
       matches++;
 
-      if (matches === 50) {
-        clearInterval(memoryTimer);
-        memoryTimer = null;
-
-        $('#memoryFeedback').textContent =
-          `Tebrikler! 50 çifti ${moves} hamlede ve ${seconds} saniyede buldun!`;
+      if (matches === 8) {
+        completeGame(
+          `Tebrikler! 8 çifti ${moves} hamlede buldun. +10 XP kazandın!`
+        );
       } else {
-        $('#memoryFeedback').textContent = 'Güzel! Bir çift daha buldun.';
+        $("#gameFeedback").textContent = "Harika! Bir çift daha buldun.";
       }
-
     } else {
-      const previous = first;
-
       locked = true;
-
-      $('#memoryFeedback').textContent = 'Eşleşmedi, tekrar dene.';
+      $("#gameFeedback").textContent = "Eşleşmedi. Tekrar dene!";
 
       setTimeout(() => {
-        previous.textContent = '?';
-        button.textContent = '?';
+        previousCard.textContent = "?";
+        card.textContent = "?";
 
-        previous.classList.remove('flipped');
-        button.classList.remove('flipped');
+        previousCard.classList.remove("flipped");
+        card.classList.remove("flipped");
 
-        previous.setAttribute('aria-label', 'Kapalı kart');
-        button.setAttribute('aria-label', 'Kapalı kart');
+        previousCard.setAttribute("aria-label", "Kapalı kart");
+        card.setAttribute("aria-label", "Kapalı kart");
 
-        first = null;
+        firstCard = null;
         locked = false;
-      }, 700);
+      }, 750);
     }
 
     updateStats();
   });
 
-  $('#memoryReset').onclick = renderMemory;
+  $("#memoryReset").addEventListener("click", renderMemory);
 }
 
+// =====================================================
 // KELİME BUL
+// =====================================================
 
 const words = [
-  'BULMACA',
-  'ZEKA',
-  'DÜŞÜNCE',
-  'MERAK',
-  'OYUN',
-  'BEYİN',
-  'MANTIK',
-  'HAFIZA'
+  "BULMACA", "ZEKA", "DÜŞÜNCE", "MERAK",
+  "OYUN", "BEYİN", "MANTIK", "HAFIZA",
+  "KİTAP", "KALEM", "DÜNYA", "YILDIZ",
+  "ROBOT", "BİLİM", "UZAY", "GEZEGEN",
+  "PENCERE", "BİLGİ", "HAYAL", "MACERA"
 ];
 
-function renderWord() {
-  let answer = words[Math.floor(Math.random() * words.length)];
+let currentWord = "";
+let wordAttempts = 0;
 
-  let scrambled = answer
-    .split('')
-    .sort(() => Math.random() - 0.5)
-    .join(' ');
+function shuffleWord(word) {
+  const letters = word.split("");
+
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+
+  let result = letters.join("");
+
+  if (result === word && letters.length > 1) {
+    result = letters.slice(1).join("") + letters[0];
+  }
+
+  return result.split("").join(" ");
+}
+
+function renderWord() {
+  currentWord = words[Math.floor(Math.random() * words.length)];
+  wordAttempts = 0;
 
   gamePanel.innerHTML = `
     <div class="word-box">
-      <div class="status">Karışık harfleri çöz ve kelimeyi bul.</div>
-      <div class="word-letters">${scrambled}</div>
+      <div class="status">Karışık harfleri çöz ve kelimeyi bul!</div>
 
-      <input id="wordInput"
-        placeholder="Cevabını yaz"
+      <div class="word-letters" id="wordLetters">
+        ${shuffleWord(currentWord)}
+      </div>
+
+      <input
+        id="wordInput"
+        type="text"
+        placeholder="Cevabını yaz..."
         autocomplete="off"
-        maxlength="12">
+        maxlength="15"
+        aria-label="Kelime tahminin"
+      >
 
-      <div>
-        <button class="action-btn" id="wordCheck" style="margin-top:12px">
+      <div class="word-actions">
+        <button type="button" class="action-btn" id="wordCheck">
           Kontrol et
         </button>
-
-        <button class="action-btn" id="wordNew" style="margin-top:12px">
+        <button type="button" class="action-btn" id="wordNew">
           Yeni kelime
         </button>
       </div>
 
-      <p class="feedback" id="wordFeedback" aria-live="polite"></p>
+      <p class="feedback" id="gameFeedback" aria-live="polite">
+        Hadi bakalım, bulabilecek misin?
+      </p>
     </div>
   `;
 
-  $('#wordCheck').onclick = () => {
-    $('#wordFeedback').textContent =
-      $('#wordInput').value.trim().toLocaleUpperCase('tr-TR') === answer
-        ? 'Doğru! Harika iş.'
-        : 'Tekrar dene, yapabilirsin.';
-  };
+  $("#wordCheck").addEventListener("click", checkWord);
+  $("#wordNew").addEventListener("click", renderWord);
 
-  $('#wordNew').onclick = renderWord;
-
-  $('#wordInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') $('#wordCheck').click();
+  $("#wordInput").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") checkWord();
   });
+}
+
+function checkWord() {
+  if (gameCompleted) return;
+
+  const input = $("#wordInput");
+  const guess = input.value.trim().toLocaleUpperCase("tr-TR");
+
+  if (!guess) {
+    $("#gameFeedback").textContent = "Önce bir tahmin yazmalısın.";
+    return;
+  }
+
+  wordAttempts++;
+
+  if (guess === currentWord) {
+    completeGame(
+      `Doğru cevap! ${wordAttempts} denemede buldun. +10 XP kazandın!`
+    );
+  } else {
+    $("#gameFeedback").textContent =
+      "Bu sefer olmadı. Tekrar dene! Deneme: " + wordAttempts;
+    input.select();
+  }
 }
