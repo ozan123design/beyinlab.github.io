@@ -563,6 +563,155 @@
 <script src="platform.js"></script>
 <script src="extras.js"></script>
 <script type="module" src="auth.js"></script>
+<!-- PLAYTROOP: Eski maymunu temizle + Güneş gözlüklü havalı maymun efekti -->
+<style id="pt-cool-monkey-style">
+  /* Varsa eski maymun elemanlarını gizle/kaldır */
+  [class*="monkey"], [id*="monkey"], .old-monkey, .monkey-effect {
+    display: none !important;
+  }
+
+  #ptCoolMonkey {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    width: 78px;
+    height: 78px;
+    padding: 0;
+    border: 2px solid rgba(55, 234, 255, 0.55);
+    border-radius: 22px;
+    background: radial-gradient(circle at 30% 25%, #23355e, #0b1021 75%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(55, 234, 255, 0.25);
+    cursor: pointer;
+    overflow: visible;
+    animation: ptMonkeyFloat 3.2s ease-in-out infinite;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  #ptCoolMonkey:hover {
+    transform: translateY(-4px) scale(1.06) rotate(-2deg);
+    border-color: #ff3cac;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 60, 172, 0.45);
+  }
+
+  #ptCoolMonkey svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  }
+
+  /* Tıklayınca yayılan neon efekt halkası */
+  .pt-monkey-pulse {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 3px solid #37eaff;
+    box-shadow: 0 0 18px #37eaff, inset 0 0 12px #ff3cac;
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.95;
+    animation: ptPulseOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .pt-monkey-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 18px;
+    transform: translate(-50%, -50%);
+    animation: ptSparkFly 0.8s ease-out forwards;
+  }
+
+  @keyframes ptMonkeyFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+
+  @keyframes ptPulseOut {
+    to {
+      transform: translate(-50%, -50%) scale(5.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ptSparkFly {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 58px)) scale(1.25) rotate(18deg); }
+  }
+</style>
+
+<button id="ptCoolMonkey" type="button" title="Havalı Maymun Efekti" aria-label="Havalı Maymun Efekti">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- Kulaklar -->
+    <circle cx="24" cy="64" r="15" fill="#8b5a2b"/>
+    <circle cx="24" cy="64" r="8" fill="#d9a066"/>
+    <circle cx="96" cy="64" r="15" fill="#8b5a2b"/>
+    <circle cx="96" cy="64" r="8" fill="#d9a066"/>
+
+    <!-- Kafa -->
+    <ellipse cx="60" cy="63" rx="34" ry="37" fill="#9c6633"/>
+
+    <!-- Yüz maskesi -->
+    <path d="M35 68 Q35 48 60 52 Q85 48 85 68 Q85 93 60 95 Q35 93 35 68 Z" fill="#e5b47c"/>
+
+    <!-- Havalı sırıtış -->
+    <path d="M44 79 Q60 90 76 78" fill="none" stroke="#3b2110" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Güneş gözlüğü çerçevesi -->
+    <rect x="27" y="42" width="31" height="21" rx="6" fill="#090d18" stroke="#37eaff" stroke-width="2.4"/>
+    <rect x="62" y="42" width="31" height="21" rx="6" fill="#090d18" stroke="#37eaff" stroke-width="2.4"/>
+    <line x1="58" y1="49" x2="62" y2="49" stroke="#37eaff" stroke-width="3"/>
+    <line x1="20" y1="48" x2="27" y2="49" stroke="#37eaff" stroke-width="2.5"/>
+    <line x1="93" y1="49" x2="100" y2="48" stroke="#37eaff" stroke-width="2.5"/>
+
+    <!-- Cam parlamaları -->
+    <polygon points="32,45 41,45 35,60 29,60" fill="#ffffff" opacity="0.55"/>
+    <polygon points="67,45 76,45 70,60 64,60" fill="#ffffff" opacity="0.55"/>
+  </svg>
+</button>
+
+<script>
+(function () {
+  // Eski maymun DOM öğelerini temizle
+  document.querySelectorAll('[data-monkey], .old-monkey, .monkey-effect').forEach(el => {
+    if (el.id !== 'ptCoolMonkey') el.remove();
+  });
+
+  const btn = document.getElementById('ptCoolMonkey');
+  if (!btn) return;
+
+  function triggerCoolEffect(x, y) {
+    const pulse = document.createElement('div');
+    pulse.className = 'pt-monkey-pulse';
+    pulse.style.left = x + 'px';
+    pulse.style.top = y + 'px';
+    document.body.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 700);
+
+    const icons = ['🕶️', '⚡', '✨', '🔥'];
+    icons.forEach((ic, i) => {
+      const sp = document.createElement('div');
+      sp.className = 'pt-monkey-spark';
+      sp.textContent = ic;
+      sp.style.left = x + 'px';
+      sp.style.top = y + 'px';
+      sp.style.setProperty('--dx', ((i - 1.5) * 28) + 'px');
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 850);
+    });
+  }
+
+  btn.addEventListener('click', (e) => {
+    const rect = btn.getBoundingClientRect();
+    const cx = e.clientX || (rect.left + rect.width / 2);
+    const cy = e.clientY || (rect.top + rect.height / 2);
+    triggerCoolEffect(cx, cy);
+  });
+})();
+</script>
 
 </body>
 </html>
