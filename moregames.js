@@ -155,6 +155,7 @@
 
     title.textContent = game.title;
     section.classList.remove("hidden");
+    if (section.requestFullscreen && !document.fullscreenElement) section.requestFullscreen().catch(() => {});
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     if (id === "neonracer") startRacer("neon");
