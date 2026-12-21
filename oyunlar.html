@@ -626,6 +626,7 @@ function openGame(id) {
   $('#controlHint').textContent = isMobile ? g.hintMobile : g.hintPC;
   document.body.classList.add('modal-open');
   shell.classList.add('open');
+  if (shell.requestFullscreen && !document.fullscreenElement) shell.requestFullscreen().catch(() => {});
   startGame();
 }
 
@@ -993,6 +994,12 @@ function runReflex() {
 }
 
 renderCards('all');
+
+// Ana sayfadan tekil Arcade kartıyla gelindiyse ilgili oyunu doğrudan başlat.
+const requestedGame = new URLSearchParams(location.search).get('game');
+if (requestedGame && GAMES.some(game => game.id === requestedGame)) {
+  setTimeout(() => openGame(requestedGame), 80);
+}
 </script>
 </body>
 </html>
