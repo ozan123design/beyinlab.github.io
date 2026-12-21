@@ -1,166 +1,180 @@
 
-/* PLAYTROOP AUTH DESIGN */
+/* PLAYTROOP CLUB AUTH */
 
 .auth-modal {
-  animation: authFadeIn .2s ease;
+  animation: modalFade .2s ease;
 }
 
-@keyframes authFadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .auth-card {
-  max-width: 430px;
-  width: 100%;
-  padding: 36px 30px;
-  border-radius: 26px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(255,121,24,.13), transparent 35%),
-    #202039;
-  border: 1px solid rgba(255,255,255,.1);
-  box-shadow: 0 30px 100px rgba(0,0,0,.55);
-  animation: authCardIn .3s ease;
+  width: min(420px,100%);
+  padding: 32px;
+  background: #fff;
+  color: #332b29;
+  border: 1px solid #f0e5d9;
+  border-radius: 25px;
+  box-shadow: 0 25px 80px rgba(80,50,25,.25);
+  position: relative;
+  animation: cardPop .25s ease;
 }
 
-@keyframes authCardIn {
-  from {
-    transform: translateY(15px) scale(.97);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+@keyframes cardPop {
+  from { transform: translateY(12px) scale(.97); }
+  to { transform: translateY(0) scale(1); }
 }
 
 .auth-card h2 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 30px;
+  font-family: 'Outfit',sans-serif;
+  font-size: 29px;
   font-weight: 900;
   letter-spacing: -1px;
-  color: white;
 }
 
 .auth-card > p {
-  color: #aaa9c1;
-  font-size: 13px;
+  color: #887c75;
+  font-size: 12px;
+  margin: 7px 0 19px;
 }
 
 #authCloseBtn {
-  width: 34px;
-  height: 34px;
+  width: 35px;
+  height: 35px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  color: #aaa9c1;
-  background: rgba(255,255,255,.07);
-  transition: .2s;
-}
-
-#authCloseBtn:hover {
-  color: white;
-  background: #ff7918;
+  border: 0;
+  border-radius: 11px;
+  background: #fff0df;
+  color: #a76c43;
+  font-size: 24px;
+  cursor: pointer;
 }
 
 .auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
   padding: 5px;
+  background: #fff5ec;
   border-radius: 13px;
-  background: #151529;
+  margin-bottom: 19px;
 }
 
 .auth-tabs button {
-  border: none;
+  padding: 11px;
+  border: 0;
   border-radius: 10px;
-  font-family: 'Outfit', sans-serif;
-  transition: .2s;
+  background: transparent;
+  color: #8b786a;
+  font-family: 'Outfit',sans-serif;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .auth-tabs button.active {
-  background: linear-gradient(135deg, #ff922e, #ff6516);
-  box-shadow: 0 5px 15px rgba(255,121,24,.2);
+  background: #ff8038;
+  color: white;
+  box-shadow: 0 5px 12px #ff80382b;
 }
 
 #authForm {
-  gap: 14px;
+  display: grid;
+  gap: 12px;
 }
 
 #authForm input {
-  min-height: 49px;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border: 1px solid #eee1d5;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,.1);
-  background: #151529;
-  color: white;
-  font-family: 'Outfit', sans-serif;
+  background: #fffaf5;
+  color: #332b29;
+  font-family: 'Outfit',sans-serif;
   font-size: 13px;
-  padding: 14px 16px;
-  transition: .2s;
 }
 
 #authForm input:focus {
-  border-color: #ff7918;
-  box-shadow: 0 0 0 3px rgba(255,121,24,.1);
+  outline: none;
+  border-color: #ff8038;
+  box-shadow: 0 0 0 3px #ff80381b;
 }
 
 #authForm input::placeholder {
-  color: #77778e;
+  color: #aa9b90;
 }
 
 #authForm button {
-  min-height: 49px;
+  min-height: 48px;
+  border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #ff922e, #ff6516);
-  font-family: 'Outfit', sans-serif;
-  font-weight: 900;
+  background: linear-gradient(135deg,#ff9c56,#f87532);
+  color: white;
+  font-family: 'Outfit',sans-serif;
   font-size: 13px;
-  transition: .2s;
+  font-weight: 900;
+  cursor: pointer;
 }
 
 #authForm button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(255,121,24,.25);
+  filter: brightness(.96);
 }
 
 #googleAuthBtn {
-  min-height: 48px;
+  width: 100%;
+  min-height: 47px;
+  margin-top: 11px;
+  border: 1px solid #eee3d9;
   border-radius: 12px;
-  font-family: 'Outfit', sans-serif;
+  background: #f9f4ef;
+  color: #51453c;
+  font-family: 'Outfit',sans-serif;
   font-size: 12px;
   font-weight: 800;
-  transition: .2s;
-}
-
-#googleAuthBtn:hover {
-  background: #41415e;
+  cursor: pointer;
 }
 
 #authMessage {
-  color: #ffb16b;
+  min-height: 16px;
   text-align: center;
-  line-height: 1.5;
+  color: #d87536;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
 body.light .auth-card {
-  background: #fff;
-  color: #202036;
+  background: #222038;
+  color: white;
+  border-color: #39334c;
 }
 
 body.light .auth-card h2 {
-  color: #202036;
+  color: white;
+}
+
+body.light .auth-card > p {
+  color: #b5adc1;
 }
 
 body.light #authForm input {
-  background: #f4f4fa;
-  color: #202036;
-  border-color: #e5e5ef;
+  background: #171629;
+  color: white;
+  border-color: #39334c;
+}
+
+body.light .auth-tabs {
+  background: #171629;
+}
+
+body.light .auth-tabs button:not(.active) {
+  color: #b5adc1;
 }
 
 body.light #googleAuthBtn {
-  background: #eeeef5;
-  color: #202036;
+  background: #302944;
+  border-color: #39334c;
+  color: white;
 }
