@@ -1,0 +1,336 @@
+
+/* PLAYTROOP PLATFORM - YENİ TASARIM */
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #0b1020;
+}
+
+/* Kategori filtreleri */
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 26px;
+}
+
+.category-filter {
+  border: 1px solid #303b55;
+  background: #151e32;
+  color: #cbd5e8;
+  padding: 11px 17px;
+  border-radius: 30px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.category-filter:hover {
+  border-color: #8b7cff;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.category-filter.active {
+  background: linear-gradient(135deg, #7357ff, #a45cff);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 7px 22px #805bff35;
+}
+
+.game-search-wrap {
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.game-search {
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  background: #151e32;
+  border: 1px solid #303b55;
+  color: #fff;
+  border-radius: 14px;
+  padding: 14px 17px;
+  font: inherit;
+  outline: none;
+}
+
+.game-search:focus {
+  border-color: #8b7cff;
+  box-shadow: 0 0 0 3px #8b7cff20;
+}
+
+.game-card[hidden] {
+  display: none !important;
+}
+
+/* Tam ekran oyun alanı */
+#playSection:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  margin: 0 !important;
+  padding: 18px 20px 40px !important;
+  box-sizing: border-box !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, #26305b 0%, transparent 55%),
+    #0b1020 !important;
+}
+
+body:has(#playSection:not(.hidden)) {
+  overflow: hidden !important;
+}
+
+#playSection .play-top {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#playSection .back-btn {
+  background: #202a43;
+  border: 1px solid #3b4968;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#playSection .back-btn:hover {
+  background: #354263;
+}
+
+#playSection .playing-label {
+  color: #aeb9d3;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+#playSection .game-panel {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: 25px;
+  box-sizing: border-box;
+  border: 1px solid #293650;
+  border-radius: 24px;
+  background: #111a2d;
+  box-shadow: 0 25px 80px #0005;
+}
+
+#playSection #gameTitle {
+  color: #fff;
+  text-align: center;
+  font-size: clamp(25px, 4vw, 38px);
+  margin: 5px 0 25px;
+}
+
+#playSection #gamePanel {
+  color: #e8edfa;
+}
+
+#playSection button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#playSection .game-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+#playSection .game-toolbar button,
+#playSection .action-btn {
+  background: #765cff;
+  color: white;
+  border: 0;
+  border-radius: 11px;
+  padding: 11px 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#playSection .feedback {
+  color: #c6d0e8;
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 22px;
+}
+
+#playSection .status {
+  color: #c6d0e8;
+}
+
+/* Oyunların mobil görünümü */
+#playSection .sudoku-wrap,
+#playSection .word-box {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+#playSection .sudoku-board {
+  width: min(100%, 450px);
+  margin: 0 auto;
+}
+
+#playSection .number-pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 16px auto;
+  max-width: 450px;
+}
+
+#playSection .number-pad button {
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+#playSection .board2048 {
+  width: min(100%, 440px);
+  margin: 0 auto;
+}
+
+#playSection .memory-grid {
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+#playSection .game-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+#playSection .game-controls button {
+  min-width: 52px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #293653;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+#playSection input {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .category-filters {
+    gap: 8px;
+  }
+
+  .category-filter {
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  #playSection:not(.hidden) {
+    padding: 12px 10px 25px !important;
+  }
+
+  #playSection .play-top {
+    margin-bottom: 12px;
+  }
+
+  #playSection .playing-label {
+    font-size: 10px;
+  }
+
+  #playSection .back-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  #playSection .game-panel {
+    padding: 15px 10px;
+    border-radius: 17px;
+    min-height: 75vh;
+  }
+
+  #playSection #gameTitle {
+    margin: 8px 0 20px;
+  }
+}
+
+/* Açık tema */
+body.light {
+  background: #f3f5fb;
+}
+
+body.light #playSection:not(.hidden) {
+  background:
+    radial-gradient(ellipse at 50% 0%, #e1e5ff 0%, transparent 55%),
+    #f3f5fb !important;
+}
+
+body.light #playSection .game-panel {
+  background: #fff;
+  border-color: #dce2ef;
+  box-shadow: 0 20px 60px #29385b18;
+}
+
+body.light #playSection #gameTitle {
+  color: #17213a;
+}
+
+body.light #playSection #gamePanel,
+body.light #playSection .status,
+body.light #playSection .feedback {
+  color: #27334d;
+}
+
+body.light #playSection .back-btn {
+  background: #e8ecf7;
+  border-color: #d5dced;
+  color: #17213a;
+}
+
+body.light .category-filter {
+  background: #fff;
+  color: #34405b;
+  border-color: #dce2ef;
+}
+
+body.light .category-filter.active {
+  background: linear-gradient(135deg, #7357ff, #a45cff);
+  color: white;
+}
+
+body.light .game-search {
+  background: #fff;
+  border-color: #dce2ef;
+  color: #17213a;
+}
