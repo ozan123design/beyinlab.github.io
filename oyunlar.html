@@ -1,314 +1,525 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b18">
-<title>PlayTroop Arcade</title>
+<meta name="theme-color" content="#070a14">
+<title>PlayTroop — Neon Arcade Portal</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap');
-:root{--bg:#080b18;--panel:#11182b;--line:#263452;--cyan:#37eaff;--pink:#ff3cac;--purple:#9b5cff;--text:#f3f6ff;--muted:#9aa8c5}
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700;800&display=swap');
+:root{
+  --bg:#070a14;--card:#0e1526;--card2:#131d34;--line:#243456;
+  --cyan:#37eaff;--pink:#ff3cac;--purple:#9b5cff;--green:#4cffb0;--amber:#ffb84d;
+  --text:#f3f6ff;--muted:#99a8c7;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#202b56 0%,#0b1021 45%,#060914 100%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
-button{font:inherit;cursor:pointer}
-header{padding:25px 16px 14px;text-align:center}
-.logo{font:900 clamp(27px,6vw,42px) Orbitron,sans-serif;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));background-clip:text;color:transparent;filter:drop-shadow(0 0 15px #37eaff66)}
-header p{color:var(--muted);font-size:13px;margin:10px 0 0}
-.wrap{width:min(960px,94%);margin:auto;padding-bottom:35px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
-.tab{border:1px solid var(--line);border-radius:14px;padding:14px 5px;background:#10172a;color:#b8c6e4;font-weight:800;transition:.25s}
-.tab span{display:block;font-size:23px;margin-bottom:6px}
-.tab.active{color:white;border-color:var(--cyan);background:linear-gradient(135deg,#12314a,#29204c);box-shadow:0 0 22px #37eaff30, inset 0 0 18px #37eaff12;transform:translateY(-2px)}
-.panel{display:none;background:linear-gradient(145deg,#121b30ee,#0c1223ee);border:1px solid #293957;border-radius:22px;padding:clamp(14px,3vw,25px);box-shadow:0 20px 70px #0008;overflow:hidden}
-.panel.active{display:block;animation:appear .35s ease}
-@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.game-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h2{font:700 19px Orbitron,sans-serif;margin:0}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{background:#080f20;border:1px solid #263858;border-radius:10px;padding:8px 12px;color:var(--muted);font-size:12px}
-.stat b{color:var(--cyan);font-size:15px;margin-left:5px}
-button.primary{border:0;border-radius:12px;padding:12px 18px;color:#06101b;font-weight:900;background:linear-gradient(100deg,var(--cyan),#8bfff4);box-shadow:0 5px 20px #37eaff35}
-button.primary:active{transform:scale(.97)}
-button.secondary{border:1px solid #344765;background:#17233a;color:white;border-radius:12px;padding:11px 15px;font-weight:700}
-.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-.hint{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin:13px auto 0;max-width:600px}
-#reflexArena{height:330px;max-height:55vh;min-height:230px;border-radius:18px;border:1px solid #344765;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at center,#1a2b4c,#080e1d 70%);position:relative;overflow:hidden;cursor:pointer;user-select:none;touch-action:manipulation}
-#reflexArena.waiting{background:radial-gradient(circle,#5a1835,#180e25 72%);box-shadow:inset 0 0 55px #ff3cac33}
-#reflexArena.ready{background:radial-gradient(circle,#075c55,#071b25 72%);box-shadow:inset 0 0 65px #37ffbf55}
-#reflexArena.false{background:radial-gradient(circle,#622322,#1c101b 72%)}
-.arenaText{font:700 clamp(20px,4vw,32px) Orbitron,sans-serif;text-shadow:0 0 20px currentColor;padding:15px}
-.arenaSub{font:13px Inter,sans-serif;color:#d3def4;margin-top:12px}
-#brickCanvas,#snakeCanvas{display:block;width:100%;border-radius:15px;border:1px solid #293c5c;background:#070d1b;touch-action:none}
-#brickCanvas{aspect-ratio: min(1.75, 760 / 430);max-height:65vh}
-#snakeCanvas{aspect-ratio:1;max-width:520px;margin:auto;max-height:65vh}
-.record{color:#aab9d8;text-align:center;font-size:13px;margin-top:10px}
-.record strong{color:#37eaff}
-.mobile-controls{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);justify-content:center;gap:5px;margin-top:12px}
-.mobile-controls button{border:1px solid #344765;background:#17233a;color:#fff;border-radius:10px;font-size:20px;touch-action:manipulation}
-.mobile-controls .up{grid-column:2}.mobile-controls .left{grid-column:1;grid-row:2}.mobile-controls .down{grid-column:2;grid-row:2}.mobile-controls .right{grid-column:3;grid-row:2}
-footer{text-align:center;color:#647392;font-size:11px;padding:22px}
-@media(min-width:700px){.panel{padding:25px}.tabs{gap:14px}.tab{padding:17px}}
+body{
+  margin:0;color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -15%,#1d2b57 0%,#0b1021 48%,#050811 100%);
+}
+button{font:inherit;cursor:pointer;border:0}
+.topbar{
+  position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+  background:#070a14cc;border-bottom:1px solid #1e2d4b;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px clamp(12px,3vw,28px);
+}
+.brand{
+  font:900 clamp(18px,3.2vw,24px) Orbitron,sans-serif;letter-spacing:1.5px;
+  background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-ghost{
+  background:#121b30;color:var(--text);border:1px solid var(--line);
+  padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;
+}
+.btn-ghost.on{border-color:var(--cyan);color:var(--cyan)}
+.wrap{width:min(1140px,94%);margin:0 auto;padding:22px 0 48px}
+.ad-slot{
+  margin:0 auto 20px;border:1px dashed #2e426b;border-radius:14px;
+  background:#0b1120aa;color:var(--muted);font-size:12px;
+  display:grid;place-items:center;text-align:center;padding:10px;
+}
+.ad-leader{max-width:728px;min-height:90px}
+.ad-side{width:160px;min-height:520px;flex-shrink:0}
+@media(max-width:920px){.ad-side{display:none}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{
+  background:#0f172b;color:#c3d0ea;border:1px solid var(--line);
+  padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;
+}
+.chip.active{
+  background:linear-gradient(120deg,#143854,#2c1e52);
+  border-color:var(--cyan);color:#fff;box-shadow:0 0 18px #37eaff2e;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.game-card{
+  background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:18px;padding:18px;
+  display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--text);
+  transition:.2s transform,.2s border-color,.2s box-shadow;
+}
+.game-card:hover{
+  transform:translateY(-4px);border-color:var(--cyan);
+  box-shadow:0 14px 36px #0009,0 0 22px #37eaff22;
+}
+.badge{
+  align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.6px;
+  padding:4px 9px;border-radius:999px;background:#192642;color:var(--cyan);
+}
+.card-ico{font-size:32px;line-height:1}
+.card-title{font:800 17px Orbitron,sans-serif}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.45;margin:0}
+.card-foot{
+  margin-top:auto;display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:#b8c7e5;padding-top:6px;
+}
+.play-pill{
+  background:linear-gradient(90deg,var(--cyan),#7df9ff);color:#06101c;
+  font-weight:900;padding:6px 12px;border-radius:9px;
+}
+/* Tam Ekran Oyun Penceresi */
+.modal{
+  position:fixed;inset:0;z-index:100;display:none;flex-direction:column;
+  background:#050812f5;backdrop-filter:blur(10px);
+}
+.modal.open{display:flex}
+.modal-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  flex-wrap:wrap;padding:10px 16px;background:#0b1122;border-bottom:1px solid var(--line);
+}
+.modal-title{font:800 15px Orbitron,sans-serif;display:flex;align-items:center;gap:10px}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.hud span{background:#070c18;border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--muted)}
+.hud b{color:var(--cyan);margin-left:4px}
+.modal-body{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:16px;
+  padding:14px;overflow:auto;position:relative;
+}
+.stage-wrap{
+  width:min(860px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+canvas.stage{
+  width:100%;max-height:74vh;border-radius:16px;border:1px solid #2d426c;
+  background:#060a16;box-shadow:0 20px 60px #000c;touch-action:none;
+}
+.touch-pad{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.touch-btn{
+  background:#15223d;color:#fff;border:1px solid #354e7d;
+  padding:12px 18px;border-radius:12px;font-weight:800;min-width:64px;touch-action:manipulation;
+}
+.shake{animation:shake .22s linear}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-5px,3px)}
+  50%{transform:translate(5px,-3px)}
+  75%{transform:translate(-3px,-2px)}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">PLAYTROOP ARCADE</div>
-  <p>Refleksini göster. Tuğlaları parçala. Neon dünyasında hayatta kal.</p>
+<header class="topbar">
+  <div class="brand">PLAYTROOP</div>
+  <div class="top-actions">
+    <button class="btn-ghost on" id="soundBtn" type="button">🔊 Ses: Açık</button>
+    <button class="btn-ghost" id="resetScoresBtn" type="button">Rekorları Sıfırla</button>
+  </div>
 </header>
 
 <main class="wrap">
-  <nav class="tabs">
-    <button class="tab active" data-game="reflex"><span>⚡</span>REFLEKS</button>
-    <button class="tab" data-game="brick"><span>🧱</span>TUĞLA KIRICI</button>
-    <button class="tab" data-game="snake"><span>🐍</span>NEON YILAN</button>
-  </nav>
+  <div class="ad-slot ad-leader">AdSense Üst Banner Alanı (728x90)</div>
 
-  <section class="panel active" id="reflex">
-    <div class="game-head">
-      <h2>⚡ Refleks Testi</h2>
-      <div class="stats"><div class="stat">En iyi: <b id="refBest">-</b></div><div class="stat">Sonuç: <b id="refLast">-</b></div></div>
-    </div>
-    <div id="reflexArena">
-      <div class="arenaText">HAZIR MISIN?
-        <div class="arenaSub">Başlat'a bas ve yeşil ışığı bekle.</div>
-      </div>
-    </div>
-    <div class="actions"><button class="primary" id="refStart">TESTİ BAŞLAT</button></div>
-    <p class="hint">Ekran yeşile döndüğü anda oyun alanına dokun. Erken dokunursan erken basmış olursun!</p>
-    <div class="record" id="refMessage">Rekorunu kırabilecek misin?</div>
-  </section>
+  <div class="filters" id="filters">
+    <button class="chip active" data-cat="all" type="button">Tümü (5)</button>
+    <button class="chip" data-cat="yarış" type="button">Yarış & Aksiyon</button>
+    <button class="chip" data-cat="arcade" type="button">Klasik Arcade</button>
+    <button class="chip" data-cat="zeka" type="button">Zeka & Refleks</button>
+  </div>
 
-  <section class="panel" id="brick">
-    <div class="game-head">
-      <h2>🧱 Tuğla Kırıcı</h2>
-      <div class="stats"><div class="stat">Skor: <b id="brickScore">0</b></div><div class="stat">Can: <b id="brickLives">3</b></div><div class="stat">Rekor: <b id="brickBest">0</b></div></div>
-    </div>
-    <canvas id="brickCanvas" width="760" height="430"></canvas>
-    <div class="actions"><button class="primary" id="brickStart">OYUNU BAŞLAT</button><button class="secondary" id="brickPause">DURAKLAT</button></div>
-    <p class="hint">Bilgisayarda fareyle, telefonda parmağınla platformu sağa sola hareket ettir. Topu düşürme!</p>
-  </section>
-
-  <section class="panel" id="snake">
-    <div class="game-head">
-      <h2>🐍 Neon Yılan</h2>
-      <div class="stats"><div class="stat">Skor: <b id="snakeScore">0</b></div><div class="stat">Rekor: <b id="snakeBest">0</b></div></div>
-    </div>
-    <canvas id="snakeCanvas" width="520" height="520"></canvas>
-    <div class="actions"><button class="primary" id="snakeStart">OYUNU BAŞLAT</button><button class="secondary" id="snakePause">DURAKLAT</button></div>
-    <div class="mobile-controls">
-      <button class="up" data-dir="up">▲</button>
-      <button class="left" data-dir="left">◀</button>
-      <button class="down" data-dir="down">▼</button>
-      <button class="right" data-dir="right">▶</button>
-    </div>
-    <p class="hint">Yön tuşlarıyla veya ekrandaki oklarla hareket et. Parlayan yemleri topla, kendine çarpma!</p>
-  </section>
+  <section class="grid" id="gameGrid"></section>
 </main>
-<footer>PLAYTROOP ARCADE · İyi eğlenceler!</footer>
+
+<div class="modal" id="gameModal" role="dialog" aria-modal="true">
+  <div class="modal-bar">
+    <div class="modal-title"><span id="mIcon">🎮</span><span id="mTitle">Oyun</span></div>
+    <div class="hud">
+      <span>Skor <b id="hudScore">0</b></span>
+      <span>Rekor <b id="hudBest">0</b></span>
+      <button class="btn-ghost" id="restartBtn" type="button">↻ Yeniden</button>
+      <button class="btn-ghost" id="fsBtn" type="button">⛶ Tam Ekran</button>
+      <button class="btn-ghost" id="closeBtn" type="button">✕ Kapat (ESC)</button>
+    </div>
+  </div>
+  <div class="modal-body" id="modalBody">
+    <div class="stage-wrap">
+      <canvas class="stage" id="stage" width="800" height="520"></canvas>
+      <div class="touch-pad" id="touchPad"></div>
+    </div>
+    <div class="ad-slot ad-side">AdSense Yan Banner (160x600)</div>
+  </div>
+</div>
 
 <script>
-const $=s=>document.querySelector(s);
-const best=(key)=>Number(localStorage.getItem(key)||0);
-const saveBest=(key,value)=>localStorage.setItem(key,String(value));
-let activeGame='reflex';
+const GAMES = [
+  {id:'drift',title:'Neon Drift',cat:'yarış',badge:'YARIŞ',icon:'🏎️',desc:'3 şeritli neon otobanda trafik ve engellerden kaç, kombo topla.'},
+  {id:'galaxy',title:'Galaksi Avcısı',cat:'yarış',badge:'UZAY',icon:'🚀',desc:'Meteor ve düşman dalgalarını patlat, kalkanını koru.'},
+  {id:'brick',title:'Neon Tuğla Kırıcı',cat:'arcade',badge:'ARCADE',icon:'🧱',desc:'Fizik tabanlı raketle blokları parçala, parçacık zinciri kur.'},
+  {id:'snake',title:'Cyber Snake',cat:'arcade',badge:'KLASİK',icon:'🐍',desc:'Hızlanan neon yılanla yemleri topla, duvar ve kuyruğa çarpma.'},
+  {id:'matrix',title:'Refleks Matrisi',cat:'zeka',badge:'ZEKA',icon:'🧠',desc:'Yanan kare sırasını ezberle ve hatasız tekrar et.'}
+];
 
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
-  activeGame=btn.dataset.game;
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
-  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===activeGame));
-  if(activeGame!=='brick') brickPauseGame();
-  if(activeGame!=='snake') snakePauseGame();
-  if(activeGame==='brick') drawBrick();
-  if(activeGame==='snake') drawSnake();
-}));
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const ctx = stage.getContext('2d');
+const modal = $('#gameModal');
+const modalBody = $('#modalBody');
 
-function completeGame(game){
-  document.dispatchEvent(new CustomEvent('playtroop:game-complete',{
-    detail:{game,completionId:game+'-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
-  }));
+let soundOn = true;
+let audioCtx = null;
+function beep(freq=440, dur=0.08, type='sine', vol=0.08){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = vol;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.stop(audioCtx.currentTime + dur);
+  }catch(_){}
 }
 
-/* REFLEKS TESTİ */
-const arena=$('#reflexArena');
-let refState='idle',refTimer=null,refStarted=0,refBest=best('pt_reflex_best');
-$('#refBest').textContent=refBest?refBest+' ms':'-';
-function refShow(title,sub,cls=''){
-  arena.className=cls;
-  arena.innerHTML='<div class="arenaText">'+title+'<div class="arenaSub">'+sub+'</div></div>';
-}
-$('#refStart').addEventListener('click',()=>{
-  clearTimeout(refTimer);refState='waiting';
-  refShow('BEKLE...','Yeşil ışık yanana kadar dokunma.','waiting');
-  $('#refMessage').textContent='Hazır ol!';
-  refTimer=setTimeout(()=>{
-    if(refState!=='waiting')return;
-    refState='ready';refStarted=performance.now();
-    refShow('ŞİMDİ DOKUN!','Hemen bas!','ready');
-  },1200+Math.random()*3300);
-});
-arena.addEventListener('pointerdown',()=>{
-  if(refState==='waiting'){
-    clearTimeout(refTimer);refState='idle';
-    refShow('ERKEN DAVRANDIN!','Biraz daha sabırlı ol.','false');
-    $('#refMessage').textContent='Erken bastın. Yeniden dene!';
-  }else if(refState==='ready'){
-    const ms=Math.round(performance.now()-refStarted);
-    refState='done';$('#refLast').textContent=ms+' ms';
-    let message=ms<180?'İnanılmaz refleks!':ms<250?'Çok hızlı!':ms<350?'Güzel sonuç!':'Biraz daha hızlanabilirsin.';
-    refShow(ms+' ms',message,'ready');
-    $('#refMessage').textContent=message;
-    if(!refBest||ms<refBest){refBest=ms;saveBest('pt_reflex_best',ms);$('#refBest').textContent=ms+' ms';}
-    completeGame('refleks');
+const getBest = id => Number(localStorage.getItem('pt_best_'+id) || 0);
+const setBest = (id, v) => {
+  const prev = getBest(id);
+  if(v > prev) localStorage.setItem('pt_best_'+id, String(v));
+  return Math.max(prev, v);
+};
+
+let activeId = null;
+let rafId = null;
+let timers = [];
+let score = 0;
+let particles = [];
+
+function addTimer(fn, ms){ const t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(rafId); }
+function shakeStage(){ modalBody.classList.remove('shake'); void modalBody.offsetWidth; modalBody.classList.add('shake'); }
+function spawnParticles(x,y,color,n=14){
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, sp = 1.5+Math.random()*5;
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:24+Math.random()*14,color});
   }
-});
-
-/* TUĞLA KIRICI */
-const bc=$('#brickCanvas'),bx=bc.getContext('2d');
-let paddle={x:330,y:398,w:110,h:13},ball={x:380,y:375,dx:4,dy:-4,r:8};
-let bricks=[],brickScore=0,brickLives=3,brickRunning=false,brickPaused=false,brickFrame=0;
-let particles=[];
-function brickReset(){
-  paddle.x=325;ball={x:380,y:375,dx:4*(Math.random()>.5?1:-1),dy:-4,r:8};
-  bricks=[];
-  const colors=['#37eaff','#9b5cff','#ff3cac','#ffb84d','#54ffb0'];
-  for(let r=0;r<5;r++)for(let c=0;c<9;c++)bricks.push({x:22+c*80,y:42+r*31,w:69,h:20,alive:true,color:colors[r]});
-  particles=[];
 }
-function drawBrick(){
-  bx.clearRect(0,0,760,430);
-  let bg=bx.createLinearGradient(0,0,760,430);bg.addColorStop(0,'#0c1730');bg.addColorStop(1,'#080b18');bx.fillStyle=bg;bx.fillRect(0,0,760,430);
-  bx.strokeStyle='#17294a';bx.lineWidth=1;
-  for(let x=0;x<760;x+=38){bx.beginPath();bx.moveTo(x,0);bx.lineTo(x,430);bx.stroke()}
-  for(let y=0;y<430;y+=38){bx.beginPath();bx.moveTo(0,y);bx.lineTo(760,y);bx.stroke()}
-  bricks.forEach(b=>{if(!b.alive)return;bx.save();bx.shadowBlur=15;bx.shadowColor=b.color;bx.fillStyle=b.color;bx.beginPath();bx.roundRect(b.x,b.y,b.w,b.h,5);bx.fill();bx.fillStyle='#ffffff55';bx.fillRect(b.x+5,b.y+3,b.w-10,3);bx.restore()});
-  bx.save();bx.shadowBlur=22;bx.shadowColor='#37eaff';bx.fillStyle='#37eaff';bx.beginPath();bx.roundRect(paddle.x,paddle.y,paddle.w,paddle.h,8);bx.fill();bx.restore();
-  bx.save();bx.shadowBlur=24;bx.shadowColor='#fff';bx.fillStyle='#fff';bx.beginPath();bx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);bx.fill();bx.restore();
-  particles.forEach(p=>{bx.globalAlpha=Math.max(0,p.life/25);bx.fillStyle=p.color;bx.fillRect(p.x,p.y,4,4);bx.globalAlpha=1});
-  if(!brickRunning){bx.fillStyle='#ffffffdd';bx.textAlign='center';bx.font='bold 24px Inter';bx.fillText(brickLives<=0?'OYUN BİTTİ':'BAŞLAMAK İÇİN BUTONA BAS',380,245)}
-}
-function brickMove(e){
-  const rect=bc.getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width*760;
-  paddle.x=Math.max(0,Math.min(760-paddle.w,x-paddle.w/2));
-}
-bc.addEventListener('pointermove',brickMove);
-bc.addEventListener('pointerdown',brickMove);
-function brickEnd(){
-  brickRunning=false;brickPaused=false;
-  const old=best('pt_brick_best');
-  if(brickScore>old){saveBest('pt_brick_best',brickScore);$('#brickBest').textContent=brickScore;}
-  drawBrick();
-}
-function brickPauseGame(){if(brickRunning){brickRunning=false;brickPaused=true;cancelAnimationFrame(brickFrame);drawBrick()}}
-function brickLoop(){
-  if(!brickRunning)return;
-  ball.x+=ball.dx;ball.y+=ball.dy;
-  if(ball.x<ball.r||ball.x>760-ball.r)ball.dx*=-1;
-  if(ball.y<ball.r)ball.dy=Math.abs(ball.dy);
-  if(ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w&&ball.dy>0){
-    ball.dy=-Math.abs(ball.dy);ball.dx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*5;
-  }
-  if(ball.y>440){
-    brickLives--;$('#brickLives').textContent=brickLives;
-    if(brickLives<=0){brickEnd();return}
-    ball={x:380,y:375,dx:4*(Math.random()>.5?1:-1),dy:-4,r:8};
-  }
-  bricks.forEach(b=>{
-    if(b.alive&&ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
-      b.alive=false;ball.dy*=-1;brickScore+=10;$('#brickScore').textContent=brickScore;
-      for(let i=0;i<9;i++)particles.push({x:ball.x,y:ball.y,life:25,color:b.color,dx:(Math.random()-.5)*6,dy:(Math.random()-.5)*6});
-    }
+function drawParticles(){
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+    ctx.globalAlpha = Math.max(0, p.life/38);
+    ctx.fillStyle = p.color; ctx.fillRect(p.x,p.y,4,4);
   });
-  particles.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.life--});particles=particles.filter(p=>p.life>0);
-  if(bricks.every(b=>!b.alive)){brickScore+=100;$('#brickScore').textContent=brickScore;brickReset()}
-  drawBrick();brickFrame=requestAnimationFrame(brickLoop);
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p=>p.life>0);
 }
-$('#brickStart').addEventListener('click',()=>{
-  cancelAnimationFrame(brickFrame);brickScore=0;brickLives=3;
-  $('#brickScore').textContent='0';$('#brickLives').textContent='3';
-  brickReset();brickRunning=true;brickPaused=false;brickLoop();
-});
-$('#brickPause').addEventListener('click',()=>{
-  if(brickRunning){brickPauseGame();$('#brickPause').textContent='DEVAM ET'}
-  else if(brickPaused){brickRunning=true;brickPaused=false;$('#brickPause').textContent='DURAKLAT';brickLoop()}
-});
-$('#brickBest').textContent=best('pt_brick_best');
-brickReset();drawBrick();
+function updateHud(){
+  $('#hudScore').textContent = score;
+  $('#hudBest').textContent = activeId ? setBest(activeId, score) : 0;
+}
+function gameOver(msg){
+  beep(150, 0.25, 'sawtooth', 0.12);
+  shakeStage();
+  updateHud();
+  ctx.fillStyle = '#050812bb'; ctx.fillRect(0,0,stage.width,stage.height);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.font = '900 34px Orbitron,sans-serif';
+  ctx.fillText('OYUN BİTTİ', stage.width/2, stage.height/2 - 18);
+  ctx.font = '600 18px Inter,sans-serif';
+  ctx.fillStyle = '#37eaff';
+  ctx.fillText(`${msg} · Skor: ${score}`, stage.width/2, stage.height/2 + 22);
+}
 
-/* NEON YILAN */
-const sc=$('#snakeCanvas'),sx=sc.getContext('2d');
-const N=26,CELL=20;
-let snake=[],food={x:15,y:12},dir={x:1,y:0},nextDir={x:1,y:0},snakeScore=0,snakeRunning=false,snakePaused=false,snakeTimer=null;
-function snakeNew(){
-  snake=[{x:8,y:13},{x:7,y:13},{x:6,y:13}];dir={x:1,y:0};nextDir={x:1,y:0};snakeScore=0;
-  $('#snakeScore').textContent='0';placeFood();drawSnake();
+/* Kartlar & Filtre */
+function renderGrid(cat='all'){
+  const list = cat==='all' ? GAMES : GAMES.filter(g=>g.cat===cat);
+  $('#gameGrid').innerHTML = list.map(g=>`
+    <button class="game-card" data-id="${g.id}" type="button">
+      <span class="badge">${g.badge}</span>
+      <div class="card-ico">${g.icon}</div>
+      <div class="card-title">${g.title}</div>
+      <p class="card-desc">${g.desc}</p>
+      <div class="card-foot"><span>Rekor: <b>${getBest(g.id)}</b></span><span class="play-pill">OYNA</span></div>
+    </button>
+  `).join('');
+  document.querySelectorAll('.game-card').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.id)));
 }
-function placeFood(){
-  do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
-  while(snake.some(s=>s.x===food.x&&s.y===food.y));
+$('#filters').addEventListener('click',e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===chip));
+  renderGrid(chip.dataset.cat);
+});
+
+/* Modal & Kontroller */
+function openGame(id){
+  const g = GAMES.find(x=>x.id===id); if(!g) return;
+  activeId = id; score = 0; particles = [];
+  $('#mIcon').textContent = g.icon; $('#mTitle').textContent = g.title;
+  updateHud();
+  modal.classList.add('open');
+  startCurrentGame();
 }
-function drawSnake(){
-  const size=520,cell=size/N;
-  sx.clearRect(0,0,size,size);
-  const g=sx.createLinearGradient(0,0,size,size);g.addColorStop(0,'#0c1930');g.addColorStop(1,'#090b1a');sx.fillStyle=g;sx.fillRect(0,0,size,size);
-  sx.strokeStyle='#172849';sx.lineWidth=.6;
-  for(let i=0;i<=N;i++){sx.beginPath();sx.moveTo(i*cell,0);sx.lineTo(i*cell,size);sx.stroke();sx.beginPath();sx.moveTo(0,i*cell);sx.lineTo(size,i*cell);sx.stroke()}
-  sx.save();sx.shadowBlur=22;sx.shadowColor='#ff3cac';sx.fillStyle='#ff3cac';sx.beginPath();sx.arc((food.x+.5)*cell,(food.y+.5)*cell,cell*.34,0,Math.PI*2);sx.fill();sx.restore();
-  snake.forEach((s,i)=>{
-    sx.save();sx.shadowBlur=i===0?24:13;sx.shadowColor=i===0?'#37eaff':'#54ffb0';
-    const grad=sx.createLinearGradient(s.x*cell,s.y*cell,(s.x+1)*cell,(s.y+1)*cell);
-    grad.addColorStop(0,i===0?'#b7ffff':'#54ffb0');grad.addColorStop(1,i===0?'#37aaff':'#087f87');
-    sx.fillStyle=grad;sx.beginPath();sx.roundRect(s.x*cell+2,s.y*cell+2,cell-4,cell-4,6);sx.fill();sx.restore();
-  });
-  if(!snakeRunning){sx.fillStyle='#ffffffdd';sx.textAlign='center';sx.font='bold 23px Inter';sx.fillText(snakeScore?'OYUN DURDU':'BAŞLAMAK İÇİN BUTONA BAS',260,270)}
+function closeGame(){
+  clearTimers();
+  activeId = null;
+  modal.classList.remove('open');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  renderGrid($('.chip.active')?.dataset.cat || 'all');
 }
-function setDirection(d){
-  const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-  const v=map[d];if(!v)return;
-  if(v.x!==-dir.x||v.y!==-dir.y)nextDir=v;
-}
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDirection(b.dataset.dir)));
+$('#closeBtn').addEventListener('click',closeGame);
+$('#restartBtn').addEventListener('click',()=>{ if(activeId){ score=0; particles=[]; updateHud(); startCurrentGame(); }});
+$('#fsBtn').addEventListener('click',()=>{
+  if(!document.fullscreenElement) modal.requestFullscreen?.().catch(()=>{});
+  else document.exitFullscreen?.().catch(()=>{});
+});
+$('#soundBtn').addEventListener('click',()=>{
+  soundOn = !soundOn;
+  $('#soundBtn').textContent = soundOn ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+  $('#soundBtn').classList.toggle('on', soundOn);
+});
+$('#resetScoresBtn').addEventListener('click',()=>{
+  GAMES.forEach(g=>localStorage.removeItem('pt_best_'+g.id));
+  renderGrid($('.chip.active')?.dataset.cat || 'all');
+  updateHud();
+});
 document.addEventListener('keydown',e=>{
-  const keys={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};
-  if(keys[e.key]&&activeGame==='snake'){e.preventDefault();setDirection(keys[e.key])}
+  if(e.key==='Escape' && modal.classList.contains('open')) closeGame();
+  if(!activeId) return;
+  if(handlers.key) handlers.key(e);
 });
-let touchStart=null;
-sc.addEventListener('pointerdown',e=>{touchStart={x:e.clientX,y:e.clientY}});
-sc.addEventListener('pointerup',e=>{
-  if(!touchStart)return;
-  const dx=e.clientX-touchStart.x,dy=e.clientY-touchStart.y;
-  if(Math.max(Math.abs(dx),Math.abs(dy))>15)setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
-  touchStart=null;
-});
-function snakeStep(){
-  if(!snakeRunning)return;
-  dir=nextDir;
-  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-  const ate=head.x===food.x&&head.y===food.y;
-  const body=ate?snake:snake.slice(0,-1);
-  if(head.x<0||head.y<0||head.x>=N||head.y>=N||body.some(s=>s.x===head.x&&s.y===head.y)){
-    snakeRunning=false;clearInterval(snakeTimer);
-    const old=best('pt_snake_best');
-    if(snakeScore>old){saveBest('pt_snake_best',snakeScore);$('#snakeBest').textContent=snakeScore}
-    drawSnake();return;
+
+let handlers = {};
+function setTouch(buttons){
+  const pad = $('#touchPad');
+  pad.innerHTML = '';
+  buttons.forEach(([label, fn])=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'touch-btn'; b.textContent = label;
+    b.addEventListener('pointerdown', e=>{ e.preventDefault(); fn(); });
+    pad.appendChild(b);
+  });
+}
+
+function startCurrentGame(){
+  clearTimers(); handlers = {}; stage.onpointerdown = null; stage.onpointermove = null;
+  if(activeId==='drift') initDrift();
+  if(activeId==='galaxy') initGalaxy();
+  if(activeId==='brick') initBrick();
+  if(activeId==='snake') initSnake();
+  if(activeId==='matrix') initMatrix();
+}
+
+/* 1. NEON DRIFT */
+function initDrift(){
+  const lanes = [250,400,550];
+  let lane = 1, speed = 5.5, cars = [], alive = true, roadY = 0;
+  setTouch([['◀ Sol',()=>{lane=Math.max(0,lane-1)}],['Sağ ▶',()=>{lane=Math.min(2,lane+1)}]]);
+  handlers.key = e=>{
+    if(e.key==='ArrowLeft'||e.key==='a') lane=Math.max(0,lane-1);
+    if(e.key==='ArrowRight'||e.key==='d') lane=Math.min(2,lane+1);
+  };
+  stage.onpointerdown = e=>{
+    const r = stage.getBoundingClientRect();
+    if((e.clientX-r.left)/r.width < .5) lane=Math.max(0,lane-1); else lane=Math.min(2,lane+1);
+  };
+  function loop(){
+    if(!alive) return;
+    ctx.fillStyle='#080d1d'; ctx.fillRect(0,0,800,520);
+    ctx.fillStyle='#101a33'; ctx.fillRect(180,0,440,520);
+    roadY = (roadY + speed*2)%40;
+    ctx.strokeStyle='#37eaff66'; ctx.setLineDash([20,20]); ctx.lineDashOffset=-roadY;
+    [325,475].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,520);ctx.stroke();});
+    ctx.setLineDash([]);
+    if(Math.random()<0.032){
+      const l = Math.floor(Math.random()*3);
+      cars.push({x:lanes[l],y:-70,color:l===1?'#ff3cac':'#9b5cff'});
+    }
+    const px = lanes[lane], py = 430;
+    ctx.shadowBlur=18; ctx.shadowColor='#37eaff'; ctx.fillStyle='#37eaff';
+    ctx.fillRect(px-24,py-36,48,72); ctx.shadowBlur=0;
+    for(let i=cars.length-1;i>=0;i--){
+      const c = cars[i]; c.y += speed;
+      ctx.fillStyle=c.color; ctx.fillRect(c.x-24,c.y-36,48,72);
+      if(Math.abs(c.x-px)<42 && Math.abs(c.y-py)<62){
+        spawnParticles(px,py,'#ff3cac',28); drawParticles(); alive=false; gameOver('Çarpıştın'); return;
+      }
+      if(c.y>580){ cars.splice(i,1); score+=10; speed=Math.min(13,speed+0.12); beep(620,0.05); updateHud(); }
+    }
+    drawParticles();
+    rafId = requestAnimationFrame(loop);
   }
-  snake.unshift(head);
-  if(ate){snakeScore+=10;$('#snakeScore').textContent=snakeScore;placeFood()}
-  else snake.pop();
-  drawSnake();
+  rafId = requestAnimationFrame(loop);
 }
-function snakePauseGame(){
-  if(snakeRunning){snakeRunning=false;snakePaused=true;clearInterval(snakeTimer);drawSnake()}
+
+/* 2. GALAKSİ AVCISI */
+function initGalaxy(){
+  let px=400, bullets=[], enemies=[], alive=true, keys={};
+  setTouch([['◀',()=>{px=Math.max(36,px-34)}],['Ateş 🔥',()=>bullets.push({x:px,y:450})],['▶',()=>{px=Math.min(764,px+34)}]]);
+  handlers.key = e=>{
+    keys[e.key]=e.type==='keydown';
+    if(e.key===' ' && alive){ bullets.push({x:px,y:450}); beep(880,0.05,'square',0.05); }
+  };
+  document.addEventListener('keyup',handlers.key);
+  stage.onpointermove = e=>{ const r=stage.getBoundingClientRect(); px=(e.clientX-r.left)/r.width*800; };
+  stage.onpointerdown = ()=>{ if(alive){ bullets.push({x:px,y:450}); beep(880,0.05,'square',0.05); } };
+  function loop(){
+    if(!alive){ document.removeEventListener('keyup',handlers.key); return; }
+    if(keys['ArrowLeft']||keys['a']) px=Math.max(36,px-7);
+    if(keys['ArrowRight']||keys['d']) px=Math.min(764,px+7);
+    ctx.fillStyle='#050814'; ctx.fillRect(0,0,800,520);
+    if(Math.random()<0.03) enemies.push({x:40+Math.random()*720,y:-24,r:20+Math.random()*14,v:2.2+Math.random()*2.5});
+    ctx.fillStyle='#37eaff'; ctx.beginPath(); ctx.moveTo(px,450); ctx.lineTo(px-24,496); ctx.lineTo(px+24,496); ctx.closePath(); ctx.fill();
+    bullets.forEach(b=>{b.y-=10; ctx.fillStyle='#ffeb66'; ctx.fillRect(b.x-3,b.y-12,6,14);});
+    bullets = bullets.filter(b=>b.y>-20);
+    for(let i=enemies.length-1;i>=0;i--){
+      const en=enemies[i]; en.y+=en.v;
+      ctx.fillStyle='#ff3cac'; ctx.beginPath(); ctx.arc(en.x,en.y,en.r,0,Math.PI*2); ctx.fill();
+      if(Math.hypot(en.x-px,en.y-475)<en.r+18){
+        spawnParticles(px,475,'#ff3cac',26); drawParticles(); alive=false; gameOver('Gemi hasar aldı'); return;
+      }
+      for(let j=bullets.length-1;j>=0;j--){
+        if(Math.hypot(en.x-bullets[j].x,en.y-bullets[j].y)<en.r+8){
+          spawnParticles(en.x,en.y,'#4cffb0',14); bullets.splice(j,1); enemies.splice(i,1);
+          score+=15; beep(520,0.07,'triangle',0.08); updateHud(); break;
+        }
+      }
+    }
+    drawParticles();
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
 }
-$('#snakeStart').addEventListener('click',()=>{
-  clearInterval(snakeTimer);snakeNew();snakeRunning=true;snakePaused=false;
-  snakeTimer=setInterval(snakeStep,115);
-});
-$('#snakePause').addEventListener('click',()=>{
-  if(snakeRunning){snakePauseGame();$('#snakePause').textContent='DEVAM ET'}
-  else if(snakePaused){snakeRunning=true;snakePaused=false;$('#snakePause').textContent='DURAKLAT';snakeTimer=setInterval(snakeStep,115)}
-});
-$('#snakeBest').textContent=best('pt_snake_best');snakeNew();
+
+/* 3. NEON TUĞLA KIRICI */
+function initBrick(){
+  let padX=340, ball={x:400,y:440,vx:4.5,vy:-4.5,r:9}, alive=true;
+  const cols=['#37eaff','#9b5cff','#ff3cac','#ffb84d','#4cffb0'];
+  let bricks=[];
+  const makeBricks=()=>{
+    bricks=[];
+    for(let r=0;r<5;r++) for(let c=0;c<10;c++) bricks.push({x:34+c*74,y:44+r*34,w:64,h:22,alive:true,color:cols[r]});
+  };
+  makeBricks();
+  stage.onpointermove = e=>{ const r=stage.getBoundingClientRect(); padX=Math.max(0,Math.min(660,(e.clientX-r.left)/r.width*800-70)); };
+  handlers.key = e=>{
+    if(e.key==='ArrowLeft'||e.key==='a') padX=Math.max(0,padX-36);
+    if(e.key==='ArrowRight'||e.key==='d') padX=Math.min(660,padX+36);
+  };
+  setTouch([['◀',()=>{padX=Math.max(0,padX-45)}],['▶',()=>{padX=Math.min(660,padX+45)}]]);
+  function loop(){
+    if(!alive) return;
+    ctx.fillStyle='#070c1b'; ctx.fillRect(0,0,800,520);
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    if(ball.x<ball.r||ball.x>800-ball.r) ball.vx*=-1;
+    if(ball.y<ball.r) ball.vy*=-1;
+    if(ball.y+ball.r>=484 && ball.y<500 && ball.x>=padX && ball.x<=padX+140 && ball.vy>0){
+      ball.vy=-Math.abs(ball.vy); ball.vx=((ball.x-(padX+70))/70)*6.5; beep(420,0.04);
+    }
+    if(ball.y>530){ alive=false; gameOver('Top düştü'); return; }
+    bricks.forEach(b=>{
+      if(!b.alive) return;
+      if(ball.x+ball.r>b.x && ball.x-ball.r<b.x+b.w && ball.y+ball.r>b.y && ball.y-ball.r<b.y+b.h){
+        b.alive=false; ball.vy*=-1; score+=10; spawnParticles(ball.x,ball.y,b.color,10); beep(680,0.05); updateHud();
+      }
+    });
+    if(bricks.every(b=>!b.alive)){ score+=100; updateHud(); makeBricks(); }
+    bricks.forEach(b=>{ if(b.alive){ ctx.fillStyle=b.color; ctx.fillRect(b.x,b.y,b.w,b.h); }});
+    ctx.fillStyle='#37eaff'; ctx.fillRect(padX,484,140,14);
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2); ctx.fill();
+    drawParticles();
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+/* 4. CYBER SNAKE */
+function initSnake(){
+  const N=20, cell=26, ox=(800-N*cell)/2, oy=0;
+  let snake=[{x:8,y:10},{x:7,y:10},{x:6,y:10}], dir={x:1,y:0}, next={x:1,y:0};
+  let food={x:14,y:10}, alive=true;
+  const setDir=(x,y)=>{ if(x!==-dir.x || y!==-dir.y) next={x,y}; };
+  handlers.key = e=>{
+    if(e.key==='ArrowUp'||e.key==='w') setDir(0,-1);
+    if(e.key==='ArrowDown'||e.key==='s') setDir(0,1);
+    if(e.key==='ArrowLeft'||e.key==='a') setDir(-1,0);
+    if(e.key==='ArrowRight'||e.key==='d') setDir(1,0);
+  };
+  setTouch([['▲',()=>setDir(0,-1)],['◀',()=>setDir(-1,0)],['▼',()=>setDir(0,1)],['▶',()=>setDir(1,0)]]);
+  function step(){
+    if(!alive) return;
+    dir=next;
+    const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){
+      alive=false; gameOver('Çarpıştın'); return;
+    }
+    snake.unshift(h);
+    if(h.x===food.x && h.y===food.y){
+      score+=10; beep(760,0.06); updateHud();
+      do{ food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}; }while(snake.some(s=>s.x===food.x&&s.y===food.y));
+    }else snake.pop();
+    ctx.fillStyle='#060b18'; ctx.fillRect(0,0,800,520);
+    ctx.strokeStyle='#1d2f52'; ctx.strokeRect(ox,oy,N*cell,N*cell);
+    ctx.fillStyle='#ff3cac'; ctx.beginPath(); ctx.arc(ox+(food.x+.5)*cell,oy+(food.y+.5)*cell,cell*.38,0,Math.PI*2); ctx.fill();
+    snake.forEach((s,i)=>{
+      ctx.fillStyle = i===0 ? '#37eaff' : '#4cffb0';
+      ctx.fillRect(ox+s.x*cell+2,oy+s.y*cell+2,cell-4,cell-4);
+    });
+    addTimer(step, 115);
+  }
+  step();
+}
+
+/* 5. REFLEKS MATRİSİ */
+function initMatrix(){
+  setTouch([]);
+  let seq=[], userIdx=0, locked=true, flash=-1;
+  const cells = Array.from({length:9},(_,i)=>({
+    x:235+(i%3)*118, y:95+Math.floor(i/3)*118, s:104
+  }));
+  function draw(){
+    ctx.fillStyle='#070c1b'; ctx.fillRect(0,0,800,520);
+    cells.forEach((c,i)=>{
+      ctx.fillStyle = i===flash ? '#37eaff' : '#13203d';
+      ctx.strokeStyle = '#314c7d'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.roundRect(c.x,c.y,c.s,c.s,14); ctx.fill(); ctx.stroke();
+    });
+  }
+  function playSeq(){
+    locked=true; userIdx=0;
+    seq.push(Math.floor(Math.random()*9));
+    seq.forEach((idx,k)=>{
+      addTimer(()=>{ flash=idx; beep(360+idx*55,0.12); draw(); }, k*520+250);
+      addTimer(()=>{ flash=-1; draw(); }, k*520+470);
+    });
+    addTimer(()=>{ locked=false; }, seq.length*520+300);
+  }
+  stage.onpointerdown = e=>{
+    if(locked) return;
+    const r=stage.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*800, y=(e.clientY-r.top)/r.height*520;
+    const idx=cells.findIndex(c=>x>=c.x&&x<=c.x+c.s&&y>=c.y&&y<=c.y+c.s);
+    if(idx<0) return;
+    if(idx===seq[userIdx]){
+      flash=idx; beep(580,0.08); draw();
+      addTimer(()=>{flash=-1;draw();},140);
+      userIdx++;
+      if(userIdx===seq.length){ score+=20; updateHud(); addTimer(playSeq,500); }
+    }else{
+      gameOver(`Seviye ${seq.length}`);
+    }
+  };
+  draw(); playSeq();
+}
+
+renderGrid('all');
 </script>
 </body>
 </html>
