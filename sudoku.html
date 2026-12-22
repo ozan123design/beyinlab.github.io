@@ -5,640 +5,136 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>PlayTroop – Sudoku</title>
 <style>
-  :root {
-    --bg-a: #090e1d;
-    --bg-b: #121d38;
-    --panel: rgba(255, 255, 255, 0.06);
-    --border: rgba(255, 255, 255, 0.14);
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --gold: #fbbf24;
-    --ok: #22c55e;
-    --err: #ef4444;
-    --cell-bg: #0f172a;
-    --cell-given: #16213e;
-    --cell-sel: rgba(56, 189, 248, 0.28);
-    --cell-peer: rgba(148, 163, 184, 0.11);
-    --cell-same: rgba(251, 191, 36, 0.22);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 42%),
-      radial-gradient(circle at 84% 82%, rgba(129, 140, 248, 0.16), transparent 45%),
-      linear-gradient(160deg, var(--bg-a), var(--bg-b));
-    color: var(--text);
-    font-family: "Outfit", "DM Sans", system-ui, -apple-system, sans-serif;
-  }
-
-  #app {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    gap: clamp(6px, 1.2vmin, 14px);
-    padding:
-      max(8px, env(safe-area-inset-top))
-      max(10px, env(safe-area-inset-right))
-      max(10px, env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
-  }
-
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 7px 12px;
-    backdrop-filter: blur(12px);
-  }
-
-  .left-group, .right-group, .diff-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    appearance: none;
-    border: 1px solid var(--border);
-    background: rgba(15, 23, 42, 0.8);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 6px 11px;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-variant-numeric: tabular-nums;
-  }
-  .btn:hover { border-color: rgba(255, 255, 255, 0.35); }
-  .btn:active { transform: scale(0.97); }
-  .btn.active {
-    background: rgba(56, 189, 248, 0.22);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .btn.primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border-color: transparent;
-    color: #fff;
-  }
-
-  .pill {
-    background: rgba(2, 6, 23, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 12.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .pill b { color: var(--gold); }
-
-  /* TAHTA */
-  .board-wrap {
-    min-height: 0;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-  }
-
-  .board {
-    width: min(100%, calc(var(--board-size) * 1px));
-    height: min(100%, calc(var(--board-size) * 1px));
-    display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    grid-template-rows: repeat(9, minmax(0, 1fr));
-    background: rgba(226, 232, 240, 0.26);
-    border: 2.5px solid rgba(248, 250, 252, 0.65);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
-  }
-
-  .cell {
-    position: relative;
-    border: 0.5px solid rgba(148, 163, 184, 0.26);
-    background: var(--cell-bg);
-    color: var(--accent);
-    font-size: clamp(16px, calc(var(--board-size) * 0.052), 34px);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .cell.given {
-    background: var(--cell-given);
-    color: #f8fafc;
-  }
-  .cell.b-right { border-right: 2.2px solid rgba(248, 250, 252, 0.62); }
-  .cell.b-bottom { border-bottom: 2.2px solid rgba(248, 250, 252, 0.62); }
-
-  .cell.peer { background: var(--cell-peer); }
-  .cell.same { background: var(--cell-same); }
-  .cell.selected {
-    background: var(--cell-sel);
-    box-shadow: inset 0 0 0 2px var(--accent);
-    z-index: 2;
-  }
-  .cell.error {
-    color: #fecaca;
-    background: rgba(239, 68, 68, 0.34);
-  }
-
-  .notes {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    padding: 2px;
-    pointer-events: none;
-  }
-  .notes span {
-    display: grid;
-    place-items: center;
-    font-size: clamp(7px, calc(var(--board-size) * 0.015), 11px);
-    font-weight: 700;
-    color: var(--muted);
-    line-height: 1;
-  }
-
-  /* ARAÇ ÇUBUĞU & NUMPAD */
-  .controls {
-    width: min(560px, 100%);
-    margin: 0 auto;
-    display: grid;
-    gap: 8px;
-  }
-
-  .tools {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .tools .btn { justify-content: center; padding: 8px 6px; }
-
-  .numpad {
-    display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .num-btn {
-    position: relative;
-    aspect-ratio: 1 / 1.05;
-    max-height: 54px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: rgba(15, 23, 42, 0.85);
-    color: #fff;
-    font-size: clamp(16px, 3.6vw, 22px);
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .num-btn small {
-    font-size: 9px;
-    color: var(--muted);
-    font-weight: 700;
-    line-height: 1;
-    margin-top: 1px;
-  }
-  .num-btn.done { opacity: 0.28; }
-
-  .footer-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 7px 12px;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .footer-bar strong { color: #fff; }
-
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.78);
-    backdrop-filter: blur(8px);
-    display: none;
-    place-items: center;
-    z-index: 50;
-    padding: 18px;
-  }
-  .modal.show { display: grid; }
-  .modal-card {
-    width: min(400px, 100%);
-    background: linear-gradient(165deg, #17233f, #0c1324);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 20px;
-    padding: 24px;
-    text-align: center;
-  }
-  .modal-card h2 { font-size: 25px; margin-bottom: 8px; }
-  .modal-card p { color: var(--muted); margin-bottom: 18px; }
+  :root { --bg:#070c1a; --panel:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.14); --text:#f8fafc; --muted:#94a3b8; --cyan:#38bdf8; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Outfit",system-ui,sans-serif; }
+  #app { position:fixed; inset:0; display:grid; grid-template-rows:auto 1fr auto; gap:10px; padding:10px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:8px 12px; }
+  .group { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .btn,select { appearance:none; border:1px solid var(--border); background:rgba(15,23,42,0.85); color:var(--text); border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; }
+  .btn.active { border-color:var(--cyan); background:rgba(56,189,248,0.2); }
+  .main { min-height:0; display:grid; place-items:center; gap:10px; }
+  .board { width:min(92vw, 480px); height:min(62dvh, 480px); display:grid; grid-template-columns:repeat(9,1fr); grid-template-rows:repeat(9,1fr); border:2px solid var(--cyan); border-radius:12px; overflow:hidden; background:#0f172a; }
+  .cell { border:1px solid rgba(148,163,184,0.22); background:transparent; color:#fff; font-size:clamp(16px,3.2vw,24px); font-weight:800; cursor:pointer; display:grid; place-items:center; }
+  .cell.fixed { color:#7dd3fc; background:rgba(56,189,248,0.08); }
+  .cell.sel { background:rgba(56,189,248,0.28); }
+  .cell.bad { color:#f87171; background:rgba(239,68,68,0.2); }
+  .cell:nth-child(3n) { border-right:2px solid rgba(248,250,252,0.5); }
+  .numpad { display:grid; grid-template-columns:repeat(10,1fr); gap:6px; width:min(92vw, 480px); }
+  .num { border:1px solid var(--border); background:rgba(15,23,42,0.9); color:#fff; border-radius:10px; padding:10px 0; font-size:15px; font-weight:800; cursor:pointer; }
+  .footer-bar { display:flex; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:7px 12px; font-size:12.5px; color:var(--muted); }
 </style>
 </head>
 <body>
-
 <div id="app">
   <header class="topbar">
-    <div class="left-group">
+    <div class="group">
       <a class="btn" href="index.html">← Çıkış</a>
-      <div class="diff-group" id="diffs">
-        <button class="btn active" data-diff="easy">Kolay</button>
-        <button class="btn" data-diff="medium">Orta</button>
-        <button class="btn" data-diff="hard">Zor</button>
-        <button class="btn" data-diff="expert">Uzman</button>
-      </div>
+      <select id="diffSelect">
+        <option value="36">Kolay</option>
+        <option value="46" selected>Orta</option>
+        <option value="54">Zor</option>
+      </select>
+      <button class="btn" id="newBtn">Yeni</button>
+      <button class="btn" id="noteBtn">Not: Kapalı</button>
     </div>
-
-    <div class="right-group">
-      <div class="pill">Hata: <b id="errorsStat">0/3</b></div>
-      <div class="pill">Süre: <b id="timeStat">00:00</b></div>
-      <button class="btn primary" id="newBtn">Yeni</button>
-      <button class="btn" id="fsBtn">Tam Ekran</button>
-    </div>
+    <div class="group"><button class="btn" id="hintBtn">İpucu</button></div>
   </header>
-
-  <main class="board-wrap" id="boardWrap">
+  <main class="main">
     <div class="board" id="board"></div>
-  </main>
-
-  <section class="controls">
-    <div class="tools">
-      <button class="btn" id="undoBtn">↩ Geri</button>
-      <button class="btn" id="eraseBtn">⌫ Sil</button>
-      <button class="btn" id="noteBtn">✏️ Not</button>
-      <button class="btn" id="hintBtn">💡 İpucu</button>
-      <button class="btn" id="checkBtn">✓ Kontrol</button>
-    </div>
     <div class="numpad" id="numpad"></div>
-  </section>
-
-  <footer class="footer-bar">
-    <span id="statusText">Bir hücre seç ve 1–9 arası rakam yerleştir.</span>
-    <strong id="xpStat">0 XP</strong>
-  </footer>
+  </main>
+  <footer class="footer-bar"><span id="statusEl">Hücre seç ve sayı gir</span><strong id="mistakesEl">Hata: 0</strong></footer>
 </div>
-
-<div class="modal" id="modal">
-  <div class="modal-card">
-    <h2 id="modalTitle">Tebrikler!</h2>
-    <p id="modalDesc">Sudoku tamamlandı.</p>
-    <button class="btn primary" id="modalRestart">Yeni Oyun</button>
-  </div>
-</div>
-
 <script>
 (() => {
-  const REMOVALS = { easy: 36, medium: 46, hard: 54, expert: 60 };
-  const XP_REWARD = { easy: 30, medium: 55, hard: 90, expert: 140 };
-
-  const boardWrap = document.getElementById("boardWrap");
+  const BASE = [
+    5,3,4,6,7,8,9,1,2, 6,7,2,1,9,5,3,4,8, 1,9,8,3,4,2,5,6,7,
+    8,5,9,7,6,1,4,2,3, 4,2,6,8,5,3,7,9,1, 7,1,3,9,2,4,8,5,6,
+    9,6,1,5,3,7,2,8,4, 2,8,7,4,1,9,6,3,5, 3,4,5,2,8,6,1,7,9
+  ];
   const boardEl = document.getElementById("board");
   const numpadEl = document.getElementById("numpad");
-  const errorsStat = document.getElementById("errorsStat");
-  const timeStat = document.getElementById("timeStat");
-  const statusText = document.getElementById("statusText");
-  const xpStat = document.getElementById("xpStat");
-  const modal = document.getElementById("modal");
+  const diffSelect = document.getElementById("diffSelect");
+  const statusEl = document.getElementById("statusEl");
+  const mistakesEl = document.getElementById("mistakesEl");
+  let solution = [], puzzle = [], current = [], fixed = [], notes = [], sel = 0, noteMode = false, mistakes = 0;
 
-  let diff = "easy";
-  let solution = [];
-  let given = [];
-  let grid = [];
-  let notes = [];
-  let history = [];
-  let selected = 40;
-  let noteMode = false;
-  let errors = 0;
-  let hintsUsed = 0;
-  let seconds = 0;
-  let finished = false;
-  let timerId = null;
-  let totalXp = Number(localStorage.getItem("pt_sudoku_xp") || "0");
-
-  function shuffle(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  }
-
-  function solveBoard(board) {
-    const empty = board.findIndex(v => v === 0);
-    if (empty === -1) return true;
-    const r = Math.floor(empty / 9);
-    const c = empty % 9;
-    const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-
-    for (const n of nums) {
-      if (isValid(board, r, c, n)) {
-        board[empty] = n;
-        if (solveBoard(board)) return true;
-        board[empty] = 0;
-      }
-    }
-    return false;
-  }
-
-  function isValid(board, r, c, n) {
-    for (let i = 0; i < 9; i++) {
-      if (board[r * 9 + i] === n || board[i * 9 + c] === n) return false;
-    }
-    const br = Math.floor(r / 3) * 3;
-    const bc = Math.floor(c / 3) * 3;
-    for (let rr = br; rr < br + 3; rr++) {
-      for (let cc = bc; cc < bc + 3; cc++) {
-        if (board[rr * 9 + cc] === n) return false;
-      }
-    }
-    return true;
-  }
-
-  function generatePuzzle(level) {
-    const full = new Array(81).fill(0);
-    solveBoard(full);
-    const puzzle = full.slice();
-    const indices = shuffle([...Array(81).keys()]);
-    const targetRemovals = REMOVALS[level] || 36;
-    let removed = 0;
-
-    for (const idx of indices) {
-      if (removed >= targetRemovals) break;
-      puzzle[idx] = 0;
-      removed += 1;
-    }
-    return { solution: full, puzzle };
-  }
-
-  function resizeBoard() {
-    const rect = boardWrap.getBoundingClientRect();
-    const size = Math.max(240, Math.floor(Math.min(rect.width, rect.height)));
-    boardEl.style.setProperty("--board-size", size);
-  }
-
-  function formatTime(sec) {
-    const m = String(Math.floor(sec / 60)).padStart(2, "0");
-    const s = String(sec % 60).padStart(2, "0");
-    return `${m}:${s}`;
-  }
-
-  function startGame(level = diff) {
-    diff = level;
-    clearInterval(timerId);
-    modal.classList.remove("show");
-
-    document.querySelectorAll("#diffs .btn").forEach(b => {
-      b.classList.toggle("active", b.dataset.diff === diff);
-    });
-
-    const gen = generatePuzzle(diff);
-    solution = gen.solution;
-    given = gen.puzzle.map(v => v !== 0);
-    grid = gen.puzzle.slice();
+  function makeBoard() {
+    const map = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    solution = BASE.map(v => map[v - 1]);
+    const removeCount = Number(diffSelect.value);
+    puzzle = solution.slice();
+    const idxs = [...Array(81).keys()].sort(() => Math.random() - 0.5).slice(0, removeCount);
+    for (const i of idxs) puzzle[i] = 0;
+    current = puzzle.slice();
+    fixed = puzzle.map(v => v !== 0);
     notes = Array.from({ length: 81 }, () => new Set());
-    history = [];
-    selected = given.findIndex(v => !v);
-    if (selected === -1) selected = 0;
-    noteMode = false;
-    errors = 0;
-    hintsUsed = 0;
-    seconds = 0;
-    finished = false;
-
-    document.getElementById("noteBtn").classList.remove("active");
-    xpStat.textContent = `${totalXp} XP`;
-    statusText.textContent = "Yeni Sudoku hazır.";
+    mistakes = 0;
     render();
-
-    timerId = setInterval(() => {
-      if (!finished) {
-        seconds += 1;
-        timeStat.textContent = formatTime(seconds);
-      }
-    }, 1000);
   }
 
-  function pushHistory() {
-    history.push({
-      grid: grid.slice(),
-      notes: notes.map(s => new Set(s))
-    });
-    if (history.length > 40) history.shift();
-  }
-
-  function placeNumber(n) {
-    if (finished || selected < 0 || given[selected]) return;
-    pushHistory();
-
-    if (noteMode) {
-      grid[selected] = 0;
-      if (notes[selected].has(n)) notes[selected].delete(n);
-      else notes[selected].add(n);
+  function setValue(val) {
+    if (fixed[sel]) return;
+    if (noteMode && val !== 0) {
+      if (notes[sel].has(val)) notes[sel].delete(val); else notes[sel].add(val);
       render();
       return;
     }
-
-    notes[selected].clear();
-    grid[selected] = n;
-
-    if (solution[selected] !== n) {
-      errors += 1;
-      statusText.textContent = `Bu hücrede ${n} hatalı görünüyor.`;
-      if (errors >= 3) {
-        finished = true;
-        clearInterval(timerId);
-        document.getElementById("modalTitle").textContent = "3 Hata Doldu";
-        document.getElementById("modalDesc").textContent = "İstersen yeni bir tahtayla tekrar deneyebilirsin.";
-        modal.classList.add("show");
-      }
-    } else {
-      statusText.textContent = "Güzel hamle.";
-      if (grid.every((v, i) => v === solution[i])) {
-        finished = true;
-        clearInterval(timerId);
-        const gain = Math.max(10, XP_REWARD[diff] - hintsUsed * 5);
-        totalXp += gain;
-        localStorage.setItem("pt_sudoku_xp", String(totalXp));
-        xpStat.textContent = `${totalXp} XP`;
-        document.getElementById("modalTitle").textContent = "Tebrikler!";
-        document.getElementById("modalDesc").textContent = `${formatTime(seconds)} sürede bitirdin. +${gain} XP kazandın.`;
-        modal.classList.add("show");
-      }
+    notes[sel].clear();
+    current[sel] = val;
+    if (val !== 0 && val !== solution[sel]) {
+      mistakes += 1;
+      statusEl.textContent = "Yanlış sayı!";
     }
+    if (current.every((v, i) => v === solution[i])) statusEl.textContent = "Sudoku tamamlandı!";
     render();
-  }
-
-  function eraseCell() {
-    if (finished || selected < 0 || given[selected]) return;
-    pushHistory();
-    grid[selected] = 0;
-    notes[selected].clear();
-    render();
-  }
-
-  function undo() {
-    if (finished || !history.length) return;
-    const prev = history.pop();
-    grid = prev.grid;
-    notes = prev.notes;
-    render();
-  }
-
-  function hint() {
-    if (finished) return;
-    const target = (selected >= 0 && grid[selected] !== solution[selected])
-      ? selected
-      : grid.findIndex((v, i) => v !== solution[i]);
-    if (target === -1) return;
-    pushHistory();
-    notes[target].clear();
-    grid[target] = solution[target];
-    hintsUsed += 1;
-    selected = target;
-    statusText.textContent = "Bir hücre ipucuyla açıldı.";
-    render();
-  }
-
-  function checkBoard() {
-    const wrongCount = grid.reduce((acc, v, i) => acc + (v !== 0 && v !== solution[i] ? 1 : 0), 0);
-    statusText.textContent = wrongCount === 0
-      ? "Şu ana kadar hatalı rakam yok."
-      : `${wrongCount} hücrede uyuşmayan rakam var.`;
   }
 
   function render() {
-    errorsStat.textContent = `${errors}/3`;
-    timeStat.textContent = formatTime(seconds);
-
-    const selR = Math.floor(selected / 9);
-    const selC = selected % 9;
-    const selB = Math.floor(selR / 3) * 3 + Math.floor(selC / 3);
-    const selVal = grid[selected] || 0;
-
+    mistakesEl.textContent = `Hata: ${mistakes}`;
     boardEl.innerHTML = "";
     for (let i = 0; i < 81; i++) {
-      const r = Math.floor(i / 9);
-      const c = i % 9;
-      const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
       const btn = document.createElement("button");
-      btn.type = "button";
       btn.className = "cell";
-      if (given[i]) btn.classList.add("given");
-      if (c === 2 || c === 5) btn.classList.add("b-right");
-      if (r === 2 || r === 5) btn.classList.add("b-bottom");
-      if (i === selected) btn.classList.add("selected");
-      else if (r === selR || c === selC || b === selB) btn.classList.add("peer");
-      if (selVal !== 0 && grid[i] === selVal && i !== selected) btn.classList.add("same");
-      if (grid[i] !== 0 && grid[i] !== solution[i]) btn.classList.add("error");
-
-      if (grid[i] !== 0) {
-        btn.textContent = String(grid[i]);
-      } else if (notes[i].size > 0) {
-        const nWrap = document.createElement("div");
-        nWrap.className = "notes";
-        for (let n = 1; n <= 9; n++) {
-          const sp = document.createElement("span");
-          sp.textContent = notes[i].has(n) ? String(n) : "";
-          nWrap.appendChild(sp);
-        }
-        btn.appendChild(nWrap);
+      if (fixed[i]) btn.classList.add("fixed");
+      if (i === sel) btn.classList.add("sel");
+      if (current[i] !== 0 && current[i] !== solution[i]) btn.classList.add("bad");
+      if (current[i] !== 0) btn.textContent = String(current[i]);
+      else if (notes[i].size) {
+        btn.style.fontSize = "10px";
+        btn.style.color = "#94a3b8";
+        btn.textContent = [...notes[i]].sort().join("");
       }
-
-      btn.addEventListener("click", () => {
-        selected = i;
-        render();
-      });
+      btn.addEventListener("click", () => { sel = i; render(); });
       boardEl.appendChild(btn);
-    }
-
-    numpadEl.innerHTML = "";
-    for (let n = 1; n <= 9; n++) {
-      const count = grid.filter(v => v === n).length;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "num-btn" + (count >= 9 ? " done" : "");
-      btn.innerHTML = `${n}<small>${Math.max(0, 9 - count)}</small>`;
-      btn.addEventListener("click", () => placeNumber(n));
-      numpadEl.appendChild(btn);
     }
   }
 
-  document.querySelectorAll("#diffs .btn").forEach(btn => {
-    btn.addEventListener("click", () => startGame(btn.dataset.diff));
-  });
-  document.getElementById("newBtn").addEventListener("click", () => startGame(diff));
-  document.getElementById("modalRestart").addEventListener("click", () => startGame(diff));
-  document.getElementById("undoBtn").addEventListener("click", undo);
-  document.getElementById("eraseBtn").addEventListener("click", eraseCell);
-  document.getElementById("hintBtn").addEventListener("click", hint);
-  document.getElementById("checkBtn").addEventListener("click", checkBoard);
+  for (let n = 1; n <= 9; n++) {
+    const b = document.createElement("button");
+    b.className = "num"; b.textContent = String(n);
+    b.addEventListener("click", () => setValue(n));
+    numpadEl.appendChild(b);
+  }
+  const del = document.createElement("button");
+  del.className = "num"; del.textContent = "✕";
+  del.addEventListener("click", () => setValue(0));
+  numpadEl.appendChild(del);
+
+  document.getElementById("newBtn").addEventListener("click", makeBoard);
+  diffSelect.addEventListener("change", makeBoard);
   document.getElementById("noteBtn").addEventListener("click", e => {
     noteMode = !noteMode;
+    e.currentTarget.textContent = `Not: ${noteMode ? "Açık" : "Kapalı"}`;
     e.currentTarget.classList.toggle("active", noteMode);
   });
-  document.getElementById("fsBtn").addEventListener("click", () => {
-    const el = document.documentElement;
-    if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch(() => {});
-    else document.exitFullscreen?.()?.catch(() => {});
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    current[sel] = solution[sel];
+    fixed[sel] = true;
+    render();
   });
-
-  window.addEventListener("keydown", e => {
-    if (e.key >= "1" && e.key <= "9") placeNumber(Number(e.key));
-    else if (e.key === "Backspace" || e.key === "Delete") eraseCell();
-    else if (e.key === "ArrowRight") { selected = (selected + 1) % 81; render(); }
-    else if (e.key === "ArrowLeft") { selected = (selected + 80) % 81; render(); }
-    else if (e.key === "ArrowDown") { selected = (selected + 9) % 81; render(); }
-    else if (e.key === "ArrowUp") { selected = (selected + 72) % 81; render(); }
-    else if (e.key.toLowerCase() === "n") {
-      noteMode = !noteMode;
-      document.getElementById("noteBtn").classList.toggle("active", noteMode);
-    }
-  });
-
-  window.addEventListener("resize", resizeBoard);
-  resizeBoard();
-  startGame("easy");
+  makeBoard();
 })();
 </script>
 </body>
