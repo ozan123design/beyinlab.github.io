@@ -21,10 +21,10 @@
     --blue: #0e54a8;
     --yellow: #b87400;
 
-    /* Küçük ekranda da tam ekranda da taşan/şişen sabit oranlı ıstaka */
-    --rack-w: min(96vw, 728px);
+    /* Hafif büyütülmüş, tam ekranda şişmeyen sabit tavanlı oran */
+    --rack-w: min(97vw, 760px);
     --tile-w: calc((var(--rack-w) - 24px) / 13);
-    --tile-h: calc(var(--tile-w) * 1.36);
+    --tile-h: calc(var(--tile-w) * 1.4);
   }
 
   * {
@@ -73,12 +73,13 @@
   .rack {
     position: relative;
     width: var(--rack-w);
+    max-height: 78dvh;
     background:
       repeating-linear-gradient(90deg, rgba(0,0,0,0.035) 0 3px, transparent 3px 14px),
       linear-gradient(180deg, var(--wood-hi) 0%, var(--wood-mid) 58%, var(--wood-lo) 100%);
     border: 2px solid var(--wood-edge);
     border-radius: 12px 12px 16px 16px;
-    padding: 10px 12px 24px;
+    padding: 11px 12px 25px;
     box-shadow:
       0 10px 26px rgba(0, 0, 0, 0.55),
       inset 0 1.5px 1px rgba(255, 228, 178, 0.45),
@@ -91,7 +92,7 @@
   .rack-row {
     display: flex;
     width: 100%;
-    height: var(--tile-h);
+    height: clamp(44px, var(--tile-h), 116px);
     background: rgba(24, 9, 0, 0.44);
     border-radius: 5px;
     border-bottom: 2px solid rgba(255, 214, 158, 0.22);
@@ -146,7 +147,7 @@
   }
 
   .num {
-    font-size: clamp(14px, calc(var(--tile-h) * 0.48), 26px);
+    font-size: clamp(15px, calc(var(--tile-h) * 0.49), 27px);
     font-weight: 900;
     line-height: 0.95;
     letter-spacing: -0.04em;
@@ -155,8 +156,8 @@
   }
 
   .dot {
-    width: clamp(4px, calc(var(--tile-h) * 0.09), 6.5px);
-    height: clamp(4px, calc(var(--tile-h) * 0.09), 6.5px);
+    width: clamp(4.5px, calc(var(--tile-h) * 0.095), 7px);
+    height: clamp(4.5px, calc(var(--tile-h) * 0.095), 7px);
     border-radius: 50%;
     margin-top: 3px;
   }
