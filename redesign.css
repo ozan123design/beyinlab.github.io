@@ -1,7 +1,7 @@
 :root {
   --bg-top: #070b16;
   --bg-mid: #0c1426;
-  --surface: rgba(15, 23, 42, 0.86);
+  --surface: rgba(15, 23, 42, 0.88);
   --surface-strong: rgba(20, 30, 54, 0.96);
   --line: rgba(148, 163, 184, 0.16);
   --ink: #f8fafc;
@@ -23,7 +23,7 @@
 
 body {
   background:
-    radial-gradient(ellipse 65% 35% at 50% 8%, rgba(56, 189, 248, 0.14), transparent 65%),
+    radial-gradient(ellipse 65% 35% at 50% 8%, rgba(56, 189, 248, 0.13), transparent 65%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-top) 100%) !important;
   color: var(--ink) !important;
   overflow-x: hidden;
@@ -32,7 +32,7 @@ body {
 /* Üst bar */
 .topbar {
   backdrop-filter: blur(16px);
-  background: rgba(7, 11, 22, 0.9) !important;
+  background: rgba(7, 11, 22, 0.92) !important;
   border-bottom: 1px solid var(--line) !important;
   min-height: 58px;
 }
@@ -69,41 +69,50 @@ body {
   letter-spacing: 0.08em;
 }
 
-/* Ortada sadece sade logo */
+/* Ortada küçük, minimal ve gerçekçi maymun rozeti */
 .pt-center-logo {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px 16px 8px;
+  padding: 14px 16px 6px;
 }
 
 .pt-center-logo-box {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 22px;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(125, 211, 252, 0.24);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
 }
 
-.pt-center-logo-box svg {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
+.pt-center-monkey {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 0 0 32px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1b130f;
+}
+
+.pt-center-monkey svg {
+  width: 32px !important;
+  height: 32px !important;
+  display: block;
 }
 
 .pt-center-logo-box span {
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 900;
   letter-spacing: 0.12em;
-  background: linear-gradient(135deg, #ffffff 20%, #7dd3fc 85%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-/* Eski / JS kaynaklı üst üste binen kategori şeritlerini tek satıra topla */
+/* Eski JS'lerin ürettiği kategori şeritlerini tek satıra kilitle */
 .category-bar,
 .filter-pills,
 .filters,
@@ -114,8 +123,8 @@ body {
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
   gap: 8px !important;
-  padding: 6px 2px 10px !important;
-  margin: 0 0 10px 0 !important;
+  padding: 4px 0 8px !important;
+  margin: 0 !important;
   scrollbar-width: none;
 }
 
@@ -136,26 +145,36 @@ body {
   transform: none !important;
 }
 
-/* Başlık ve arama alanı */
+/* Başlık, arama ve tek satır kategori */
+.games-section {
+  padding-top: 4px !important;
+}
+
 .section-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 14px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.15;
 }
 
 .pt-toolbar {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
 }
 
 .pt-search {
-  flex: 1 1 220px;
-  min-width: 0;
-  padding: 10px 14px;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface-strong);
@@ -170,9 +189,12 @@ body {
 
 .pt-cat-row {
   display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 8px;
+  width: 100%;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
   scrollbar-width: none;
 }
 
@@ -182,11 +204,12 @@ body {
 
 .pt-cat-btn {
   flex: 0 0 auto;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  padding: 8px 13px;
-  border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -199,12 +222,12 @@ body {
   border-color: transparent;
 }
 
-/* Kompakt vitrin şeridi (boşluğu doldurur) */
+/* Hızlı vitrin */
 .pt-spotlight {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .pt-spot-item {
@@ -231,10 +254,6 @@ body {
 }
 
 /* Oyun gridi */
-.games-section {
-  padding-top: 6px !important;
-}
-
 .game-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)) !important;
