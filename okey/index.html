@@ -6,20 +6,19 @@
 <title>Okey Plus</title>
 <style>
   :root {
-    --felt-1: #2ba84a;
-    --felt-2: #146a2a;
-    --felt-3: #062b10;
-    --wood-frame: #2a1304;
+    --felt-1: #2da64b;
+    --felt-2: #126126;
+    --felt-3: #06270e;
+    --wood-frame: #271104;
     --wood-rim: #6b3812;
-    --rack-1: #d4944c;
-    --rack-2: #96551e;
-    --rack-3: #4e2608;
+    --rack-1: #d99b52;
+    --rack-2: #94531b;
+    --rack-3: #492207;
     --gold: #ffd54f;
-    --gold-deep: #b88100;
     --red: #d91e18;
-    --black: #171717;
+    --black: #181818;
     --blue: #0057b8;
-    --yellow: #d99500;
+    --yellow: #d99300;
   }
 
   * {
@@ -35,7 +34,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #100702;
+    background: #0f0702;
     font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
@@ -44,22 +43,16 @@
     inset: 0;
     width: 100vw;
     height: 100dvh;
-    background:
-      radial-gradient(ellipse at 50% 40%, var(--felt-1) 0%, var(--felt-2) 55%, var(--felt-3) 100%);
-    border: clamp(6px, 1.3vmin, 14px) solid var(--wood-frame);
-    box-shadow: inset 0 0 0 2px var(--wood-rim), inset 0 0 80px rgba(0,0,0,0.78);
+    background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 56%, var(--felt-3) 100%);
+    border: clamp(6px, 1.2vmin, 13px) solid var(--wood-frame);
+    box-shadow: inset 0 0 0 1.5px var(--wood-rim), inset 0 0 75px rgba(0,0,0,0.78);
     overflow: hidden;
   }
 
-  /* Telefon dikse otomatik 90 derece yan döndür */
   @media screen and (orientation: portrait) and (max-width: 960px) {
     #stage {
-      top: 50%;
-      left: 50%;
-      right: auto;
-      bottom: auto;
-      width: 100dvh;
-      height: 100vw;
+      top: 50%; left: 50%; right: auto; bottom: auto;
+      width: 100dvh; height: 100vw;
       transform: translate(-50%, -50%) rotate(90deg);
       transform-origin: center center;
     }
@@ -67,394 +60,276 @@
 
   /* ÜST HUD */
   .hud-left, .hud-right {
-    position: absolute;
-    top: 6px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    position: absolute; top: 6px;
+    display: flex; align-items: center; gap: 5px;
     z-index: 40;
   }
   .hud-left { left: 8px; }
   .hud-right { right: 8px; }
 
   .chip-panel {
-    background: linear-gradient(180deg, #4b2b0d, #1f0f03);
-    border: 1.5px solid #e0ad2b;
-    border-radius: 8px;
-    padding: 3px 9px;
+    background: linear-gradient(180deg, #4b2b0d, #1e0f03);
+    border: 1px solid #dfb037;
+    border-radius: 7px;
+    padding: 3px 8px;
     color: #ffe082;
-    font-size: clamp(9px, 2vh, 12px);
+    font-size: clamp(9px, 1.9vh, 11.5px);
     font-weight: 800;
     line-height: 1.15;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.55);
   }
 
   .hud-btn {
     background: linear-gradient(180deg, #5d3a1a, #2c1706);
-    border: 1.5px solid #d4a024;
+    border: 1px solid #d4a024;
     color: #ffe082;
-    border-radius: 7px;
+    border-radius: 6px;
     padding: 4px 8px;
-    font-size: clamp(9px, 2vh, 11px);
-    font-weight: 900;
+    font-size: clamp(9px, 1.9vh, 11px);
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 2px 0 #180c02, 0 3px 6px rgba(0,0,0,0.45);
     white-space: nowrap;
   }
-  .hud-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #180c02; }
-  .hud-btn.green {
-    background: linear-gradient(180deg, #4cd964, #1e8449);
-    color: #fff;
-    border-color: #d5f5e3;
-    box-shadow: 0 2px 0 #0e4a23;
-  }
-  .hud-btn.gold {
-    background: linear-gradient(180deg, #ffe066, #c98a00);
-    color: #3a1d00;
-    border-color: #fff6c2;
-    box-shadow: 0 2px 0 #6b4600;
-  }
+  .hud-btn.green { background: linear-gradient(180deg, #4cd964, #1e8449); color: #fff; border-color: #d5f5e3; }
+  .hud-btn.gold  { background: linear-gradient(180deg, #ffe066, #c98a00); color: #3a1d00; border-color: #fff6c2; }
 
   /* OYUNCULAR */
   .player {
     position: absolute;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: linear-gradient(180deg, rgba(18,18,18,0.82), rgba(6,6,6,0.9));
-    border: 2px solid #9e733b;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(10, 10, 10, 0.76);
+    border: 1.5px solid #9e733b;
     border-radius: 10px;
     padding: 3px 8px 3px 3px;
     color: #fff;
     z-index: 20;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.55);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .player.turn {
     border-color: var(--gold);
-    box-shadow: 0 0 0 2px rgba(255,213,79,0.5), 0 0 18px rgba(255,213,79,0.95);
+    box-shadow: 0 0 14px rgba(255,213,79,0.9);
   }
   .pic {
-    width: clamp(30px, 8vh, 46px);
-    height: clamp(30px, 8vh, 46px);
+    width: clamp(28px, 7.5vh, 42px);
+    height: clamp(28px, 7.5vh, 42px);
     border-radius: 7px;
     background: linear-gradient(135deg, #d7b48a, #694326);
-    border: 1.5px solid #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: clamp(16px, 4.5vh, 26px);
-    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.85);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(15px, 4vh, 23px);
   }
-  .meta { display: flex; flex-direction: column; line-height: 1.15; }
-  .pname { font-size: clamp(9px, 2.2vh, 13px); font-weight: 800; white-space: nowrap; }
-  .pchips { font-size: clamp(8px, 1.9vh, 11px); color: var(--gold); font-weight: 700; }
+  .meta { display: flex; flex-direction: column; line-height: 1.12; }
+  .pname { font-size: clamp(9px, 2.1vh, 12.5px); font-weight: 800; white-space: nowrap; }
+  .pchips { font-size: clamp(8px, 1.8vh, 10.5px); color: var(--gold); font-weight: 700; }
 
   #p-top   { top: 6px; left: 50%; transform: translateX(-50%); }
   #p-left  { top: 34%; left: 10px; transform: translateY(-50%); }
-  #p-right {
-    top: 34%; right: 10px; transform: translateY(-50%);
-    flex-direction: row-reverse;
-    padding: 3px 3px 3px 8px;
-    text-align: right;
-  }
+  #p-right { top: 34%; right: 10px; transform: translateY(-50%); flex-direction: row-reverse; padding: 3px 3px 3px 8px; text-align: right; }
 
   .chat {
     position: absolute;
-    background: #fff;
-    color: #1a1a1a;
-    border-radius: 10px;
-    padding: 4px 10px;
-    font-size: clamp(9px, 2vh, 12px);
-    font-weight: 700;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-    z-index: 35;
-    white-space: nowrap;
+    background: #fff; color: #1a1a1a;
+    border-radius: 10px; padding: 3px 9px;
+    font-size: clamp(9px, 1.9vh, 11.5px); font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 35; white-space: nowrap;
   }
   .chat.show { opacity: 1; }
-  #c-top   { top: clamp(46px, 13vh, 66px); left: 50%; transform: translateX(-50%); }
+  #c-top   { top: clamp(44px, 12.5vh, 62px); left: 50%; transform: translateX(-50%); }
   #c-left  { top: 15%; left: 14px; }
   #c-right { top: 15%; right: 14px; }
 
   /* ORTA GÖSTERGE & DESTE */
   .center-pair {
     position: absolute;
-    top: 36%;
-    left: 50%;
+    top: 36%; left: 50%;
     transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    gap: clamp(14px, 3vw, 28px);
+    display: flex; align-items: center; gap: clamp(14px, 3vw, 26px);
     z-index: 15;
   }
 
   .deck-slot {
     position: relative;
-    cursor: pointer;
-    transition: transform 0.1s;
+    touch-action: none;
+    cursor: grab;
   }
-  .deck-slot:active { transform: scale(0.95); }
   .deck-slot::before {
     content: "";
     position: absolute;
-    inset: 3px -4px -6px 4px;
-    background: linear-gradient(135deg, #bfb39c, #8e816b);
-    border-radius: 6px;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+    inset: 2px -2px -3px 2px;
+    background: #9f937c;
+    border-radius: 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .deck-slot.ready {
+    filter: drop-shadow(0 0 10px rgba(255,213,79,0.85));
   }
   .deck-num {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: clamp(14px, 3.8vh, 22px);
-    color: #2c1d0c;
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: clamp(13px, 3.4vh, 19px); color: #2d1e0e;
   }
 
-  /* ATILAN TAŞ ALANLARI */
+  /* ATILAN TAŞ ALANLARI (Sürükle-Bırak Hedefleri) */
   .discard-box {
     position: absolute;
-    width: clamp(32px, 5.4vw, 48px);
-    height: clamp(44px, 13vh, 64px);
-    border: 1.5px dashed rgba(255,255,255,0.32);
-    border-radius: 6px;
-    background: rgba(0,0,0,0.16);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: clamp(32px, 5.2vw, 46px);
+    height: clamp(46px, 13.5vh, 64px);
+    border: 1px dashed rgba(255,255,255,0.3);
+    border-radius: 5px;
+    background: rgba(0,0,0,0.14);
+    display: flex; align-items: center; justify-content: center;
     z-index: 16;
-    cursor: pointer;
-    transition: box-shadow 0.15s, border-color 0.15s;
+    touch-action: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   }
   .discard-box.takeable {
+    border-style: solid;
     border-color: var(--gold);
-    border-style: solid;
-    box-shadow: 0 0 14px rgba(255,213,79,0.95);
+    box-shadow: 0 0 12px rgba(255,213,79,0.85);
+    cursor: grab;
   }
-  .discard-box.drop-hover {
+  .discard-box.drop-target {
     border-style: solid;
-    border-color: #2ecc71;
-    background: rgba(46,204,113,0.3);
-    box-shadow: 0 0 16px rgba(46,204,113,0.9);
+    border-color: #4cd964;
+    background: rgba(76,217,100,0.28);
+    box-shadow: 0 0 16px rgba(76,217,100,0.95);
+    transform: scale(1.06);
   }
   #d-left  { top: 53%; left: 15%; }
   #d-right { top: 53%; right: 15%; }
   #d-top   { top: 15%; left: 32%; }
 
-  /* ORTA AKSİYON ÇUBUĞU */
+  /* ORTA ÇUBUK */
   .mid-bar {
     position: absolute;
-    bottom: clamp(114px, 35.5vh, 170px);
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    bottom: clamp(112px, 35vh, 166px);
+    left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 5px;
     z-index: 30;
   }
-
   .pill-btn {
     background: linear-gradient(180deg, #ffe066, #c68700);
-    color: #2b1500;
-    border: 1px solid #fff6c2;
-    border-radius: 6px;
-    padding: 3px 9px;
-    font-size: clamp(9px, 2vh, 12px);
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 2px 0 #664200;
-    white-space: nowrap;
-  }
-  .pill-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #664200; }
-  .pill-btn.throw {
-    background: linear-gradient(180deg, #ff6b5b, #b71c1c);
-    color: #fff;
-    border-color: #ffcdd2;
-    box-shadow: 0 2px 0 #610b0b;
+    color: #2b1500; border: 1px solid #fff6c2; border-radius: 6px;
+    padding: 3px 9px; font-size: clamp(9px, 1.9vh, 11.5px); font-weight: 900;
+    cursor: pointer; white-space: nowrap;
   }
   .pill-btn.win {
     background: linear-gradient(180deg, #52e57b, #15803d);
-    color: #fff;
-    border-color: #bbf7d0;
-    box-shadow: 0 0 12px rgba(82,229,123,0.9), 0 2px 0 #0a4d22;
-    animation: pulseWin 0.9s infinite alternate;
+    color: #fff; border-color: #bbf7d0;
   }
-  @keyframes pulseWin {
-    from { transform: scale(1); }
-    to { transform: scale(1.07); }
-  }
-
   .status-txt {
-    background: rgba(0,0,0,0.74);
-    border: 1px solid rgba(255,255,255,0.16);
-    color: #fff;
-    border-radius: 12px;
-    padding: 3px 10px;
-    font-size: clamp(9px, 2vh, 12px);
-    font-weight: 700;
-    white-space: nowrap;
+    background: rgba(0,0,0,0.72); color: #fff; border-radius: 12px;
+    padding: 3px 10px; font-size: clamp(9px, 1.9vh, 11.5px); font-weight: 700; white-space: nowrap;
   }
 
-  /* GERÇEK AHŞAP ISTAKA */
+  /* AHŞAP ISTAKA */
   .rack {
-    position: absolute;
-    bottom: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(97vw, 900px);
-    height: clamp(102px, 32vh, 156px);
+    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+    width: min(97vw, 900px); height: clamp(100px, 31.5vh, 152px);
     background:
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0 4px, transparent 4px 16px),
-      linear-gradient(180deg, var(--rack-1) 0%, var(--rack-2) 52%, var(--rack-3) 100%);
-    border-radius: 10px;
-    border: 2px solid #2b1304;
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.7), inset 0 2px 2px rgba(255,225,170,0.4);
-    padding: 5px 8px 14px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    z-index: 25;
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.035) 0 4px, transparent 4px 16px),
+      linear-gradient(180deg, var(--rack-1) 0%, var(--rack-2) 54%, var(--rack-3) 100%);
+    border-radius: 9px; border: 1.5px solid #2b1304;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.68), inset 0 1.5px 1.5px rgba(255,225,170,0.38);
+    padding: 5px 8px 13px 8px;
+    display: flex; flex-direction: column; gap: 4px; z-index: 25;
   }
-
   .rack-row {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: repeat(13, 1fr);
-    gap: 2px;
-    background: rgba(24,10,0,0.4);
-    border-radius: 5px;
-    padding: 2px 3px;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.62);
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px;
+    background: rgba(24,10,0,0.38); border-radius: 5px; padding: 2px 3px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
   }
-
-  .slot {
-    position: relative;
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .slot.hover {
-    background: rgba(255, 213, 79, 0.35);
-    box-shadow: inset 0 0 0 1.5px var(--gold);
-  }
-
+  .slot { position: relative; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .slot.hover { background: rgba(255,213,79,0.32); box-shadow: inset 0 0 0 1.5px var(--gold); }
   .rack-brand {
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: clamp(7px, 1.5vh, 10px);
-    font-weight: 900;
-    letter-spacing: 3px;
-    color: rgba(38,16,3,0.78);
-    pointer-events: none;
+    position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+    font-size: clamp(7px, 1.45vh, 9.5px); font-weight: 900; letter-spacing: 3px;
+    color: rgba(38,16,3,0.72); pointer-events: none;
   }
 
-  /* 3D FİLDİŞİ TAŞLAR */
+  /* İNCE, ZARİF, PARLAK FİLDİŞİ TAŞLAR */
   .tile {
-    width: 96%;
-    height: 94%;
-    background: linear-gradient(180deg, #fffdf9 0%, #f4eee1 78%, #d7cab0 100%);
-    border-radius: 5px;
-    box-shadow: 0 3px 0 #b3a588, 0 4px 7px rgba(0,0,0,0.46), inset 0 1px 0 #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: clamp(12px, 4vh, 23px);
-    line-height: 1;
-    position: relative;
-    touch-action: none;
-    cursor: grab;
+    width: 96%; height: 95%;
+    background:
+      linear-gradient(165deg, rgba(255,255,255,0.92) 0%, rgba(255,252,244,0.6) 38%, rgba(235,227,208,0.92) 100%);
+    border: 1px solid rgba(130, 115, 86, 0.35);
+    border-bottom: 2px solid #9e9176; /* Eskisi gibi kalın blok değil, zarif kenar */
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.95);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 800; font-size: clamp(12px, 3.8vh, 21px); line-height: 1;
+    position: relative; touch-action: none; cursor: grab;
   }
   .center-pair .tile, .discard-box .tile {
-    width: clamp(30px, 5.2vw, 46px);
-    height: clamp(42px, 12.8vh, 62px);
+    width: clamp(30px, 5vw, 44px);
+    height: clamp(44px, 13vh, 62px);
   }
   .tile.back {
-    background: linear-gradient(145deg, #e2d7c3, #b5a689);
+    background: linear-gradient(155deg, #ebe2d0 0%, #c8bc9f 70%, #a5987c 100%);
+    border: 1px solid rgba(95,82,58,0.45);
+    border-bottom: 2px solid #7d7057;
     color: transparent;
   }
+  .tile.back::after {
+    content: "";
+    position: absolute; inset: 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.45);
+  }
   .tile.picked {
-    transform: translateY(-7px) scale(1.06);
-    box-shadow: 0 0 0 2px var(--gold), 0 8px 14px rgba(0,0,0,0.68);
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 1.5px var(--gold), 0 6px 12px rgba(0,0,0,0.5);
     z-index: 50;
   }
   .tile .dot {
-    width: clamp(4px, 1vh, 6px);
-    height: clamp(4px, 1vh, 6px);
-    border-radius: 50%;
-    margin-top: 2px;
+    width: clamp(3.5px, 0.85vh, 5px);
+    height: clamp(3.5px, 0.85vh, 5px);
+    border-radius: 50%; margin-top: 2px; opacity: 0.9;
   }
   .tile.red    { color: var(--red); }    .tile.red .dot    { background: var(--red); }
   .tile.black  { color: var(--black); }  .tile.black .dot  { background: var(--black); }
   .tile.blue   { color: var(--blue); }   .tile.blue .dot   { background: var(--blue); }
   .tile.yellow { color: var(--yellow); } .tile.yellow .dot { background: var(--yellow); }
   .tile.fake   { color: #6a1b9a; }       .tile.fake .dot   { background: #6a1b9a; }
-  .tile.okey::after {
-    content: "★";
-    position: absolute;
-    top: 1px;
-    right: 2px;
-    font-size: clamp(7px, 1.5vh, 10px);
-    color: #e6a800;
+  .tile.okey::before {
+    content: "★"; position: absolute; top: 1px; right: 2px;
+    font-size: clamp(6.5px, 1.35vh, 9px); color: #d49400;
   }
 
-  /* SÜRÜKLENEN HAYALET TAŞ */
-  #ghost {
+  /* SÜRÜKLENEN CANLI TAŞ ÖNİZLEMESİ */
+  #drag-preview {
     position: fixed;
-    width: 46px;
-    height: 62px;
-    pointer-events: none;
-    z-index: 9999;
+    width: 44px; height: 62px;
+    pointer-events: none; z-index: 9999;
     display: none;
-    transform: translate(-50%, -50%) scale(1.12);
-    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.55));
+    transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.55));
   }
+  #drag-preview .tile { width: 100%; height: 100%; }
 
-  /* KAZANMA OVERLAY */
   #win-modal {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.68);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+    position: absolute; inset: 0; background: rgba(0,0,0,0.68);
+    display: none; align-items: center; justify-content: center; z-index: 100;
   }
   #win-modal.show { display: flex; }
   .win-card {
     background: linear-gradient(180deg, #4b2b0d, #1f0f03);
-    border: 3px solid var(--gold);
-    border-radius: 14px;
-    padding: 18px 28px;
-    text-align: center;
-    color: #fff;
-    box-shadow: 0 0 40px rgba(255,213,79,0.55);
+    border: 2px solid var(--gold); border-radius: 12px;
+    padding: 18px 26px; text-align: center; color: #fff;
   }
-  .win-card h2 { color: var(--gold); font-size: 22px; margin-bottom: 6px; }
-  .win-card p { font-size: 14px; margin-bottom: 14px; color: #f5e6c8; }
+  .win-card h2 { color: var(--gold); font-size: 21px; margin-bottom: 6px; }
+  .win-card p { font-size: 13px; margin-bottom: 12px; }
 </style>
 </head>
 <body>
 
 <div id="stage">
-  <!-- Sol Üst -->
   <div class="hud-left">
     <div class="chip-panel" id="chip-box">50.000<br>80.000</div>
     <button class="hud-btn gold" onclick="sortCift()">ÇİFT</button>
     <button class="hud-btn green" onclick="addChips()">ÇİP AL</button>
   </div>
 
-  <!-- Sağ Üst -->
   <div class="hud-right">
     <button class="hud-btn" id="btn-speed" onclick="toggleSpeed()">HIZ: 1X</button>
     <button class="hud-btn" id="btn-auto" onclick="toggleAuto()">OTO: KAPALI</button>
@@ -463,70 +338,56 @@
     <button class="hud-btn gold" onclick="newGame()">YENİ</button>
   </div>
 
-  <!-- Rakipler -->
-  <div class="player" id="p-top">
-    <div class="pic">👩</div>
-    <div class="meta"><span class="pname">Sedef G.</span><span class="pchips">55.600</span></div>
-  </div>
+  <div class="player" id="p-top"><div class="pic">👩</div><div class="meta"><span class="pname">Sedef G.</span><span class="pchips">55.600</span></div></div>
   <div class="chat" id="c-top"></div>
 
-  <div class="player" id="p-left">
-    <div class="pic">🧔</div>
-    <div class="meta"><span class="pname">Barış T.</span><span class="pchips">15.590</span></div>
-  </div>
+  <div class="player" id="p-left"><div class="pic">🧔</div><div class="meta"><span class="pname">Barış T.</span><span class="pchips">15.590</span></div></div>
   <div class="chat" id="c-left"></div>
 
-  <div class="player" id="p-right">
-    <div class="pic">👩‍🦰</div>
-    <div class="meta"><span class="pname">Esra T.</span><span class="pchips">70.800</span></div>
-  </div>
+  <div class="player" id="p-right"><div class="pic">👩‍🦰</div><div class="meta"><span class="pname">Esra T.</span><span class="pchips">70.800</span></div></div>
   <div class="chat" id="c-right"></div>
 
-  <!-- Orta Gösterge ve Deste -->
   <div class="center-pair">
     <div id="ind-box"></div>
-    <div class="deck-slot" onclick="drawDeck()">
+    <!-- Desteden taş çekmek için sürükle -->
+    <div class="deck-slot" id="deck-drag">
       <div class="tile back"><div class="deck-num" id="deck-num">0</div></div>
     </div>
   </div>
 
-  <!-- Atılan Taşlar -->
-  <div class="discard-box" id="d-left" onclick="drawLeft()"></div>
+  <!-- Soldan (yerden) taş almak için sürükle; sağa/üste bırakarak taş at -->
+  <div class="discard-box" id="d-left"></div>
   <div class="discard-box" id="d-top"></div>
   <div class="discard-box" id="d-right"></div>
 
-  <!-- Orta Kontrol Barı -->
   <div class="mid-bar">
     <button class="pill-btn" onclick="sortSeri()">SERİ DİZ</button>
     <button class="pill-btn" onclick="sortCift()">ÇİFT DİZ</button>
-    <button class="pill-btn throw" onclick="discardPicked()">TAŞ AT</button>
     <button class="pill-btn win" id="btn-win" style="display:none" onclick="declareWin()">BİTİR!</button>
-    <div class="status-txt" id="status">Sıra sende</div>
+    <div class="status-txt" id="status">Taşı sürükleyerek çek ve at</div>
   </div>
 
-  <!-- Ahşap Istaka -->
   <div class="rack">
     <div class="rack-row" id="row-top"></div>
     <div class="rack-row" id="row-bot"></div>
     <div class="rack-brand">OKEY PLUS</div>
   </div>
 
-  <!-- Kazanma Ekranı -->
   <div id="win-modal">
     <div class="win-card">
       <h2 id="win-title">TEBRİKLER!</h2>
-      <p id="win-desc">Eli kazandın! +15.000 Çip</p>
-      <button class="hud-btn gold" style="padding:8px 18px;font-size:14px;" onclick="newGame()">YENİ EL BAŞLAT</button>
+      <p id="win-desc">+15.000 Çip kazandın.</p>
+      <button class="hud-btn gold" style="padding:7px 16px;" onclick="newGame()">YENİ EL</button>
     </div>
   </div>
 </div>
 
-<div id="ghost"></div>
+<div id="drag-preview"></div>
 
 <script>
 (() => {
   const COLORS = ["red", "black", "blue", "yellow"];
-  const CHATS = ["Burçlarınız neler?", "İyi oyunlar!", "Çok hızlı döndü", "Seri gidiyorum", "Çift dizdim", "Okey bende gibi"];
+  const CHATS = ["Burçlarınız neler?", "İyi oyunlar!", "Seri gidiyorum", "Çift dizdim", "Okey bende gibi"];
 
   let deck = [], indicator = null, okey = { color: "red", num: 1 };
   let slots = new Array(26).fill(null);
@@ -534,41 +395,35 @@
   let discards = [[], [], [], []];
   let turn = 0, drawn = false, picked = -1, auto = false, over = false;
   let fast = false, soundOn = true, chips = 50000;
-  let lastTap = { slot: -1, time: 0 };
 
+  // drag: { source: 'rack'|'deck'|'leftDiscard', fromSlot, tile, sx, sy, active }
   let drag = null;
-  const ghost = document.getElementById("ghost");
+  const preview = document.getElementById("drag-preview");
 
-  // Web Audio Ses Motoru (gerçekçi kemik taş tıkırtısı)
   let actx = null;
   function beep(freq, dur, vol = 0.2, type = "triangle") {
     if (!soundOn) return;
     try {
       if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
-      const o = actx.createOscillator();
-      const g = actx.createGain();
+      const o = actx.createOscillator(), g = actx.createGain();
       o.type = type;
       o.frequency.setValueAtTime(freq, actx.currentTime);
       o.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.28), actx.currentTime + dur);
       g.gain.setValueAtTime(vol, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start();
-      o.stop(actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
     } catch (_) {}
   }
-
-  const sfxClick = () => beep(820, 0.045, 0.22);
-  const sfxDraw  = () => beep(540, 0.06, 0.2);
-  const sfxThrow = () => beep(390, 0.07, 0.26);
-  const sfxSort  = () => { beep(700, 0.04, 0.14); setTimeout(() => beep(920, 0.04, 0.14), 50); };
-  const sfxWin   = () => { beep(523, 0.12, 0.22); setTimeout(() => beep(659, 0.12, 0.22), 110); setTimeout(() => beep(784, 0.25, 0.25), 220); };
+  const sfxClick = () => beep(820, 0.04, 0.2);
+  const sfxDraw  = () => beep(540, 0.055, 0.18);
+  const sfxThrow = () => beep(390, 0.065, 0.24);
+  const sfxSort  = () => { beep(700, 0.04, 0.13); setTimeout(() => beep(920, 0.04, 0.13), 45); };
+  const sfxWin   = () => { beep(523, 0.11, 0.2); setTimeout(() => beep(659, 0.11, 0.2), 100); setTimeout(() => beep(784, 0.22, 0.24), 200); };
 
   function buildDeck() {
-    const d = [];
-    let id = 1;
+    const d = []; let id = 1;
     for (let k = 0; k < 2; k++) {
       for (const c of COLORS) for (let n = 1; n <= 13; n++) d.push({ id: id++, c, n, fake: false });
       d.push({ id: id++, c: "fake", n: 0, fake: true });
@@ -580,18 +435,12 @@
     return d;
   }
 
-  function isOkey(t) {
-    return t && !t.fake && t.c === okey.color && t.n === okey.num;
-  }
-
-  function eff(t) {
-    return t.fake ? { c: okey.color, n: okey.num } : { c: t.c, n: t.n };
-  }
+  const isOkey = t => t && !t.fake && t.c === okey.color && t.n === okey.num;
+  const eff = t => t.fake ? { c: okey.color, n: okey.num } : { c: t.c, n: t.n };
 
   function tileHTML(t, extra = "") {
     if (!t) return "";
-    const cls = `tile ${t.c} ${isOkey(t) ? "okey" : ""} ${extra}`;
-    return `<div class="${cls}">${t.fake ? "★" : t.n}<div class="dot"></div></div>`;
+    return `<div class="tile ${t.c} ${isOkey(t) ? "okey" : ""} ${extra}">${t.fake ? "★" : t.n}<div class="dot"></div></div>`;
   }
 
   function newGame() {
@@ -600,9 +449,7 @@
     slots.fill(null);
     bots = [[], [], [], []];
     discards = [[], [], [], []];
-    over = false;
-    picked = -1;
-    drag = null;
+    over = false; picked = -1; drag = null;
 
     const idx = deck.findIndex(t => !t.fake);
     indicator = deck.splice(idx, 1)[0];
@@ -614,29 +461,30 @@
     }
     slots[8] = deck.pop();
 
-    turn = 0;
-    drawn = true;
+    turn = 0; drawn = true;
     sfxSort();
-    setStatus("Sıra sende: Çift tıkla veya sağa sürükle");
+    setStatus("Sıra sende: Taşı sağa/üste sürükleyerek at");
     render();
-    if (auto) setTimeout(autoStep, fast ? 260 : 550);
+    if (auto) setTimeout(autoStep, fast ? 260 : 520);
   }
 
-  function setStatus(msg) {
-    document.getElementById("status").textContent = msg;
-  }
+  function setStatus(m) { document.getElementById("status").textContent = m; }
 
   function render() {
     document.getElementById("chip-box").innerHTML = `${chips.toLocaleString("tr-TR")}<br>80.000`;
     document.getElementById("ind-box").innerHTML = tileHTML(indicator);
     document.getElementById("deck-num").textContent = deck.length;
 
+    const canDraw = !over && turn === 0 && !drawn;
+    const deckEl = document.getElementById("deck-drag");
+    deckEl.classList.toggle("ready", canDraw && deck.length > 0);
+
     const setDisc = (id, arr, take) => {
       const el = document.getElementById(id);
       el.innerHTML = arr.length ? tileHTML(arr[arr.length - 1]) : "";
       el.classList.toggle("takeable", take);
     };
-    setDisc("d-left", discards[3], turn === 0 && !drawn && discards[3].length > 0);
+    setDisc("d-left", discards[3], canDraw && discards[3].length > 0);
     setDisc("d-top", discards[2], false);
     setDisc("d-right", discards[1], false);
 
@@ -646,8 +494,7 @@
 
     const rowTop = document.getElementById("row-top");
     const rowBot = document.getElementById("row-bot");
-    rowTop.innerHTML = "";
-    rowBot.innerHTML = "";
+    rowTop.innerHTML = ""; rowBot.innerHTML = "";
 
     for (let i = 0; i < 26; i++) {
       const s = document.createElement("div");
@@ -656,7 +503,7 @@
       const t = slots[i];
       if (t) {
         s.innerHTML = tileHTML(t, i === picked ? "picked" : "");
-        s.firstElementChild.addEventListener("pointerdown", e => onDown(e, i));
+        s.firstElementChild.addEventListener("pointerdown", e => startDrag(e, "rack", i, t));
       }
       (i < 13 ? rowTop : rowBot).appendChild(s);
     }
@@ -665,125 +512,147 @@
     document.getElementById("btn-win").style.display = canWin ? "inline-block" : "none";
   }
 
-  function onDown(e, slotIdx) {
+  // Desteden sürükleyerek çekme
+  document.getElementById("deck-drag").addEventListener("pointerdown", e => {
+    if (over || turn !== 0 || drawn || !deck.length) return;
+    startDrag(e, "deck", -1, null);
+  });
+
+  // Soldan (yerden) sürükleyerek taş alma
+  document.getElementById("d-left").addEventListener("pointerdown", e => {
+    if (over || turn !== 0 || drawn || !discards[3].length) return;
+    const topTile = discards[3][discards[3].length - 1];
+    startDrag(e, "leftDiscard", -1, topTile);
+  });
+
+  function startDrag(e, source, fromSlot, tile) {
     e.preventDefault();
-    const t = slots[slotIdx];
-    if (!t) return;
-    drag = { from: slotIdx, sx: e.clientX, sy: e.clientY, moved: false };
-    ghost.innerHTML = tileHTML(t);
-    ghost.style.left = e.clientX + "px";
-    ghost.style.top = e.clientY + "px";
+    drag = { source, fromSlot, tile, sx: e.clientX, sy: e.clientY, active: false };
+    preview.innerHTML = tile
+      ? tileHTML(tile)
+      : `<div class="tile back"></div>`;
+    preview.style.left = e.clientX + "px";
+    preview.style.top = e.clientY + "px";
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll(".slot.hover, .discard-box.drop-target").forEach(el => {
+      el.classList.remove("hover", "drop-target");
+    });
   }
 
   window.addEventListener("pointermove", e => {
     if (!drag) return;
-    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
-      drag.moved = true;
-      ghost.style.display = "block";
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) {
+      drag.active = true;
+      preview.style.display = "block";
     }
-    if (!drag.moved) return;
-    ghost.style.left = e.clientX + "px";
-    ghost.style.top = e.clientY + "px";
+    if (!drag.active) return;
+    preview.style.left = e.clientX + "px";
+    preview.style.top = e.clientY + "px";
 
-    document.querySelectorAll(".slot.hover, .discard-box.drop-hover").forEach(el => {
-      el.classList.remove("hover", "drop-hover");
-    });
+    clearHighlights();
     const under = document.elementFromPoint(e.clientX, e.clientY);
-    const slot = under && under.closest(".slot");
-    if (slot) slot.classList.add("hover");
-    const discR = under && under.closest("#d-right");
-    if (discR) discR.classList.add("drop-hover");
+    if (!under) return;
+
+    if (drag.source === "rack") {
+      const slot = under.closest(".slot");
+      if (slot) slot.classList.add("hover");
+      const throwBox = under.closest("#d-right, #d-top");
+      if (throwBox && !over && turn === 0 && drawn) throwBox.classList.add("drop-target");
+    } else {
+      const slot = under.closest(".slot");
+      if (slot) slot.classList.add("hover");
+    }
   });
 
   window.addEventListener("pointerup", e => {
     if (!drag) return;
-    ghost.style.display = "none";
-    document.querySelectorAll(".slot.hover, .discard-box.drop-hover").forEach(el => {
-      el.classList.remove("hover", "drop-hover");
-    });
+    preview.style.display = "none";
+    clearHighlights();
 
-    const from = drag.from;
-    const wasMoved = drag.moved;
+    const d = drag;
     drag = null;
 
-    if (!wasMoved) {
-      const now = Date.now();
-      // Hızlı çift dokunuş = taşı direkt at
-      if (lastTap.slot === from && now - lastTap.time < 320 && turn === 0 && drawn) {
-        lastTap = { slot: -1, time: 0 };
-        discardSlot(from);
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const targetSlot = under && under.closest(".slot");
+    const targetThrow = under && under.closest("#d-right, #d-top");
+
+    // 1. Desteden sürükleyerek çekme
+    if (d.source === "deck") {
+      if (d.active || targetSlot) {
+        const drawnTile = deck.pop();
+        if (drawnTile) {
+          const idx = targetSlot ? Number(targetSlot.dataset.slot) : slots.findIndex(x => x === null);
+          if (idx !== -1) {
+            if (slots[idx]) putEmpty(slots[idx]);
+            slots[idx] = drawnTile;
+          }
+          drawn = true;
+          sfxDraw();
+          setStatus("Taş çekildi! Sürükleyerek at.");
+          render();
+        }
+      }
+      return;
+    }
+
+    // 2. Yerden (soldan) sürükleyerek taş alma
+    if (d.source === "leftDiscard") {
+      if (d.active || targetSlot) {
+        const takenTile = discards[3].pop();
+        if (takenTile) {
+          const idx = targetSlot ? Number(targetSlot.dataset.slot) : slots.findIndex(x => x === null);
+          if (idx !== -1) {
+            if (slots[idx]) putEmpty(slots[idx]);
+            slots[idx] = takenTile;
+          }
+          drawn = true;
+          sfxDraw();
+          setStatus("Yerden alındı! Sürükleyerek at.");
+          render();
+        }
+      }
+      return;
+    }
+
+    // 3. Istakadaki taşı sürükle-bırak
+    if (d.source === "rack") {
+      if (!d.active) {
+        // Sadece ıstaka içi yer değiştirme seçimi
+        if (picked === -1) { picked = d.fromSlot; sfxClick(); }
+        else if (picked === d.fromSlot) picked = -1;
+        else { [slots[picked], slots[d.fromSlot]] = [slots[d.fromSlot], slots[picked]]; picked = -1; sfxClick(); }
+        render();
         return;
       }
-      lastTap = { slot: from, time: now };
 
-      if (picked === -1) {
-        picked = from;
-        sfxClick();
-      } else if (picked === from) {
-        picked = -1;
-      } else {
-        [slots[picked], slots[from]] = [slots[from], slots[picked]];
-        picked = -1;
-        sfxClick();
+      // Yere (sağ veya üst atma kutusuna) sürükleyerek atma
+      if (targetThrow && !over && turn === 0 && drawn && slots[d.fromSlot]) {
+        discards[0].push(slots[d.fromSlot]);
+        slots[d.fromSlot] = null;
+        picked = -1; drawn = false;
+        sfxThrow();
+        nextTurn();
+        return;
+      }
+
+      // Istakada başka yuvaya bırakma
+      if (targetSlot) {
+        const to = Number(targetSlot.dataset.slot);
+        if (to !== d.fromSlot) {
+          [slots[d.fromSlot], slots[to]] = [slots[to], slots[d.fromSlot]];
+          picked = -1;
+          sfxClick();
+        }
       }
       render();
-      return;
     }
-
-    const under = document.elementFromPoint(e.clientX, e.clientY);
-    const discR = under && under.closest("#d-right");
-    if (discR && turn === 0 && drawn) {
-      discardSlot(from);
-      return;
-    }
-    const slot = under && under.closest(".slot");
-    if (slot) {
-      const to = Number(slot.dataset.slot);
-      if (to !== from) {
-        [slots[from], slots[to]] = [slots[to], slots[from]];
-        picked = -1;
-        sfxClick();
-      }
-    }
-    render();
   });
 
   function putEmpty(t) {
     const i = slots.findIndex(x => x === null);
     if (i !== -1) slots[i] = t;
-  }
-
-  function drawDeck() {
-    if (over || turn !== 0 || drawn || !deck.length) return;
-    putEmpty(deck.pop());
-    drawn = true;
-    sfxDraw();
-    setStatus("Taş çektin! Atmak için çift tıkla.");
-    render();
-  }
-
-  function drawLeft() {
-    if (over || turn !== 0 || drawn || !discards[3].length) return;
-    putEmpty(discards[3].pop());
-    drawn = true;
-    sfxDraw();
-    setStatus("Yandan aldın! Bir taş at.");
-    render();
-  }
-
-  function discardPicked() {
-    if (picked === -1 || !slots[picked]) return setStatus("Önce bir taş seç!");
-    discardSlot(picked);
-  }
-
-  function discardSlot(idx) {
-    if (over || turn !== 0 || !drawn || !slots[idx]) return;
-    discards[0].push(slots[idx]);
-    slots[idx] = null;
-    picked = -1;
-    drawn = false;
-    sfxThrow();
-    nextTurn();
   }
 
   function sortSeri() {
@@ -794,9 +663,7 @@
     });
     slots.fill(null);
     arr.forEach((t, i) => slots[i < 8 ? i : 13 + (i - 8)] = t);
-    picked = -1;
-    sfxSort();
-    render();
+    picked = -1; sfxSort(); render();
   }
 
   function sortCift() {
@@ -806,20 +673,15 @@
     });
     slots.fill(null);
     arr.forEach((t, i) => slots[i < 8 ? i : 13 + (i - 8)] = t);
-    picked = -1;
-    sfxSort();
-    render();
+    picked = -1; sfxSort(); render();
   }
 
-  // Basit kazanma kontrolü: 7 çift kontrolü
   function checkHandCanWin(tiles) {
     if (tiles.length < 14) return false;
-    let okeys = 0;
-    const map = {};
+    let okeys = 0; const map = {};
     for (const t of tiles) {
       if (isOkey(t)) { okeys++; continue; }
-      const e = eff(t);
-      const k = `${e.c}-${e.n}`;
+      const e = eff(t), k = `${e.c}-${e.n}`;
       map[k] = (map[k] || 0) + 1;
     }
     let pairs = 0;
@@ -828,11 +690,9 @@
   }
 
   function declareWin() {
-    over = true;
-    chips += 15000;
-    sfxWin();
+    over = true; chips += 15000; sfxWin();
     document.getElementById("win-title").textContent = "TEBRİKLER! BİTTİN!";
-    document.getElementById("win-desc").textContent = "Harika oyun! +15.000 Çip kazandın.";
+    document.getElementById("win-desc").textContent = "+15.000 Çip kazandın.";
     document.getElementById("win-modal").classList.add("show");
     render();
   }
@@ -843,14 +703,13 @@
       document.getElementById("win-title").textContent = "EL BERABERE";
       document.getElementById("win-desc").textContent = "Ortadaki taşlar bitti.";
       document.getElementById("win-modal").classList.add("show");
-      render();
-      return;
+      render(); return;
     }
     turn = (turn + 1) % 4;
     render();
-    const delay = fast ? 260 : 520;
+    const delay = fast ? 240 : 480;
     if (turn === 0) {
-      setStatus("Sıra sende! Desteden veya soldan çek.");
+      setStatus("Sıra sende: Desteyi veya soldaki taşı sürükle");
       if (auto) setTimeout(autoStep, delay);
     } else {
       const names = ["", "Esra T.", "Sedef G.", "Barış T."];
@@ -865,7 +724,7 @@
     if (!el) return;
     el.textContent = CHATS[Math.floor(Math.random() * CHATS.length)];
     el.classList.add("show");
-    setTimeout(() => el.classList.remove("show"), 2000);
+    setTimeout(() => el.classList.remove("show"), 1900);
   }
 
   function runBot(p) {
@@ -901,44 +760,30 @@
 
   function autoStep() {
     if (!auto || over || turn !== 0) return;
-    const delay = fast ? 200 : 400;
+    const delay = fast ? 190 : 380;
     if (!drawn) {
-      drawDeck();
+      const t = deck.pop();
+      if (t) { putEmpty(t); drawn = true; sfxDraw(); render(); }
       setTimeout(autoStep, delay);
     } else {
       const i = slots.findIndex(t => t && !isOkey(t));
-      if (i !== -1) discardSlot(i);
+      if (i !== -1) { discards[0].push(slots[i]); slots[i] = null; drawn = false; sfxThrow(); nextTurn(); }
     }
   }
 
-  function addChips() {
-    chips += 10000;
-    sfxWin();
-    render();
-  }
+  function addChips() { chips += 10000; sfxWin(); render(); }
 
   function goFull() {
     const el = document.documentElement;
     if (!document.fullscreenElement) {
       (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el);
       screen.orientation?.lock?.("landscape").catch(() => {});
-    } else {
-      document.exitFullscreen?.();
-    }
+    } else document.exitFullscreen?.();
   }
 
-  window.newGame = newGame;
-  window.sortSeri = sortSeri;
-  window.sortCift = sortCift;
-  window.drawDeck = drawDeck;
-  window.drawLeft = drawLeft;
-  window.discardPicked = discardPicked;
-  window.declareWin = declareWin;
-  window.toggleAuto = toggleAuto;
-  window.toggleSpeed = toggleSpeed;
-  window.toggleSound = toggleSound;
-  window.addChips = addChips;
-  window.goFull = goFull;
+  window.newGame = newGame; window.sortSeri = sortSeri; window.sortCift = sortCift;
+  window.declareWin = declareWin; window.toggleAuto = toggleAuto; window.toggleSpeed = toggleSpeed;
+  window.toggleSound = toggleSound; window.addChips = addChips; window.goFull = goFull;
 
   newGame();
 })();
