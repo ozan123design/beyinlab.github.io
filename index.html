@@ -56,8 +56,8 @@
 
   <nav class="desktop-nav">
     <a href="#oyunlar">Oyunlar</a>
-    <a href="#gunun-gorevi">Günün görevi</a>
-    <a href="#profil">Oyuncu kulübü</a>
+    <a href="#gunun-gorevi">Ödül</a>
+    <a href="#profil">Profil</a>
   </nav>
 
   <div class="top-actions">
@@ -76,19 +76,55 @@
 
 <main>
 
+  <!-- ORTADA SADE LOGO -->
+  <div class="pt-center-logo">
+    <div class="pt-center-logo-box">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2.5"/>
+        <polygon points="35,12 46,32 36,32 42,52 18,30 30,30" fill="#38bdf8"/>
+      </svg>
+      <span>PLAYTROOP</span>
+    </div>
+  </div>
+
+  <!-- OYUNLAR -->
   <section class="section games-section" id="oyunlar">
     <div class="section-heading">
       <div>
-        <span class="eyebrow">OYUN ALANI 🎪</span>
         <h2>Bugün ne <em>oynasak?</em></h2>
-        <p>Birini seç ve hemen oyna!</p>
       </div>
-      <span class="section-sticker">LET'S PLAY! ✌️</span>
+
+      <div class="pt-toolbar">
+        <input id="gameSearch" class="pt-search" type="search" placeholder="Oyun ara...">
+        <div class="pt-cat-row" id="ptCatRow">
+          <button class="pt-cat-btn active" data-cat="all" type="button">Tümü</button>
+          <button class="pt-cat-btn" data-cat="arcade" type="button">Arcade</button>
+          <button class="pt-cat-btn" data-cat="zeka" type="button">Zekâ</button>
+          <button class="pt-cat-btn" data-cat="masa" type="button">Masa</button>
+          <button class="pt-cat-btn" data-cat="duello" type="button">Düello</button>
+        </div>
+      </div>
     </div>
 
-    <div class="game-grid">
+    <!-- Dolu ama sade hızlı vitrin -->
+    <div class="pt-spotlight">
+      <a class="pt-spot-item" href="tugla.html">
+        <span>⚡</span>
+        <div><strong>Günün Seçimi</strong><small>Neon Tuğla • 20 Bölüm</small></div>
+      </a>
+      <a class="pt-spot-item" href="#gunun-gorevi">
+        <span>🎁</span>
+        <div><strong>Günlük Ödül</strong><small>Serini koru, XP kap</small></div>
+      </a>
+      <a class="pt-spot-item" href="#profil">
+        <span>🏆</span>
+        <div><strong>Oyuncu Kartı</strong><small>Seviye ve rekorlar</small></div>
+      </a>
+    </div>
 
-      <a class="game-card game-brick" href="tugla.html">
+    <div class="game-grid" id="gameGrid">
+
+      <a class="game-card game-brick" data-cat="arcade" data-name="tuğla kırıcı neon" href="tugla.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#0d162e"/>
@@ -103,13 +139,13 @@
             <rect x="135" y="143" width="130" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
           </svg>
         </div>
-        <span class="game-ribbon">NEON • 20 BÖLÜM</span>
+        <span class="game-ribbon">20 BÖLÜM</span>
         <span class="game-card-title">Tuğla Kırıcı</span>
-        <span class="game-card-desc">Tam ekran, kombo ve güçlendirmeli neon arcade.</span>
+        <span class="game-card-desc">Kombo ve güçlendirmeli neon arcade.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-word" href="kelime.html">
+      <a class="game-card game-word" data-cat="zeka" data-name="kelime bul" href="kelime.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#131933"/>
@@ -125,13 +161,13 @@
             <text x="313" y="100" text-anchor="middle" font-size="32" font-weight="900" fill="#fff">K</text>
           </svg>
         </div>
-        <span class="game-ribbon">220+ KELİME • SANDIK</span>
+        <span class="game-ribbon">KELİME</span>
         <span class="game-card-title">Kelime Bul</span>
-        <span class="game-card-desc">Orta, Zor ve Uzman modlarda harfleri birleştir.</span>
+        <span class="game-card-desc">3 zorluk modunda harfleri birleştir.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-board" href="satranc.html">
+      <a class="game-card game-board" data-cat="masa" data-name="satranç" href="satranc.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#231914"/>
@@ -142,13 +178,13 @@
             </g>
           </svg>
         </div>
-        <span class="game-ribbon">3 AI SEVİYE • SVG</span>
+        <span class="game-ribbon">MASA</span>
         <span class="game-card-title">Satranç</span>
-        <span class="game-card-desc">Tam ekran, rok, terfi ve akıllı rakip.</span>
+        <span class="game-card-desc">AI veya 2 kişilik tam ekran satranç.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-memory" href="hafiza.html">
+      <a class="game-card game-memory" data-cat="zeka" data-name="hafıza kartları" href="hafiza.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#231f4d"/>
@@ -160,13 +196,13 @@
             <text x="267" y="99" text-anchor="middle" font-size="28" fill="#fff">♦</text>
           </svg>
         </div>
-        <span class="game-ribbon">4×4 → 8×8 SEVİYELİ</span>
+        <span class="game-ribbon">HAFIZA</span>
         <span class="game-card-title">Hafıza Kartları</span>
-        <span class="game-card-desc">Tam ekran, net kartlar ve artan zorluk.</span>
+        <span class="game-card-desc">4×4, 6×6 ve 8×8 eşleştirme.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-sudoku" href="sudoku.html">
+      <a class="game-card game-sudoku" data-cat="zeka" data-name="sudoku" href="sudoku.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#0b2036"/>
@@ -177,13 +213,13 @@
             <text x="244" y="143" text-anchor="middle" font-size="22" font-weight="800" fill="#fbbf24">4</text>
           </svg>
         </div>
-        <span class="game-ribbon">3 ZORLUK • NOT MODU</span>
+        <span class="game-ribbon">ZİHİN</span>
         <span class="game-card-title">Sudoku</span>
-        <span class="game-card-desc">Tam ekran, ipucu ve net 9×9 tahta.</span>
+        <span class="game-card-desc">Not modlu ve ipuçlu 9×9 tahta.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-okey" href="okey/index.html">
+      <a class="game-card game-okey" data-cat="masa" data-name="okey" href="okey/index.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#053b2d"/>
@@ -201,13 +237,13 @@
             </g>
           </svg>
         </div>
-        <span class="game-ribbon">KLASİK MASA</span>
+        <span class="game-ribbon">KLASİK</span>
         <span class="game-card-title">Okey</span>
-        <span class="game-card-desc">Istakanı kur, perlerini diz ve okey taşını yakala.</span>
+        <span class="game-card-desc">Istakanı kur ve perlerini diz.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <button class="game-card game-2048" data-game="2048">
+      <button class="game-card game-2048" data-cat="zeka" data-name="2048" data-game="2048">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#211813"/>
@@ -217,13 +253,13 @@
             <text x="254" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">2048</text>
           </svg>
         </div>
-        <span class="game-ribbon">BAĞIMLILIK YAPAR</span>
+        <span class="game-ribbon">SAYI</span>
         <span class="game-card-title">2048</span>
         <span class="game-card-desc">Sayıları birleştir, hedefe ulaş.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </button>
 
-      <a class="game-card game-duel" href="duello.html">
+      <a class="game-card game-duel" data-cat="duello" data-name="düello" href="duello.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#24132b"/>
@@ -232,60 +268,26 @@
             <text x="200" y="101" text-anchor="middle" font-size="30" font-weight="900" fill="#fde047">VS</text>
           </svg>
         </div>
-        <span class="game-ribbon">ARKADAŞINA MEYDAN</span>
+        <span class="game-ribbon">VS</span>
         <span class="game-card-title">Düello</span>
-        <span class="game-card-desc">Kapışma zamanı! Kim daha iyi?</span>
-        <span class="game-play">Düelloya katıl <b>↗</b></span>
+        <span class="game-card-desc">Arkadaşına meydan oku.</span>
+        <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-arcade" href="oyunlar.html">
+      <a class="game-card game-arcade" data-cat="arcade" data-name="arcade yılan refleks" href="oyunlar.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#091b2b"/>
             <polygon points="204,26 236,84 209,84 226,154 164,90 194,90" fill="#38bdf8"/>
           </svg>
         </div>
-        <span class="game-ribbon">ARCADE MERKEZİ</span>
+        <span class="game-ribbon">ARCADE</span>
         <span class="game-card-title">PlayTroop Arcade</span>
-        <span class="game-card-desc">Refleks Testi ve Neon Yılan modlarını keşfet.</span>
-        <span class="game-play">Oyunları keşfet <b>↗</b></span>
+        <span class="game-card-desc">Refleks ve Neon Yılan modları.</span>
+        <span class="game-play">Keşfet <b>↗</b></span>
       </a>
 
     </div>
-  </section>
-
-  <section class="hero">
-    <div class="hero-copy">
-      <div class="welcome-pill"><span class="pulse-dot"></span>OYUN MODU: AÇIK</div>
-      <h1>Canın mı sıkıldı?<br><em>Hadi oyun oynayalım!</em></h1>
-      <p>Biraz kafa dağıt, rekorunu kır, yeni oyunlar keşfet. PlayTroop'ta eğlenceye yer var!</p>
-      <div class="hero-buttons">
-        <a href="#oyunlar" class="primary-btn">Hemen oyna <span>🎮</span></a>
-        <a href="#gunun-gorevi" class="secondary-btn">Bugünün görevi <span>✨</span></a>
-      </div>
-      <div class="hero-proof">
-        <span>🧠 Zihnini çalıştır</span>
-        <span>⚡ Rekorunu geliştir</span>
-        <span>🎉 Eğlenmene bak</span>
-      </div>
-    </div>
-
-    <div class="hero-art">
-      <div class="float-chip chip-one">+50 XP ⭐</div>
-      <div class="float-chip chip-two">LEVEL UP! 🚀</div>
-      <div class="float-chip chip-three">🎯</div>
-      <div class="monkey-stage">
-        <div class="pt-hero-kicker">YENİ NESİL MİNİ OYUN PLATFORMU</div>
-        <div class="pt-hero-title">PLAYTROOP</div>
-        <p class="pt-hero-sub">Tam ekran arcade, zekâ ve masa oyunları</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="quick-stats">
-    <div><span class="stat-emoji">🎮</span><b>Mini oyunlar</b><small>Canın ne isterse</small></div>
-    <div><span class="stat-emoji">🏆</span><b>Kendi rekorun</b><small>Her gün daha iyisi</small></div>
-    <div><span class="stat-emoji">🎁</span><b>Günlük ödüller</b><small>Gelmeyi unutma</small></div>
   </section>
 
   <section id="playSection" class="play-section hidden">
@@ -302,32 +304,21 @@
   <section class="daily-section" id="gunun-gorevi">
     <div class="daily-card">
       <div class="daily-text">
-        <span class="eyebrow">BUGÜNÜN SÜRPRİZİ 🎁</span>
-        <h2>Günlük ödülünü<br><em>kapmayı unutma!</em></h2>
-        <p id="dailyMessage">Her gün uğra, ödülünü topla ve serini devam ettir.</p>
+        <span class="eyebrow">GÜNLÜK ÖDÜL 🎁</span>
+        <h2>Ödülünü <em>kap!</em></h2>
+        <p id="dailyMessage">Her gün uğra, serini devam ettir.</p>
         <button id="claimDaily" class="daily-btn">Ödülümü al 🎁</button>
       </div>
       <div class="daily-art">
-        <span class="daily-rays">✦ ✧ ✦</span>
         <span class="daily-gift">🎁</span>
-        <span class="daily-coins">🪙 ⭐ 🪙</span>
       </div>
     </div>
   </section>
 
   <section class="section profile-section" id="profil">
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow">OYUNCU KULÜBÜ 🏆</span>
-        <h2>Seviyeni <em>yükselt!</em></h2>
-        <p>Oynadıkça XP kazan, kendi gelişimini takip et.</p>
-      </div>
-    </div>
-
     <div class="profile-card">
       <div class="profile-avatar">🦍</div>
       <div class="profile-info">
-        <span class="profile-kicker">SENİN OYUNCU KARTIN</span>
         <h3>Oyun maceran</h3>
         <div class="level-line">
           <b id="levelName">Yeni oyuncu</b>
@@ -341,7 +332,6 @@
           <span id="levelNext">100 XP</span>
         </div>
       </div>
-
       <div class="profile-achievements">
         <div><span>🎮</span><b id="gamesPlayed">0</b><small>Oyun</small></div>
         <div><span>📅</span><b id="daysPlayed">0</b><small>Gün</small></div>
@@ -350,34 +340,13 @@
     </div>
   </section>
 
-  <section class="challenge-banner">
-    <div class="challenge-emoji">🚀</div>
-    <div>
-      <span>SIKILMAYA VAKİT YOK!</span>
-      <h2>Bir oyun daha, bir rekor daha!</h2>
-      <p>Arkadaşlarını çağır, meydan okumaya hazır ol.</p>
-    </div>
-    <a href="#oyunlar">Hadi başlayalım →</a>
-  </section>
-
-  <section class="about section" id="hakkinda">
-    <span class="eyebrow">BİZ KİMİZ? 👋</span>
-    <h2>Biraz oyun,<br><em>bolca eğlence!</em></h2>
-    <p>
-      PlayTroop; kısa molalarını eğlenceli hale getirmek,
-      zihnini çalıştırmak ve küçük başarılarını kutlamak için
-      tasarlanmış mini oyun dünyan.
-    </p>
-  </section>
-
 </main>
 
 <footer>
   <a class="brand footer-brand" href="#">
     <span class="brand-monkey">🎮</span>
-    <span>play<span class="brand-color">troop</span><small>LET'S PLAY!</small></span>
+    <span>play<span class="brand-color">troop</span></span>
   </a>
-  <p>Canın sıkılmasın diye buradayız. 💛</p>
   <span>© <b id="year"></b> PlayTroop</span>
 </footer>
 
@@ -409,6 +378,34 @@
     <p id="authMessage" role="status"></p>
   </div>
 </div>
+
+<script>
+(() => {
+  const search = document.getElementById("gameSearch");
+  const catRow = document.getElementById("ptCatRow");
+  const cards = [...document.querySelectorAll("#gameGrid .game-card")];
+  let activeCat = "all";
+
+  function applyFilter() {
+    const q = (search?.value || "").trim().toLowerCase();
+    for (const c of cards) {
+      const catOk = activeCat === "all" || c.dataset.cat === activeCat;
+      const nameOk = !q || (c.dataset.name || "").includes(q) || c.textContent.toLowerCase().includes(q);
+      c.classList.toggle("is-hidden", !(catOk && nameOk));
+    }
+  }
+
+  catRow?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pt-cat-btn");
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    catRow.querySelectorAll(".pt-cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+    applyFilter();
+  });
+
+  search?.addEventListener("input", applyFilter);
+})();
+</script>
 
 <script src="app.js"></script>
 <script src="newgames.js"></script>
