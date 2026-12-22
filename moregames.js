@@ -10,12 +10,9 @@
   if (!grid || !section || !panel || !title) return;
 
   const games = [
-    { id: "neonracer", title: "Neon Racer", emoji: "🏎️", category: "race", desc: "Neon pistte araçlara çarpmadan ilerle." },
     { id: "traffic", title: "Trafik Kaçışı", emoji: "🚗", category: "race", desc: "Yoğun trafikte boşlukları bul ve ilerle." },
-    { id: "drift", title: "Drift Ustası", emoji: "🏁", category: "race", desc: "Doğru anda drift yap, puanları topla." },
     { id: "tetris", title: "Tetris", emoji: "🧱", category: "arcade", desc: "Blokları yerleştir, satırları tamamla." },
     { id: "bubbles", title: "Balon Patlatma", emoji: "🫧", category: "skill", desc: "Aynı renkteki balonları eşleştir." },
-    { id: "space", title: "Uzay Savunması", emoji: "🚀", category: "action", desc: "Uzay gemini yönet, düşmanları vur." },
     { id: "stack", title: "Kule Ustası", emoji: "🏗️", category: "skill", desc: "Blokları üst üste koy, en yüksek kuleyi yap." }
   ];
 
