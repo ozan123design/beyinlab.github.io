@@ -1,29 +1,892 @@
-<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#082b20"><title>PlayTroop Okey</title><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Okey Plus</title>
+<style>
+  :root {
+    --felt-1: #238b3e;
+    --felt-2: #0f4c21;
+    --felt-3: #072911;
+    --wood-1: #b87333;
+    --wood-2: #7a4217;
+    --wood-3: #452208;
+    --wood-border: #2c1404;
+    --gold: #ffd447;
+    --gold-dark: #b38000;
+    --ivory-top: #fffdf8;
+    --ivory-mid: #f4efe1;
+    --ivory-edge: #c7bba0;
+    --red: #d91e18;
+    --black: #181818;
+    --blue: #0057b8;
+    --yellow: #d99300;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #120802;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* ANA OYUN SAHNESİ */
+  #game {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    background:
+      radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 60%, var(--felt-3) 100%);
+    border: clamp(6px, 1.4vmin, 14px) solid var(--wood-border);
+    box-shadow: inset 0 0 0 2px #5e310f, inset 0 0 60px rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Mobil dikey tutulursa otomatik 90 derece yan döndür */
+  @media screen and (orientation: portrait) and (max-width: 900px) {
+    #game {
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      width: 100dvh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+  }
+
+  /* ÜST BAR (Okey Plus Çip & Buton Stili) */
+  .top-bar {
+    height: clamp(32px, 8.5vh, 48px);
+    padding: 0 clamp(8px, 2vw, 18px);
+    background: linear-gradient(180deg, rgba(20,10,3,0.92), rgba(20,10,3,0.45));
+    border-bottom: 1px solid rgba(255,212,71,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+
+  .chip-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chip-pill {
+    background: linear-gradient(180deg, #3b240c, #1c0f03);
+    border: 1.5px solid #c9971c;
+    color: var(--gold);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: clamp(10px, 2.3vh, 13px);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .okey-pill {
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    border-radius: 14px;
+    padding: 2px 10px;
+    font-size: clamp(9px, 2.1vh, 12px);
+    font-weight: 700;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ui-btn {
+    border: 1px solid #fff2a8;
+    background: linear-gradient(180deg, #ffda57 0%, #d49b00 100%);
+    color: #311a00;
+    font-weight: 900;
+    font-size: clamp(9px, 2vh, 12px);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #6e4e00, 0 3px 6px rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+  .ui-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #6e4e00;
+  }
+  .ui-btn.green {
+    background: linear-gradient(180deg, #43d17a, #1d8a45);
+    color: #fff;
+    border-color: #a9f5c6;
+    box-shadow: 0 2px 0 #0e4a23;
+  }
+  .ui-btn.dark {
+    background: linear-gradient(180deg, #4e342e, #281814);
+    color: #ffe082;
+    border-color: #a1887f;
+    box-shadow: 0 2px 0 #140b09;
+  }
+
+  /* ORTA MASA ALANI */
+  .table-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* OYUNCU KARTLARI */
+  .player-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(180deg, rgba(15,15,15,0.78), rgba(5,5,5,0.88));
+    border: 2px solid #8a6034;
+    border-radius: 28px;
+    padding: 3px 10px 3px 3px;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.55);
+    z-index: 15;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .player-card.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(255,212,71,0.45), 0 0 18px rgba(255,212,71,0.9);
+  }
+  .avatar {
+    width: clamp(26px, 7vh, 42px);
+    height: clamp(26px, 7vh, 42px);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #c69c6d, #5c3a21);
+    border: 2px solid #f5e6c8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(13px, 3.6vh, 22px);
+    flex-shrink: 0;
+  }
+  .p-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .p-name {
+    font-weight: 800;
+    font-size: clamp(9px, 2.2vh, 13px);
+    white-space: nowrap;
+  }
+  .p-chips {
+    color: var(--gold);
+    font-size: clamp(8px, 1.9vh, 11px);
+    font-weight: 700;
+  }
+
+  #p-top { top: 4px; left: 50%; transform: translateX(-50%); }
+  #p-left { top: 44%; left: 10px; transform: translateY(-50%); }
+  #p-right {
+    top: 44%; right: 10px; transform: translateY(-50%);
+    flex-direction: row-reverse;
+    padding: 3px 3px 3px 10px;
+    text-align: right;
+  }
+
+  /* SOHBET BALONU */
+  .bubble {
+    position: absolute;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-size: clamp(9px, 2vh, 12px);
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 28;
+  }
+  .bubble.show { opacity: 1; }
+  #b-top { top: clamp(38px, 10vh, 56px); left: 50%; transform: translateX(-50%); }
+  #b-left { top: 20%; left: 20px; }
+  #b-right { top: 20%; right: 20px; }
+
+  /* ORTA GÖSTERGE & DESTE */
+  .center-stack {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 3vw, 28px);
+    z-index: 10;
+  }
+
+  .deck-wrap {
+    position: relative;
+    cursor: pointer;
+  }
+  .deck-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 3px -3px -5px 3px;
+    background: #a3957c;
+    border-radius: 5px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.55);
+  }
+  .deck-count {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: clamp(13px, 3.6vh, 20px);
+    color: #2b1d0e;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ATILAN TAŞ ALANLARI (4 KÖŞE) */
+  .discard-spot {
+    position: absolute;
+    width: clamp(28px, 5vw, 44px);
+    height: clamp(38px, 12vh, 58px);
+    border: 1.5px dashed rgba(255,255,255,0.28);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 12;
+  }
+  .discard-spot.highlight {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255,212,71,0.75);
+  }
+  #d-top   { top: 10%; left: 26%; }
+  #d-right { top: 10%; right: 26%; }
+  #d-left  { bottom: 10%; left: 16%; }
+  #d-me    { bottom: 10%; right: 16%; }
+
+  /* DURUM MESAJI */
+  #status-bar {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    padding: 2px 14px;
+    border-radius: 14px;
+    font-size: clamp(9px, 2.1vh, 12px);
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 16;
+  }
+
+  /* ALT KISIM: BUTONLAR + GERÇEK AHŞAP ISTAKA */
+  .rack-section {
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 6px clamp(4px, 1vh, 8px) 6px;
+    z-index: 25;
+  }
+
+  .rack-toolbar {
+    width: 98%;
+    max-width: 920px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+
+  .rack-toolbar .group {
+    display: flex;
+    gap: 5px;
+  }
+
+  /* AHŞAP ISTAKA */
+  .rack {
+    position: relative;
+    width: 98%;
+    max-width: 920px;
+    height: clamp(86px, 34vh, 152px);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(0,0,0,0.03) 0px,
+        rgba(0,0,0,0.03) 4px,
+        transparent 4px,
+        transparent 14px
+      ),
+      linear-gradient(180deg, var(--wood-1) 0%, var(--wood-2) 48%, var(--wood-3) 100%);
+    border-radius: 10px;
+    border: 2px solid #2b1304;
+    box-shadow:
+      0 -4px 16px rgba(0,0,0,0.65),
+      inset 0 2px 2px rgba(255,220,160,0.35),
+      inset 0 -3px 6px rgba(0,0,0,0.65);
+    padding: 5px 8px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rack-row {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 2px;
+    background: rgba(25,10,0,0.38);
+    border-radius: 5px;
+    padding: 2px 3px;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.55), 0 1px 0 rgba(255,210,150,0.2);
+  }
+
+  .slot {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .slot.over {
+    background: rgba(255,212,71,0.25);
+  }
+
+  .rack-logo {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(7px, 1.5vh, 10px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: rgba(35,14,2,0.65);
+    text-shadow: 0 1px 0 rgba(255,215,150,0.2);
+    pointer-events: none;
+  }
+
+  /* GERÇEKÇİ 3D OKEY TAŞI */
+  .tile {
+    width: clamp(26px, 4.8vw, 42px);
+    height: clamp(36px, 11.5vh, 56px);
+    background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-mid) 82%, #e0d6be 100%);
+    border-radius: 5px;
+    box-shadow:
+      0 3px 0 var(--ivory-edge),
+      0 4px 8px rgba(0,0,0,0.45),
+      inset 0 1px 0 #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: clamp(13px, 3.8vh, 22px);
+    line-height: 1;
+    position: relative;
+    cursor: grab;
+    transition: transform 0.1s;
+  }
+
+  .slot .tile {
+    width: 96%;
+    height: 94%;
+    font-size: clamp(11px, 3.6vh, 22px);
+  }
+
+  .tile.selected {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 0 2px var(--gold), 0 6px 12px rgba(0,0,0,0.6);
+    z-index: 40;
+  }
+
+  .tile.back {
+    background: linear-gradient(145deg, #dfd4be, #b5a68a);
+    color: transparent;
+    cursor: pointer;
+  }
+
+  .tile .dot {
+    width: clamp(4px, 1vh, 6px);
+    height: clamp(4px, 1vh, 6px);
+    border-radius: 50%;
+    margin-top: 2px;
+  }
+
+  .tile.red    { color: var(--red); }    .tile.red .dot    { background: var(--red); }
+  .tile.black  { color: var(--black); }  .tile.black .dot  { background: var(--black); }
+  .tile.blue   { color: var(--blue); }   .tile.blue .dot   { background: var(--blue); }
+  .tile.yellow { color: var(--yellow); } .tile.yellow .dot { background: var(--yellow); }
+  .tile.fake   { color: #6a1b9a; }       .tile.fake .dot   { background: #6a1b9a; }
+
+  .tile.okey-badge::after {
+    content: "★";
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    font-size: clamp(7px, 1.5vh, 10px);
+    color: #e6a800;
+  }
+</style>
+</head>
 <body>
-<div class="game">
-<header><div class="logo"><b>PLAY<span>TROOP</span></b><small>OKEY MASASI</small></div><div class="room"><i></i> KLASİK OKEY <em>•</em> MASA 104</div><button id="help">?</button></header>
-<main>
-<section class="table-area"><div class="table"><div class="felt">
-<div class="player top"><div class="avatar">👩🏻</div><div><b>Elif</b><small id="n2">14 taş</small></div></div>
-<div class="player left"><div class="avatar">🧔🏻</div><div><b>Mert</b><small id="n1">14 taş</small></div></div>
-<div class="player right"><div class="avatar">👨🏽</div><div><b>Can</b><small id="n3">14 taş</small></div></div>
-<div class="middle">
-<div class="turn" id="turn">● SIRA SENDE</div>
-<div class="piles">
-<button class="pile-wrap" id="draw"><div class="back"><span>✦</span></div><small>TAŞ ÇEK</small></button>
-<div class="indicator-wrap"><small>GÖSTERGE</small><div id="indicator"></div><b id="okey">OKEY: —</b></div>
-<button class="pile-wrap" id="take"><div class="discard" id="discard">—</div><small>YERDEN AL</small></button>
+
+<div id="game">
+  <!-- ÜST BAR -->
+  <div class="top-bar">
+    <div class="chip-box">
+      <div class="chip-pill">🪙 <span id="my-chips">50.000</span></div>
+      <div class="okey-pill" id="okey-info">Okey: -</div>
+    </div>
+    <div class="top-actions">
+      <button class="ui-btn dark" onclick="toggleFullscreen()">Tam Ekran</button>
+      <button class="ui-btn" id="btn-auto" onclick="toggleAutoPlay()">OTO: KAPALI</button>
+      <button class="ui-btn" onclick="startGame()">Yeni El</button>
+    </div>
+  </div>
+
+  <!-- ORTA MASA -->
+  <div class="table-area">
+    <div class="player-card" id="p-top">
+      <div class="avatar">👩</div>
+      <div class="p-meta"><span class="p-name">Sedef G.</span><span class="p-chips">55.600</span></div>
+    </div>
+    <div class="bubble" id="b-top"></div>
+
+    <div class="player-card" id="p-left">
+      <div class="avatar">🧔</div>
+      <div class="p-meta"><span class="p-name">Barış T.</span><span class="p-chips">15.590</span></div>
+    </div>
+    <div class="bubble" id="b-left"></div>
+
+    <div class="player-card" id="p-right">
+      <div class="avatar">👩‍🦰</div>
+      <div class="p-meta"><span class="p-name">Esra T.</span><span class="p-chips">70.800</span></div>
+    </div>
+    <div class="bubble" id="b-right"></div>
+
+    <!-- GÖSTERGE VE DESTE -->
+    <div class="center-stack">
+      <div id="indicator-box"></div>
+      <div class="deck-wrap" onclick="drawFromDeck()">
+        <div class="tile back">
+          <div class="deck-count" id="deck-count">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATILAN TAŞLAR -->
+    <div class="discard-spot" id="d-top"></div>
+    <div class="discard-spot" id="d-right"></div>
+    <div class="discard-spot" id="d-left" onclick="drawFromLeftDiscard()"></div>
+    <div class="discard-spot" id="d-me"></div>
+
+    <div id="status-bar">Oyun yükleniyor...</div>
+  </div>
+
+  <!-- ALT ISTAKA & BUTONLAR -->
+  <div class="rack-section">
+    <div class="rack-toolbar">
+      <div class="group">
+        <button class="ui-btn" onclick="sortSeri()">SERİ DİZ</button>
+        <button class="ui-btn" onclick="sortCift()">ÇİFT DİZ</button>
+      </div>
+      <div class="group">
+        <button class="ui-btn green" id="btn-discard" onclick="discardSelected()">SEÇİLİ TAŞI AT</button>
+      </div>
+    </div>
+
+    <div class="rack">
+      <div class="rack-row" id="row-0"></div>
+      <div class="rack-row" id="row-1"></div>
+      <div class="rack-logo">OKEY PLUS</div>
+    </div>
+  </div>
 </div>
-<div class="status" id="status">Ortadan taş çek veya yerdeki taşı al.</div>
-</div>
-<div class="player you"><div class="avatar">🙂</div><div><b>Sen</b><small id="n0">14 taş</small></div><label id="youTurn">OYUNCU</label></div>
-</div></div></section>
-<section class="rack-area"><div class="rack-top"><div><small>PLAYTROOP • ISTAKA</small><b>TAŞLARIN <span id="total">(14)</span></b></div><div class="sorts"><button id="colorSort">RENK</button><button id="numSort">SAYI</button></div></div>
-<div class="rack-frame"><div id="rack" class="rack"></div></div>
-<div class="controls"><span id="hint">Taş çekerek başla.</span><div><button id="throw" disabled>TAŞ AT ↗</button><button id="finish" disabled>OKEY BİTİR</button></div></div></section>
-</main>
-<footer><span>PLAYTROOP</span> · KLASİK OKEY DENEYİMİ <button id="restart">YENİ OYUN ↻</button></footer>
-</div>
-<div class="overlay hidden" id="modal"><div class="dialog"><button class="x" id="close">×</button><h2>Okey nasıl oynanır?</h2><p>Sıranda ortadan taş çek veya son atılan taşı al. Sonra ıstakandan bir taş seçip at. Amaç 14 taşı geçerli perlere ayırmaktır. Aynı renkte ardışık en az üç taş veya farklı renklerde aynı sayıdan en az üç taş per oluşturur. Gösterge taşının aynı rengindeki bir sonraki sayı okeydir.</p><button id="ok">TAMAM</button></div></div>
-<script src="game.js"></script></body></html>
+
+<script>
+  const COLORS = ['red', 'black', 'blue', 'yellow'];
+  const COLOR_TR = { red: 'Kırmızı', black: 'Siyah', blue: 'Mavi', yellow: 'Sarı', fake: 'Sahte' };
+  const CHATS = [
+    "İyi oyunlar!", "Burçlarınız neler?", "Taşlar çok güzel geldi",
+    "Seri gidiyorum", "Çifte mi gitsem?", "Hadi bakalım!", "Az kaldı bitiyorum"
+  ];
+
+  let deck = [];
+  let indicator = null;
+  let okeyDef = null;
+  // Benim ıstakam 26 yuvalı (0..12 üst, 13..25 alt)
+  let mySlots = new Array(26).fill(null);
+  let botHands = [[], [], [], []]; // 1: Esra, 2: Sedef, 3: Barış
+  let discards = [[], [], [], []];
+  let turn = 0; // 0: ben, 1: Esra(sağ), 2: Sedef(üst), 3: Barış(sol)
+  let hasDrawn = false;
+  let selectedSlot = -1;
+  let dragFromSlot = -1;
+  let autoPlay = false;
+  let gameOver = false;
+  let chips = 50000;
+
+  // Ses efekti (dosya gerektirmez)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTap(freq = 640, dur = 0.05) {
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  function buildDeck() {
+    const arr = [];
+    let id = 1;
+    for (let copy = 0; copy < 2; copy++) {
+      for (const c of COLORS) {
+        for (let n = 1; n <= 13; n++) {
+          arr.push({ id: id++, color: c, num: n, fake: false });
+        }
+      }
+      arr.push({ id: id++, color: 'fake', num: 0, fake: true });
+    }
+    return arr.sort(() => Math.random() - 0.5);
+  }
+
+  function isRealOkey(t) {
+    return t && !t.fake && t.color === okeyDef.color && t.num === okeyDef.num;
+  }
+
+  function effectiveTile(t) {
+    if (t.fake) return { color: okeyDef.color, num: okeyDef.num };
+    return { color: t.color, num: t.num };
+  }
+
+  function startGame() {
+    deck = buildDeck();
+    mySlots.fill(null);
+    botHands = [[], [], [], []];
+    discards = [[], [], [], []];
+    selectedSlot = -1;
+    gameOver = false;
+
+    const indIdx = deck.findIndex(t => !t.fake);
+    indicator = deck.splice(indIdx, 1)[0];
+    okeyDef = {
+      color: indicator.color,
+      num: indicator.num === 13 ? 1 : indicator.num + 1
+    };
+
+    // Taşları dağıt: ben 15, diğerleri 14
+    for (let i = 0; i < 14; i++) {
+      mySlots[i < 8 ? i : (13 + (i - 8))] = deck.pop();
+      for (let b = 1; b <= 3; b++) botHands[b].push(deck.pop());
+    }
+    mySlots[8] = deck.pop(); // 15. taş
+
+    turn = 0;
+    hasDrawn = true;
+    document.getElementById('okey-info').textContent = `Okey: ${COLOR_TR[okeyDef.color]} ${okeyDef.num}`;
+    setStatus("Sıra sende! Bir taşı seçip at (veya çift tıkla).");
+    render();
+
+    if (autoPlay) setTimeout(runAutoStep, 700);
+  }
+
+  function setStatus(txt) {
+    document.getElementById('status-bar').textContent = txt;
+  }
+
+  function makeTileElement(tile, selectable = false, slotIdx = -1) {
+    const el = document.createElement('div');
+    el.className = `tile ${tile.color} ${isRealOkey(tile) ? 'okey-badge' : ''}`;
+    if (slotIdx === selectedSlot) el.classList.add('selected');
+
+    el.innerHTML = tile.fake
+      ? `★<div class="dot"></div>`
+      : `${tile.num}<div class="dot"></div>`;
+
+    if (selectable) {
+      el.draggable = true;
+      el.addEventListener('dragstart', () => dragFromSlot = slotIdx);
+      el.addEventListener('dblclick', e => {
+        e.stopPropagation();
+        discardFromSlot(slotIdx);
+      });
+    }
+    return el;
+  }
+
+  function render() {
+    // Gösterge ve deste
+    const indBox = document.getElementById('indicator-box');
+    indBox.innerHTML = '';
+    if (indicator) indBox.appendChild(makeTileElement(indicator, false));
+    document.getElementById('deck-count').textContent = deck.length;
+
+    // Atılan taşlar
+    const map = { 0: 'd-me', 1: 'd-right', 2: 'd-top', 3: 'd-left' };
+    for (let p = 0; p < 4; p++) {
+      const spot = document.getElementById(map[p]);
+      spot.innerHTML = '';
+      if (discards[p].length > 0) {
+        spot.appendChild(makeTileElement(discards[p][discards[p].length - 1], false));
+      }
+      if (p === 3) {
+        spot.classList.toggle('highlight', turn === 0 && !hasDrawn && discards[3].length > 0);
+      }
+    }
+
+    // Aktif oyuncu vurgusu
+    document.getElementById('p-right').classList.toggle('active', turn === 1);
+    document.getElementById('p-top').classList.toggle('active', turn === 2);
+    document.getElementById('p-left').classList.toggle('active', turn === 3);
+
+    // Istaka yuvaları (2x13)
+    const r0 = document.getElementById('row-0');
+    const r1 = document.getElementById('row-1');
+    r0.innerHTML = '';
+    r1.innerHTML = '';
+
+    for (let i = 0; i < 26; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.idx = i;
+
+      slot.addEventListener('dragover', e => {
+        e.preventDefault();
+        slot.classList.add('over');
+      });
+      slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+      slot.addEventListener('drop', e => {
+        e.preventDefault();
+        slot.classList.remove('over');
+        if (dragFromSlot >= 0 && dragFromSlot !== i) {
+          swapSlots(dragFromSlot, i);
+        }
+        dragFromSlot = -1;
+      });
+      slot.addEventListener('click', () => handleSlotClick(i));
+
+      if (mySlots[i]) {
+        slot.appendChild(makeTileElement(mySlots[i], true, i));
+      }
+      (i < 13 ? r0 : r1).appendChild(slot);
+    }
+
+    document.getElementById('my-chips').textContent = chips.toLocaleString('tr-TR');
+  }
+
+  function handleSlotClick(idx) {
+    if (selectedSlot === -1) {
+      if (mySlots[idx]) {
+        selectedSlot = idx;
+        playTap(780, 0.03);
+        render();
+      }
+    } else if (selectedSlot === idx) {
+      selectedSlot = -1;
+      render();
+    } else {
+      swapSlots(selectedSlot, idx);
+      selectedSlot = -1;
+    }
+  }
+
+  function swapSlots(a, b) {
+    const tmp = mySlots[a];
+    mySlots[a] = mySlots[b];
+    mySlots[b] = tmp;
+    playTap(720, 0.04);
+    render();
+  }
+
+  function putTileInEmptySlot(tile) {
+    const empty = mySlots.findIndex(x => x === null);
+    if (empty !== -1) mySlots[empty] = tile;
+  }
+
+  function drawFromDeck() {
+    if (gameOver || turn !== 0 || hasDrawn || deck.length === 0) return;
+    putTileInEmptySlot(deck.pop());
+    hasDrawn = true;
+    playTap(520, 0.06);
+    setStatus("Taş çektin. Atmak istediğin taşa çift tıkla veya seçip AT'a bas.");
+    render();
+  }
+
+  function drawFromLeftDiscard() {
+    if (gameOver || turn !== 0 || hasDrawn || discards[3].length === 0) return;
+    putTileInEmptySlot(discards[3].pop());
+    hasDrawn = true;
+    playTap(560, 0.06);
+    setStatus("Yandan taş aldın! Şimdi bir taş at.");
+    render();
+  }
+
+  function discardSelected() {
+    if (selectedSlot !== -1 && mySlots[selectedSlot]) {
+      discardFromSlot(selectedSlot);
+    } else {
+      setStatus("Önce atmak istediğin taşa dokun!");
+    }
+  }
+
+  function discardFromSlot(idx) {
+    if (gameOver || turn !== 0 || !hasDrawn || !mySlots[idx]) return;
+    discards[0].push(mySlots[idx]);
+    mySlots[idx] = null;
+    selectedSlot = -1;
+    hasDrawn = false;
+    playTap(410, 0.07);
+    nextTurn();
+  }
+
+  function sortSeri() {
+    const tiles = mySlots.filter(Boolean).sort((a, b) => {
+      const ea = effectiveTile(a), eb = effectiveTile(b);
+      if (ea.color !== eb.color) return COLORS.indexOf(ea.color) - COLORS.indexOf(eb.color);
+      return ea.num - eb.num;
+    });
+    mySlots.fill(null);
+    tiles.forEach((t, i) => mySlots[i < 8 ? i : (13 + (i - 8))] = t);
+    selectedSlot = -1;
+    playTap(880, 0.05);
+    render();
+  }
+
+  function sortCift() {
+    const tiles = mySlots.filter(Boolean).sort((a, b) => {
+      const ea = effectiveTile(a), eb = effectiveTile(b);
+      return ea.num - eb.num || COLORS.indexOf(ea.color) - COLORS.indexOf(eb.color);
+    });
+    mySlots.fill(null);
+    tiles.forEach((t, i) => mySlots[i < 8 ? i : (13 + (i - 8))] = t);
+    selectedSlot = -1;
+    playTap(820, 0.05);
+    render();
+  }
+
+  function nextTurn() {
+    if (deck.length === 0) {
+      gameOver = true;
+      setStatus("Deste bitti! Yeni el başlatabilirsin.");
+      render();
+      return;
+    }
+    turn = (turn + 1) % 4;
+    render();
+
+    if (turn === 0) {
+      setStatus("Sıra sende! Desteden veya soldan taş çek.");
+      if (autoPlay) setTimeout(runAutoStep, 650);
+    } else {
+      const names = ["", "Esra T.", "Sedef G.", "Barış T."];
+      setStatus(`Sıra ${names[turn]}'de...`);
+      setTimeout(() => runBot(turn), 850);
+    }
+  }
+
+  function showBubble(p) {
+    const map = { 1: 'b-right', 2: 'b-top', 3: 'b-left' };
+    const el = document.getElementById(map[p]);
+    if (!el) return;
+    el.textContent = CHATS[Math.floor(Math.random() * CHATS.length)];
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function runBot(p) {
+    if (gameOver) return;
+    if (deck.length > 0) botHands[p].push(deck.pop());
+    playTap(470, 0.04);
+
+    // Okey olmayan rastgele bir taş at
+    const idx = botHands[p].findIndex(t => !isRealOkey(t));
+    const throwIdx = idx >= 0 ? idx : 0;
+    const [thrown] = botHands[p].splice(throwIdx, 1);
+    discards[p].push(thrown);
+
+    if (Math.random() < 0.28) showBubble(p);
+    nextTurn();
+  }
+
+  function toggleAutoPlay() {
+    autoPlay = !autoPlay;
+    const btn = document.getElementById('btn-auto');
+    btn.textContent = `OTO: ${autoPlay ? 'AÇIK' : 'KAPALI'}`;
+    btn.classList.toggle('green', autoPlay);
+    if (autoPlay && turn === 0 && !gameOver) runAutoStep();
+  }
+
+  function runAutoStep() {
+    if (!autoPlay || gameOver || turn !== 0) return;
+    if (!hasDrawn) {
+      drawFromDeck();
+      setTimeout(runAutoStep, 550);
+    } else {
+      const slot = mySlots.findIndex(t => t && !isRealOkey(t));
+      if (slot !== -1) discardFromSlot(slot);
+    }
+  }
+
+  startGame();
+</script>
+</body>
+</html>
