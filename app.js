@@ -11,6 +11,8 @@ let gameTimer = null;
 let memoryTimer = null;
 let memoryFlipTimeout = null;
 let touchStart = null;
+// Ana sayfada oyuna girilen konumu koru.
+let homeScrollPosition = 0;
 
 // Sayfa başlangıcı
 const yearElement = $("#year");
@@ -33,15 +35,13 @@ const backButton = $("#backBtn");
 if (backButton) {
   backButton.addEventListener("click", () => {
     stopGameTimer();
-
-    if (playSection) {
-      playSection.classList.add("hidden");
+    if (playSection) playSection.classList.add("hidden");
+    document.body.classList.remove("game-is-open");
+    // Tam ekran kapatılırken ana sayfanın eski kaydırma konumuna dön.
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
     }
-
-    const gamesSection = $("#oyunlar");
-    if (gamesSection) {
-      gamesSection.scrollIntoView({ behavior: "smooth" });
-    }
+    requestAnimationFrame(() => window.scrollTo({ top: homeScrollPosition, behavior: "instant" }));
   });
 }
 
@@ -104,6 +104,7 @@ function completeGame(message) {
 
 // Oyun aç
 function openGame(name) {
+  homeScrollPosition = window.scrollY || window.pageYOffset || 0;
   stopGameTimer();
 
   const titles = {
@@ -119,6 +120,7 @@ function openGame(name) {
   gameCompleted = false;
 
   playSection.classList.remove("hidden");
+  document.body.classList.add("game-is-open");
   if (playSection.requestFullscreen && !document.fullscreenElement) playSection.requestFullscreen().catch(() => {});
   gameTitle.textContent = titles[name];
 
@@ -127,7 +129,7 @@ function openGame(name) {
   if (name === "memory") renderMemory();
   if (name === "word") renderWord();
 
-  playSection.scrollIntoView({ behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 // =====================================================
