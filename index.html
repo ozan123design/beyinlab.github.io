@@ -1,637 +1,589 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>playtroop</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="PlayTroop'a katıl! Mini oyunlar, günlük görevler ve eğlenceli meydan okumalar seni bekliyor.">
+  <title>PlayTroop – Oyun zamanı!</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #000000;
-      --surface-hover: #0a0a0a;
-      --border: #1f1f1f;
-      --border-hover: #333333;
-      --text: #ffffff;
-      --muted: #888888;
-      --cyan: #22d3ee;
-      --purple: #a855f7;
-      --grad: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);
-      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: var(--font) !important;
-      letter-spacing: -0.02em;
-      -webkit-tap-highlight-color: transparent;
-    }
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="platform.css">
 
-    html, body {
-      background-color: #000000 !important;
-      color: #ffffff !important;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
 
-    /* HEADER */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: #000000;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      text-decoration: none;
-      color: #ffffff;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-    }
-
-    .logo-accent {
-      background: var(--grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .header-btns {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-outline {
-      background: #000000;
-      color: #ffffff;
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--border-hover);
-      background: var(--surface-hover);
-    }
-
-    .btn-grad {
-      background: var(--grad);
-      color: #000000;
-      border: none;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-      transition: opacity 0.2s, transform 0.2s;
-    }
-
-    .btn-grad:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-
-    /* MAIN */
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 32px 18px 100px;
-      background: #000000;
-    }
-
-    /* HERO */
-    .hero {
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 40px 20px;
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: 1px solid var(--border);
-      background: #000000;
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.1rem, 6vw, 3.2rem);
-      font-weight: 800;
-      line-height: 1.12;
-      margin-bottom: 14px;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1rem;
-      max-width: 460px;
-      margin: 0 auto 24px;
-      line-height: 1.5;
-    }
-
-    .hero-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 30px;
-    }
-
-    /* YUVARLAK GORİL KUTUSU */
-    .gorilla-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .gorilla-circle {
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 2px solid var(--border-hover);
-      box-shadow: 0 0 36px rgba(34, 211, 238, 0.14);
-      background: #000000;
-      position: relative;
-    }
-
-    .gorilla-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 22%;
-      display: block;
-    }
-
-    .gorilla-tag {
-      background: #000000;
-      border: 1px solid var(--border);
-      color: #ffffff;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    /* CATEGORIES */
-    .cats {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 24px;
-      scrollbar-width: none;
-    }
-    .cats::-webkit-scrollbar { display: none; }
-
-    .pill {
-      background: #000000;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.2s;
-    }
-
-    .pill.active, .pill:hover {
-      background: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-    }
-
-    /* SECTION */
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 16px;
-    }
-    .sec-head h2 {
-      font-size: 1.4rem;
-      font-weight: 800;
-    }
-    .sec-head span {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    /* GRID */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.2s, background 0.2s, transform 0.2s;
-    }
-
-    .card:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-hover);
-      transform: translateY(-3px);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #000000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-
-    .tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--cyan);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .card h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.45;
-      margin-bottom: 18px;
-      flex-grow: 1;
-    }
-
-    .card-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .score {
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .play {
-      background: var(--grad);
-      color: #000000;
-      border: none;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    /* BOTTOM NAV */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #000000;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 0 14px;
-      z-index: 99;
-    }
-
-    .nav-link {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.7rem;
-      font-weight: 600;
-    }
-
-    .nav-link.active { color: #ffffff; }
-    .nav-link span { font-size: 1.2rem; }
-
-    /* MODAL */
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.96);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #000000;
-      border: 1px solid var(--border-hover);
-      border-radius: 22px;
-      padding: 20px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-    }
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    canvas {
-      background: #000000;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      display: block;
-      margin: 0 auto 12px;
-    }
-  </style>
 </head>
+
 <body>
 
-  <header>
-    <a href="index.html" class="logo">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <rect x="2" y="6" width="20" height="12" rx="6" fill="url(#g)"/>
-        <path d="M8 10V14M6 12H10" stroke="#000" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="15.5" cy="11" r="1.2" fill="#000"/>
-        <circle cx="17.5" cy="13" r="1.2" fill="#000"/>
-        <defs>
-          <linearGradient id="g" x1="2" y1="6" x2="22" y2="18" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#22d3ee"/>
-            <stop offset="1" stop-color="#a855f7"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <span>play<span class="logo-accent">troop</span></span>
-    </a>
-    <div class="header-btns">
-      <button class="btn-outline" onclick="openSnake()">Hızlı Oyun</button>
-      <a href="oyunlar.html" class="btn-grad">Oyna →</a>
-    </div>
-  </header>
+<header class="topbar">
+  <a class="brand" href="#">
+    <span class="brand-monkey">🎮</span>
+    <span>play<span class="brand-color">troop</span><small>LET'S PLAY!</small></span>
+  </a>
 
-  <main class="container">
-    <section class="hero">
-      <div class="status"><span class="dot"></span> OYUN MODU: AÇIK</div>
-      <h1>Canın mı sıkıldı?<br><span class="logo-accent">Hadi oyun oynayalım!</span></h1>
-      <p>Biraz kafa dağıt, rekorunu kır, yeni oyunlar keşfet. playtroop'ta tam ekran eğlenceye yer var!</p>
-      <div class="hero-actions">
-        <button class="btn-grad" onclick="openSnake()">Hemen Oyna 🎮</button>
-        <a href="oyunlar.html" class="btn-outline">Tüm Oyunlar ✨</a>
-      </div>
-
-      <div class="gorilla-wrap">
-        <div class="gorilla-circle">
-          <img src="1000319712.jpg" alt="PlayTroop ekip gorilleri" />
-        </div>
-        <div class="gorilla-tag">HEY, OYUNCU! • EKİP HAZIR</div>
-      </div>
-    </section>
-
-    <div class="cats" id="cats">
-      <button class="pill active" data-cat="all">Tümü</button>
-      <button class="pill" data-cat="arcade">Arcade</button>
-      <button class="pill" data-cat="yaris">Yarış</button>
-      <button class="pill" data-cat="uzay">Uzay</button>
-      <button class="pill" data-cat="zeka">Zekâ</button>
-    </div>
-
-    <div class="sec-head">
-      <h2>Oyun Merkezi</h2>
-      <span id="count">4 oyun</span>
-    </div>
-
-    <div class="grid">
-      <div class="card" data-cat="arcade">
-        <div>
-          <div class="card-top">
-            <div class="icon">🐍</div>
-            <span class="tag">Klasik</span>
-          </div>
-          <h3>Neon Yılan</h3>
-          <p>Yemleri topla, hızlandıkça kendine çarpmadan en yüksek skoru yap.</p>
-        </div>
-        <div class="card-foot">
-          <span class="score">Rekor: <span id="best">0</span></span>
-          <button class="play" onclick="openSnake()">OYNA</button>
-        </div>
-      </div>
-
-      <div class="card" data-cat="yaris">
-        <div>
-          <div class="card-top">
-            <div class="icon">🏎️</div>
-            <span class="tag">Yarış</span>
-          </div>
-          <h3>Neon Drift</h3>
-          <p>Gece şehrinde süper otomobilini kaydır, virajları al ve rekor kır.</p>
-        </div>
-        <div class="card-foot">
-          <span class="score">Rekor: 0</span>
-          <a href="oyunlar.html" class="play">OYNA</a>
-        </div>
-      </div>
-
-      <div class="card" data-cat="uzay">
-        <div>
-          <div class="card-top">
-            <div class="icon">🚀</div>
-            <span class="tag">Uzay</span>
-          </div>
-          <h3>Galaksi Avcısı</h3>
-          <p>Meteor dalgalarını lazerle parçala, gemiyi koru ve bölümleri geç.</p>
-        </div>
-        <div class="card-foot">
-          <span class="score">Rekor: 0</span>
-          <a href="oyunlar.html" class="play">OYNA</a>
-        </div>
-      </div>
-
-      <div class="card" data-cat="zeka">
-        <div>
-          <div class="card-top">
-            <div class="icon">🧱</div>
-            <span class="tag">Arcade</span>
-          </div>
-          <h3>Tuğla Kırıcı</h3>
-          <p>Fizik tabanlı raketle blokları kır, kombo yap ve seviyeleri tamamla.</p>
-        </div>
-        <div class="card-foot">
-          <span class="score">Rekor: 0</span>
-          <a href="oyunlar.html" class="play">OYNA</a>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <nav class="bottom-nav">
-    <a href="index.html" class="nav-link active"><span>🏠</span>Ana Sayfa</a>
-    <a href="oyunlar.html" class="nav-link"><span>🎮</span>Oyunlar</a>
-    <a href="duello.html" class="nav-link"><span>⚔️</span>Düello</a>
-    <a href="#" class="nav-link" onclick="openSnake();return false;"><span>🏆</span>Rekor</a>
+  <nav class="desktop-nav">
+    <a href="#oyunlar">Oyunlar</a>
+    <a href="#gunun-gorevi">Günün görevi</a>
+    <a href="#profil">Oyuncu kulübü</a>
   </nav>
 
-  <div class="modal-bg" id="modal">
-    <div class="modal">
-      <div class="modal-top">
-        <strong>🐍 Neon Yılan</strong>
-        <button class="btn-outline" onclick="closeSnake()" style="padding:4px 12px;">Kapat</button>
-      </div>
-      <div style="font-size:0.85rem;color:#888;margin-bottom:8px;">Skor: <span id="scoreVal" style="color:#22d3ee;font-weight:800;">0</span></div>
-      <canvas id="cv" width="280" height="280"></canvas>
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <button class="btn-outline" onclick="setDir(-1,0)">⬅</button>
-        <button class="btn-outline" onclick="setDir(0,-1)">⬆</button>
-        <button class="btn-outline" onclick="setDir(0,1)">⬇</button>
-        <button class="btn-outline" onclick="setDir(1,0)">➡</button>
-      </div>
+  <div class="top-actions">
+    <div class="header-stats">
+      <span>⭐ <b id="headerXp">0</b></span>
+      <span>🔥 <b id="headerStreak">0</b></span>
     </div>
+
+    <button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">🌙</button>
+
+    <div id="authUserArea">
+      <button id="authOpenBtn" class="login-btn">
+        Giriş yap <span>→</span>
+      </button>
+    </div>
+
+    <span id="authUserLabel" class="hidden"></span>
+    <button id="authLogoutBtn" class="hidden">Çıkış</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+
+    <div class="hero-copy">
+
+      <div class="welcome-pill">
+        <span class="pulse-dot"></span>
+        OYUN MODU: AÇIK
+      </div>
+
+      <h1>
+        Canın mı sıkıldı?<br>
+        <em>Hadi oyun oynayalım!</em>
+      </h1>
+
+      <p>
+        Biraz kafa dağıt, rekorunu kır, yeni oyunlar keşfet.
+        PlayTroop'ta eğlenceye yer var!
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#oyunlar" class="primary-btn">
+          Hemen oyna <span>🎮</span>
+        </a>
+
+        <a href="#gunun-gorevi" class="secondary-btn">
+          Bugünün görevi <span>✨</span>
+        </a>
+      </div>
+
+      <div class="hero-proof">
+        <span>🧠 Zihnini çalıştır</span>
+        <span>⚡ Rekorunu geliştir</span>
+        <span>🎉 Eğlenmene bak</span>
+      </div>
+
+    </div>
+
+    <div class="hero-art">
+
+      <div class="hero-sun"></div>
+
+      <div class="float-chip chip-one">+50 XP ⭐</div>
+      <div class="float-chip chip-two">LEVEL UP! 🚀</div>
+      <div class="float-chip chip-three">🎯</div>
+
+      <div class="monkey-stage">
+        <div class="monkey-shadow"></div>
+
+        <div class="pt-static-gorilla" aria-label="PlayTroop Siyah Goril">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="64" r="15" fill="#151821"/>
+            <circle cx="20" cy="64" r="8" fill="#323847"/>
+            <circle cx="100" cy="64" r="15" fill="#151821"/>
+            <circle cx="100" cy="64" r="8" fill="#323847"/>
+            <path d="M26 42 Q60 15 94 42 Q98 62 92 86 Q60 105 28 86 Q22 62 26 42 Z" fill="#0d0f14"/>
+            <path d="M33 69 Q33 49 60 53 Q87 49 87 69 Q87 95 60 97 Q33 95 33 69 Z" fill="#3d4352"/>
+            <circle cx="51" cy="72" r="4" fill="#161922"/>
+            <circle cx="69" cy="72" r="4" fill="#161922"/>
+            <path d="M43 83 Q60 93 77 82" fill="none" stroke="#0b0d12" stroke-width="4" stroke-linecap="round"/>
+            <rect x="24" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
+            <rect x="63" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
+            <line x1="57" y1="48" x2="63" y2="48" stroke="#37eaff" stroke-width="3.2"/>
+            <line x1="18" y1="47" x2="24" y2="48" stroke="#37eaff" stroke-width="2.5"/>
+            <line x1="96" y1="48" x2="102" y2="47" stroke="#37eaff" stroke-width="2.5"/>
+            <polygon points="30,43 41,43 34,59 27,59" fill="#37eaff" opacity="0.55"/>
+            <polygon points="69,43 80,43 73,59 66,59" fill="#ff3cac" opacity="0.45"/>
+          </svg>
+        </div>
+
+        <div class="monkey-caption">HEY, OYUNCU!</div>
+      </div>
+
+      <span class="art-star star-one">✦</span>
+      <span class="art-star star-two">✧</span>
+      <span class="art-star star-three">✦</span>
+
+    </div>
+
+    <div class="hero-bottom-note">
+      👇 HAYDİ BİR OYUN SEÇ!
+    </div>
+
+  </section>
+
+  <!-- HIZLI BİLGİLER -->
+  <section class="quick-stats">
+
+    <div>
+      <span class="stat-emoji">🎮</span>
+      <b>Mini oyunlar</b>
+      <small>Canın ne isterse</small>
+    </div>
+
+    <div>
+      <span class="stat-emoji">🏆</span>
+      <b>Kendi rekorun</b>
+      <small>Her gün daha iyisi</small>
+    </div>
+
+    <div>
+      <span class="stat-emoji">🎁</span>
+      <b>Günlük ödüller</b>
+      <small>Gelmeyi unutma</small>
+    </div>
+
+  </section>
+
+  <!-- OYUNLAR -->
+  <section class="section games-section" id="oyunlar">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="eyebrow">OYUN ALANI 🎪</span>
+        <h2>Bugün ne <em>oynasak?</em></h2>
+        <p>Birini seç ve eğlenceye dal!</p>
+      </div>
+
+      <span class="section-sticker">LET'S PLAY! ✌️</span>
+
+    </div>
+
+    <div class="game-grid">
+
+      <!-- SUDOKU -->
+      <button class="game-card game-sudoku" data-game="sudoku">
+
+        <span class="game-ribbon">BEYİN EGZERSİZİ</span>
+        <span class="game-illustration">🔢</span>
+
+        <span class="game-card-title">Sudoku</span>
+
+        <span class="game-card-desc">
+          Sayıların gizemini çöz.
+        </span>
+
+        <span class="game-play">
+          Oyna <b>↗</b>
+        </span>
+
+      </button>
+
+      <!-- 2048 -->
+      <button class="game-card game-2048" data-game="2048">
+
+        <span class="game-ribbon">BAĞIMLILIK YAPAR!</span>
+        <span class="game-illustration">🧩</span>
+
+        <span class="game-card-title">2048</span>
+
+        <span class="game-card-desc">
+          Sayıları birleştir, hedefe ulaş.
+        </span>
+
+        <span class="game-play">
+          Oyna <b>↗</b>
+        </span>
+
+      </button>
+
+      <!-- HAFIZA -->
+      <button class="game-card game-memory" data-game="memory">
+
+        <span class="game-ribbon">HAFIZANA GÜVENİYOR MUSUN?</span>
+        <span class="game-illustration">🃏</span>
+
+        <span class="game-card-title">Hafıza Kartları</span>
+
+        <span class="game-card-desc">
+          Eşleri bul, hafızanı sına.
+        </span>
+
+        <span class="game-play">
+          Oyna <b>↗</b>
+        </span>
+
+      </button>
+
+      <!-- KELİME BUL -->
+      <button class="game-card game-word" data-game="word">
+
+        <span class="game-ribbon">KELİME USTASI</span>
+        <span class="game-illustration">🔤</span>
+
+        <span class="game-card-title">Kelime Bul</span>
+
+        <span class="game-card-desc">
+          Gizli kelimeyi tahmin et.
+        </span>
+
+        <span class="game-play">
+          Oyna <b>↗</b>
+        </span>
+
+      </button>
+
+      <!-- DÜELLO -->
+      <a class="game-card game-duel" href="duello.html">
+
+        <span class="game-ribbon">ARKADAŞINA MEYDAN OKU</span>
+        <span class="game-illustration">⚔️</span>
+
+        <span class="game-card-title">Düello</span>
+
+        <span class="game-card-desc">
+          Kapışma zamanı! Kim daha iyi?
+        </span>
+
+        <span class="game-play">
+          Düelloya katıl <b>↗</b>
+        </span>
+
+      </a>
+
+      <!-- ARCADE -->
+      <a class="game-card game-arcade" href="oyunlar.html">
+
+        <span class="game-ribbon">3 YENİ OYUN!</span>
+        <span class="game-illustration">⚡</span>
+
+        <span class="game-card-title">PlayTroop Arcade</span>
+
+        <span class="game-card-desc">
+          Refleks Testi, Tuğla Kırıcı ve Neon Yılan seni bekliyor!
+        </span>
+
+        <span class="game-play">
+          Oyunları keşfet <b>↗</b>
+        </span>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- TAM EKRAN OYUN ALANI -->
+  <section id="playSection" class="play-section hidden">
+
+    <div class="play-top">
+
+      <button id="backBtn" class="back-btn">
+        ← Oyunlara dön
+      </button>
+
+      <span class="playing-label">
+        🎮 ŞİMDİ OYNUYORSUN
+      </span>
+
+    </div>
+
+    <div class="game-panel">
+
+      <h2 id="gameTitle">Oyun</h2>
+
+      <div id="gamePanel"></div>
+
+    </div>
+
+  </section>
+
+  <!-- GÜNLÜK ÖDÜL -->
+  <section class="daily-section" id="gunun-gorevi">
+
+    <div class="daily-card">
+
+      <div class="daily-text">
+
+        <span class="eyebrow">BUGÜNÜN SÜRPRİZİ 🎁</span>
+
+        <h2>
+          Günlük ödülünü<br>
+          <em>kapmayı unutma!</em>
+        </h2>
+
+        <p id="dailyMessage">
+          Her gün uğra, ödülünü topla ve serini devam ettir.
+        </p>
+
+        <button id="claimDaily" class="daily-btn">
+          Ödülümü al 🎁
+        </button>
+
+      </div>
+
+      <div class="daily-art">
+
+        <span class="daily-rays">✦ ✧ ✦</span>
+        <span class="daily-gift">🎁</span>
+        <span class="daily-coins">🪙 ⭐ 🪙</span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- OYUNCU PROFİLİ -->
+  <section class="section profile-section" id="profil">
+
+    <div class="section-heading">
+
+      <div>
+        <span class="eyebrow">OYUNCU KULÜBÜ 🏆</span>
+
+        <h2>
+          Seviyeni <em>yükselt!</em>
+        </h2>
+
+        <p>
+          Oynadıkça XP kazan, kendi gelişimini takip et.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="profile-card">
+
+      <div class="profile-avatar">🦍</div>
+
+      <div class="profile-info">
+
+        <span class="profile-kicker">
+          SENİN OYUNCU KARTIN
+        </span>
+
+        <h3>Oyun maceran</h3>
+
+        <div class="level-line">
+          <b id="levelName">Yeni oyuncu</b>
+          <span><b id="profileXp">0</b> XP</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="levelProgress" class="progress-fill"></div>
+        </div>
+
+        <div class="progress-label">
+          <span id="levelCurrent">0 XP</span>
+          <span id="levelNext">100 XP</span>
+        </div>
+
+      </div>
+
+      <div class="profile-achievements">
+
+        <div>
+          <span>🎮</span>
+          <b id="gamesPlayed">0</b>
+          <small>Oyun</small>
+        </div>
+
+        <div>
+          <span>📅</span>
+          <b id="daysPlayed">0</b>
+          <small>Gün</small>
+        </div>
+
+        <div>
+          <span>🔥</span>
+          <b id="bestStreak">0</b>
+          <small>Seri</small>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- MEYDAN OKUMA -->
+  <section class="challenge-banner">
+
+    <div class="challenge-emoji">🚀</div>
+
+    <div>
+
+      <span>SIKILMAYA VAKİT YOK!</span>
+
+      <h2>Bir oyun daha, bir rekor daha!</h2>
+
+      <p>
+        Arkadaşlarını çağır, meydan okumaya hazır ol.
+      </p>
+
+    </div>
+
+    <a href="#oyunlar">
+      Hadi başlayalım →
+    </a>
+
+  </section>
+
+  <!-- HAKKIMIZDA -->
+  <section class="about section" id="hakkinda">
+
+    <span class="eyebrow">BİZ KİMİZ? 👋</span>
+
+    <h2>
+      Biraz oyun,<br>
+      <em>bolca eğlence!</em>
+    </h2>
+
+    <p>
+      PlayTroop; kısa molalarını eğlenceli hale getirmek,
+      zihnini çalıştırmak ve küçük başarılarını kutlamak için
+      tasarlanmış mini oyun dünyan.
+    </p>
+
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+
+  <a class="brand footer-brand" href="#">
+    <span class="brand-monkey">🎮</span>
+    <span>
+      play<span class="brand-color">troop</span>
+      <small>LET'S PLAY!</small>
+    </span>
+  </a>
+
+  <p>Canın sıkılmasın diye buradayız. 💛</p>
+
+  <span>
+    © <b id="year"></b> PlayTroop
+  </span>
+
+</footer>
+
+<!-- MOBİL MENÜ -->
+<nav class="mobile-nav">
+
+  <a href="#">
+    🏠
+    <small>Ana sayfa</small>
+  </a>
+
+  <a href="#oyunlar">
+    🎮
+    <small>Oyunlar</small>
+  </a>
+
+  <a href="#gunun-gorevi">
+    🎁
+    <small>Ödül</small>
+  </a>
+
+  <a href="#profil">
+    🏆
+    <small>Profil</small>
+  </a>
+
+</nav>
+
+<!-- GİRİŞ VE KAYIT PENCERESİ -->
+<div id="authModal" class="auth-modal hidden">
+
+  <div class="auth-card">
+
+    <button id="authCloseBtn" class="auth-close" aria-label="Kapat">
+      ×
+    </button>
+
+    <div class="auth-mascot">🦍</div>
+
+    <h2>Oyuncu kulübüne katıl!</h2>
+
+    <p>
+      İlerlemeni kaydet, ödüllerini topla.
+    </p>
+
+    <div class="auth-tabs">
+
+      <button id="authLoginTab" type="button">
+        Giriş yap
+      </button>
+
+      <button id="authRegisterTab" type="button">
+        Kayıt ol
+      </button>
+
+    </div>
+
+    <form id="authForm">
+
+      <label for="authEmail">E-posta</label>
+
+      <input
+        id="authEmail"
+        type="email"
+        placeholder="ornek@mail.com"
+        required
+      >
+
+      <label for="authPassword">Şifre</label>
+
+      <input
+        id="authPassword"
+        type="password"
+        placeholder="Şifren"
+        required
+      >
+
+      <button id="authSubmitBtn" type="submit">
+        Devam et →
+      </button>
+
+    </form>
+
+    <button id="googleAuthBtn" type="button" class="google-auth-btn">
+      Google ile devam et
+    </button>
+
+    <p id="authMessage" role="status"></p>
+
   </div>
 
-  <script>
-    const pills = document.querySelectorAll('.pill');
-    const cards = document.querySelectorAll('.card');
-    const count = document.getElementById('count');
-    pills.forEach(p => p.onclick = () => {
-      pills.forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      const c = p.dataset.cat;
-      let v = 0;
-      cards.forEach(card => {
-        const show = c === 'all' || card.dataset.cat === c;
-        card.style.display = show ? 'flex' : 'none';
-        if (show) v++;
-      });
-      count.textContent = v + ' oyun';
-    });
+</div>
 
-    const modal = document.getElementById('modal');
-    const cv = document.getElementById('cv');
-    const ctx = cv.getContext('2d');
-    const scoreVal = document.getElementById('scoreVal');
-    const bestEl = document.getElementById('best');
-    let best = Number(localStorage.getItem('pt_best') || 0);
-    bestEl.textContent = best;
+<!-- JAVASCRIPT DOSYALARI -->
+<script src="app.js"></script>
+<script src="newgames.js"></script>
+<script src="moregames.js"></script>
+<script src="platform.js"></script>
+<script src="extras.js"></script>
+<script src="boardgames.js"></script>
+<script type="module" src="auth.js"></script>
 
-    let loop, snake, dir, food, score;
-    const g = 14, n = 20;
-
-    function openSnake() {
-      modal.classList.add('open');
-      snake = [{x:10, y:10}];
-      dir = {x:1, y:0};
-      score = 0;
-      scoreVal.textContent = score;
-      food = {x: Math.floor(Math.random()*n), y: Math.floor(Math.random()*n)};
-      clearInterval(loop);
-      loop = setInterval(tick, 130);
-    }
-
-    function closeSnake() {
-      modal.classList.remove('open');
-      clearInterval(loop);
-    }
-
-    function setDir(x, y) {
-      if (dir.x === -x && dir.y === -y) return;
-      dir = {x, y};
-    }
-
-    function tick() {
-      const h = {x: (snake[0].x + dir.x + n) % n, y: (snake[0].y + dir.y + n) % n};
-      if (snake.some(s => s.x === h.x && s.y === h.y)) return openSnake();
-      snake.unshift(h);
-      if (h.x === food.x && h.y === food.y) {
-        score += 10;
-        scoreVal.textContent = score;
-        if (score > best) { best = score; bestEl.textContent = best; localStorage.setItem('pt_best', best); }
-        food = {x: Math.floor(Math.random()*n), y: Math.floor(Math.random()*n)};
-      } else {
-        snake.pop();
-      }
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#a855f7';
-      ctx.fillRect(food.x*g+2, food.y*g+2, g-4, g-4);
-      ctx.fillStyle = '#22d3ee';
-      snake.forEach(s => ctx.fillRect(s.x*g+1, s.y*g+1, g-2, g-2));
-    }
-
-    document.addEventListener('keydown', e => {
-      if (!modal.classList.contains('open')) return;
-      if (e.key === 'ArrowLeft') setDir(-1,0);
-      if (e.key === 'ArrowRight') setDir(1,0);
-      if (e.key === 'ArrowUp') setDir(0,-1);
-      if (e.key === 'ArrowDown') setDir(0,1);
-    });
-  </script>
 </body>
 </html>
