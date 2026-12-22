@@ -6,18 +6,22 @@
 <title>Okey Plus</title>
 <style>
   :root {
-    --felt-a: #2ca84b;
-    --felt-b: #136428;
-    --felt-c: #06290f;
-    --wood-dark: #241004;
-    --rack-hi: #df9f53;
-    --rack-mid: #96531b;
-    --rack-lo: #4a2207;
-    --gold: #ffd54f;
-    --red: #c91410;
-    --black: #121212;
-    --blue: #004ca3;
-    --yellow: #b87400;
+    --phi: 1.618;
+    --felt-a: #289643;
+    --felt-b: #105723;
+    --felt-c: #05220d;
+    --wood-dark: #210e04;
+    --wood-rim: #6a3813;
+    --rack-hi: #dba058;
+    --rack-mid: #8e4f19;
+    --rack-lo: #452006;
+    --gold: #f5c842;
+    --red: #c41410;
+    --black: #151515;
+    --blue: #0d4fa3;
+    --yellow: #b37200;
+    --tile-h: clamp(40px, 9.8dvh, 56px);
+    --tile-w: calc(var(--tile-h) / 1.38);
   }
 
   * {
@@ -33,7 +37,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #06290f;
+    background: #05220d;
     font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
@@ -42,11 +46,12 @@
     inset: 0;
     width: 100vw;
     height: 100dvh;
-    background: radial-gradient(ellipse at 50% 38%, var(--felt-a) 0%, var(--felt-b) 58%, var(--felt-c) 100%);
-    border: clamp(4px, 0.8vmin, 9px) solid var(--wood-dark);
-    box-shadow: inset 0 0 0 1.5px #6b3812, inset 0 0 70px rgba(0,0,0,0.72);
-    display: flex;
-    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 50% 38.2%, var(--felt-a) 0%, var(--felt-b) 58%, var(--felt-c) 100%);
+    border: clamp(4px, 0.7vmin, 8px) solid var(--wood-dark);
+    box-shadow: inset 0 0 0 1px var(--wood-rim), inset 0 0 80px rgba(0,0,0,0.72);
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
     overflow: hidden;
   }
 
@@ -59,216 +64,392 @@
     }
   }
 
-  /* ÜST BAR */
+  /* 1. ÜST HUD */
   .top-bar {
-    height: clamp(32px, 8.5%, 44px);
-    padding: 0 10px;
+    padding: 6px 10px 4px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-shrink: 0;
+    gap: 8px;
     z-index: 40;
   }
   .hud-group { display: flex; align-items: center; gap: 5px; }
   .chip-panel {
-    background: linear-gradient(180deg, #4b2b0d, #1e0f03);
-    border: 1px solid #dfb037; border-radius: 7px;
-    padding: 2px 8px; color: #ffe082;
-    font-size: clamp(9px, 1.9vh, 12px); font-weight: 800; line-height: 1.1;
+    background: linear-gradient(180deg, #43260c, #1a0d03);
+    border: 1px solid rgba(245, 200, 66, 0.75);
+    border-radius: 7px;
+    padding: 3px 9px;
+    color: #ffe38e;
+    font-size: 11px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .hud-btn {
-    background: linear-gradient(180deg, #5d3a1a, #2c1706);
-    border: 1px solid #d4a024; color: #ffe082; border-radius: 6px;
-    padding: 4px 8px; font-size: clamp(9px, 1.85vh, 11.5px); font-weight: 800;
-    cursor: pointer; white-space: nowrap;
+    background: linear-gradient(180deg, #563517, #271405);
+    border: 1px solid rgba(245, 200, 66, 0.65);
+    color: #ffe38e;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .hud-btn.green { background: linear-gradient(180deg, #4cd964, #1e8449); color: #fff; border-color: #d5f5e3; }
-  .hud-btn.gold  { background: linear-gradient(180deg, #ffe066, #c98a00); color: #3a1d00; border-color: #fff6c2; }
-  .hud-btn.exit  { background: linear-gradient(180deg, #e05347, #8f1d14); color: #fff; border-color: #ffb4ad; }
+  .hud-btn.green { background: linear-gradient(180deg, #3ec46d, #19783e); color: #fff; border-color: #c8f5d6; }
+  .hud-btn.gold  { background: linear-gradient(180deg, #f7d358, #be8200); color: #2d1600; border-color: #fff2b2; }
+  .hud-btn.exit  { background: linear-gradient(180deg, #d84b3f, #831a12); color: #fff; border-color: #ffb7b0; }
 
-  /* ORTA MASA ALANI */
-  .table-area { position: relative; flex: 1; min-height: 0; width: 100%; }
+  /* 2. ALTIN ORANLI MASA ALANI */
+  .table-area {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
 
   .player {
-    position: absolute; display: flex; align-items: center; gap: 6px;
-    background: rgba(10, 10, 10, 0.78); border: 1.5px solid #9e733b;
-    border-radius: 10px; padding: 3px 8px 3px 3px; color: #fff; z-index: 20;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(9, 14, 10, 0.74);
+    border: 1px solid rgba(212, 168, 83, 0.55);
+    border-radius: 10px;
+    padding: 3px 9px 3px 3px;
+    color: #fff;
+    z-index: 20;
+    backdrop-filter: blur(2px);
   }
-  .player.turn { border-color: var(--gold); box-shadow: 0 0 14px rgba(255,213,79,0.92); }
+  .player.turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(245,200,66,0.45), 0 0 14px rgba(245,200,66,0.65);
+  }
   .pic {
-    width: clamp(28px, 7.5vh, 40px); height: clamp(28px, 7.5vh, 40px);
-    border-radius: 7px; background: linear-gradient(135deg, #d7b48a, #694326);
-    border: 1px solid rgba(255,255,255,0.85);
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #d8b58c, #5d3a20);
+    border: 1px solid rgba(255,255,255,0.75);
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(15px, 4vh, 22px);
+    font-size: 17px;
   }
-  .meta { display: flex; flex-direction: column; line-height: 1.1; }
-  .pname { font-size: clamp(9px, 2vh, 12.5px); font-weight: 800; white-space: nowrap; }
-  .pchips { font-size: clamp(8px, 1.8vh, 10.5px); color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .meta { display: flex; flex-direction: column; line-height: 1.12; }
+  .pname { font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .pchips { font-size: 9.5px; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  #p-top   { top: 0; left: 50%; transform: translateX(-50%); }
-  #p-left  { top: 44%; left: 10px; transform: translateY(-50%); }
-  #p-right { top: 44%; right: 10px; transform: translateY(-50%); flex-direction: row-reverse; padding: 3px 3px 3px 8px; text-align: right; }
+  #p-top   { top: 2px; left: 50%; transform: translateX(-50%); }
+  #p-left  { top: 50%; left: 12px; transform: translateY(-50%); }
+  #p-right { top: 50%; right: 12px; transform: translateY(-50%); flex-direction: row-reverse; padding: 3px 3px 3px 9px; text-align: right; }
 
   .chat {
-    position: absolute; background: #fff; color: #1a1a1a;
-    border-radius: 10px; padding: 3px 9px; font-size: clamp(9px, 1.9vh, 11.5px); font-weight: 700;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 35; white-space: nowrap;
+    position: absolute;
+    background: rgba(255,255,255,0.96);
+    color: #161616;
+    border-radius: 10px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 35;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
   }
   .chat.show { opacity: 1; }
-  #c-top   { top: clamp(38px, 14%, 56px); left: 50%; transform: translateX(-50%); }
-  #c-left  { top: 18%; left: 16px; }
-  #c-right { top: 18%; right: 16px; }
+  #c-top   { top: 44px; left: 50%; transform: translateX(-50%); }
+  #c-left  { top: 22%; left: 16px; }
+  #c-right { top: 22%; right: 16px; }
 
-  /* ORTA GÖSTERGE & DESTE */
+  /* ORTA GÖSTERGE & DESTE (Altın oran hizasında) */
   .center-pair {
-    position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
-    display: flex; align-items: center; gap: clamp(16px, 3vw, 28px); z-index: 15;
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--tile-w) * 0.62);
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    z-index: 15;
   }
-  .deck-slot { position: relative; touch-action: none; cursor: grab; }
-  .deck-slot::before {
-    content: ""; position: absolute; inset: 2px -2px -2px 2px;
-    background: #9f937c; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+
+  .stack-label {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.68);
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .deck-slot.ready { filter: drop-shadow(0 0 9px rgba(255,213,79,0.9)); }
+
+  .deck-slot {
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  .deck-layers {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .deck-layers span {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: #c4b89e;
+    border: 0.5px solid rgba(80,68,48,0.45);
+  }
+  .deck-layers span:nth-child(1) { transform: translate(2px, 2px); opacity: 0.85; }
+  .deck-layers span:nth-child(2) { transform: translate(4px, 4px); opacity: 0.65; }
+  .deck-slot.ready .tile.back {
+    box-shadow: 0 0 0 1.5px var(--gold), 0 0 14px rgba(245,200,66,0.75);
+  }
   .deck-num {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: clamp(12px, 3.2vh, 16px); color: #241709;
+    position: relative;
+    z-index: 2;
+    font-weight: 900;
+    font-size: calc(var(--tile-h) * 0.34);
+    color: #241708;
     font-variant-numeric: tabular-nums;
   }
 
-  /* ATILAN TAŞ KUTULARI */
+  /* ATILAN TAŞ YUVLARI */
   .discard-box {
+    position: relative;
     position: absolute;
-    width: clamp(32px, 4.4vw, 44px);
-    height: clamp(44px, 13vh, 60px);
-    border: 1.5px dashed rgba(255,255,255,0.34); border-radius: 5px;
-    background: rgba(0,0,0,0.16); display: flex; align-items: center; justify-content: center;
-    z-index: 16; touch-action: none;
+    width: var(--tile-w);
+    height: var(--tile-h);
+    border: 1px dashed rgba(255,255,255,0.28);
+    border-radius: 4px;
+    background: rgba(0,0,0,0.12);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 16;
+    touch-action: none;
   }
-  .discard-box.takeable { border-style: solid; border-color: var(--gold); box-shadow: 0 0 12px rgba(255,213,79,0.85); cursor: grab; }
-  .discard-box.drop-target { border-style: solid; border-color: #4cd964; background: rgba(76,217,100,0.28); box-shadow: 0 0 16px rgba(76,217,100,0.95); }
-  #d-left  { bottom: 6%; left: 16%; }
-  #d-right { bottom: 6%; right: 16%; }
-  #d-top   { top: 10%; left: 28%; }
+  .discard-box::after {
+    content: attr(data-tag);
+    position: absolute;
+    bottom: -13px;
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .discard-box.takeable {
+    border-style: solid;
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(245,200,66,0.75);
+    cursor: grab;
+  }
+  .discard-box.drop-target {
+    border-style: solid;
+    border-color: #4cd964;
+    background: rgba(76,217,100,0.22);
+    box-shadow: 0 0 14px rgba(76,217,100,0.85);
+  }
+  #d-left  { bottom: 14px; left: 22%; }
+  #d-right { bottom: 14px; right: 22%; }
+  #d-top   { top: 14px; left: 30%; }
 
-  /* ORTA BUTON ŞERİDİ */
+  /* 3. AKSİYON ŞERİDİ */
   .mid-bar {
-    width: 100%; height: clamp(26px, 6.5%, 34px);
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    flex-shrink: 0; z-index: 30;
+    padding: 3px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    z-index: 30;
   }
   .pill-btn {
-    background: linear-gradient(180deg, #ffe066, #c68700); color: #2b1500;
-    border: 1px solid #fff6c2; border-radius: 6px; padding: 3px 10px;
-    font-size: clamp(9px, 1.85vh, 11.5px); font-weight: 900; cursor: pointer; white-space: nowrap;
+    background: linear-gradient(180deg, #f7d358, #be8200);
+    color: #261300;
+    border: 1px solid rgba(255,244,185,0.85);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .pill-btn.win { background: linear-gradient(180deg, #52e57b, #15803d); color: #fff; border-color: #bbf7d0; }
+  .pill-btn.win {
+    background: linear-gradient(180deg, #4cd964, #15733a);
+    color: #fff;
+    border-color: #c7f7d4;
+  }
   .status-txt {
-    background: rgba(0,0,0,0.72); color: #fff; border-radius: 12px;
-    padding: 3px 12px; font-size: clamp(9px, 1.85vh, 11.5px); font-weight: 700; white-space: nowrap;
+    background: rgba(0,0,0,0.68);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #f3f6f4;
+    border-radius: 12px;
+    padding: 3px 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  /* TAM EKRANDA ŞİŞMEYEN, DİP DİBE TAŞLI ISTAKA */
+  /* 4. ALTIN ORANLI AHŞAP ISTAKA */
   .rack-wrap {
-    width: 100%;
-    height: clamp(114px, 34dvh, 168px);
-    padding: 2px 8px 6px 8px;
-    display: flex; justify-content: center; flex-shrink: 0; z-index: 25;
+    padding: 0 8px 8px;
+    display: flex;
+    justify-content: center;
+    z-index: 25;
   }
   .rack {
     position: relative;
-    width: min(98vw, 700px);
-    height: 100%;
+    width: min(96vw, calc(var(--tile-w) * 13 + 22px));
+    height: calc(var(--tile-h) * 2 + 28px);
     background:
       repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 4px, transparent 4px 16px),
-      linear-gradient(180deg, var(--rack-hi) 0%, var(--rack-mid) 54%, var(--rack-lo) 100%);
-    border-radius: 10px; border: 2px solid #2b1304;
-    box-shadow: 0 -3px 16px rgba(0,0,0,0.65), inset 0 1.5px 1px rgba(255,225,170,0.38);
-    padding: 6px 10px 16px 10px;
-    display: flex; flex-direction: column; gap: 4px;
+      linear-gradient(180deg, var(--rack-hi) 0%, var(--rack-mid) 56%, var(--rack-lo) 100%);
+    border-radius: 10px;
+    border: 1.5px solid #240f03;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.58), inset 0 1px 1px rgba(255,228,176,0.38);
+    padding: 6px 10px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
   .rack-row {
-    flex: 1; min-height: 0; display: flex; flex-direction: row; gap: 0;
-    background: rgba(20,8,0,0.42); border-radius: 5px; overflow: hidden;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.62);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    background: rgba(20,8,0,0.44);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 1.5px 4px rgba(0,0,0,0.62);
   }
   .slot {
-    position: relative; flex: 1 1 0; min-width: 0; height: 100%;
-    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .slot.hover { background: rgba(255,213,79,0.28); box-shadow: inset 0 0 0 2px var(--gold); }
+  .slot.hover {
+    background: rgba(245,200,66,0.25);
+    box-shadow: inset 0 0 0 1.5px var(--gold);
+  }
   .rack-brand {
-    position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-    font-size: 9.5px; font-weight: 900; letter-spacing: 4px;
-    color: rgba(38,16,3,0.78); pointer-events: none;
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.34em;
+    color: rgba(34,14,2,0.78);
+    pointer-events: none;
   }
 
-  /* İNCE, KESKİN, HER YERDE NET OKUNAN TAŞLAR */
+  /* ZARİF, KESKİN, DİP DİBE TAŞLAR */
   .tile {
-    width: 100%; height: 100%;
-    background: linear-gradient(170deg, #ffffff 0%, #faf6ed 58%, #e6dcc6 100%);
-    border-left: 0.5px solid rgba(135, 122, 95, 0.45);
-    border-right: 0.5px solid rgba(95, 82, 58, 0.55);
-    border-top: 0.5px solid rgba(255, 255, 255, 0.95);
-    border-bottom: 1.5px solid #96886c; /* Tam ekranda da kalınlaşmayan ince taban */
+    width: var(--tile-w);
+    height: var(--tile-h);
+    max-width: 100%;
+    max-height: 100%;
+    background: linear-gradient(172deg, #ffffff 0%, #faf6ee 58%, #e4dac4 100%);
+    border-left: 0.5px solid rgba(125,112,86,0.35);
+    border-right: 0.5px solid rgba(85,73,50,0.5);
+    border-top: 0.5px solid rgba(255,255,255,0.95);
+    border-bottom: 1.5px solid #8f8266;
     border-radius: 3px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 1.5px 3px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     font-weight: 900;
-    font-size: clamp(14px, 3.3vh, 21px);
+    font-size: calc(var(--tile-h) * 0.42);
     line-height: 1;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 0.5px 0 rgba(255,255,255,0.85);
-    position: relative; touch-action: none; cursor: grab;
+    position: relative;
+    touch-action: none;
+    cursor: grab;
   }
-  .center-pair .tile, .discard-box .tile {
-    width: clamp(32px, 4.4vw, 44px);
-    height: clamp(44px, 13vh, 60px);
-    font-size: clamp(14px, 3.1vh, 20px);
-    border-radius: 4px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.95);
+  .rack .tile {
+    width: 100%;
+    height: 100%;
+    border-radius: 2.5px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.92);
   }
   .tile.back {
-    background: linear-gradient(155deg, #ebe2d0 0%, #c8bc9f 72%, #a5987c 100%);
-    border: 1px solid rgba(95,82,58,0.45); border-bottom: 1.5px solid #7d7057; color: transparent;
+    background: linear-gradient(160deg, #efe7d6 0%, #cfc3a8 70%, #aa9c7f 100%);
+    border: 0.75px solid rgba(88,75,52,0.45);
+    border-bottom: 1.5px solid #766950;
+    color: transparent;
   }
   .tile.back::after {
-    content: ""; position: absolute; inset: 3px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.48);
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 2px;
+    border: 0.75px solid rgba(255,255,255,0.5);
   }
   .tile .dot {
-    width: 4.5px; height: 4.5px; border-radius: 50%; margin-top: 2px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    margin-top: 2px;
   }
   .tile.red    { color: var(--red); }    .tile.red .dot    { background: var(--red); }
   .tile.black  { color: var(--black); }  .tile.black .dot  { background: var(--black); }
   .tile.blue   { color: var(--blue); }   .tile.blue .dot   { background: var(--blue); }
   .tile.yellow { color: var(--yellow); } .tile.yellow .dot { background: var(--yellow); }
-  .tile.fake   { color: #5b128a; }       .tile.fake .dot   { background: #5b128a; }
+  .tile.fake   { color: #561182; }       .tile.fake .dot   { background: #561182; }
   .tile.okey::before {
-    content: "★"; position: absolute; top: 1.5px; right: 2px;
-    font-size: 8px; color: #c78600; text-shadow: none;
+    content: "★";
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    font-size: 7.5px;
+    color: #c28000;
   }
-  .tile.dragging-src { opacity: 0.25; }
+  .tile.dragging-src { opacity: 0.22; }
 
   #drag-preview {
-    position: fixed; left: 0; top: 0; width: 42px; height: 58px;
-    pointer-events: none; z-index: 9999; display: none;
-    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.48));
+    position: fixed;
+    left: 0; top: 0;
+    width: var(--tile-w);
+    height: var(--tile-h);
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45));
   }
 
   #win-modal {
-    position: absolute; inset: 0; background: rgba(0,0,0,0.68);
-    display: none; align-items: center; justify-content: center; z-index: 100;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
   }
   #win-modal.show { display: flex; }
   .win-card {
-    background: linear-gradient(180deg, #4b2b0d, #1f0f03);
-    border: 2px solid var(--gold); border-radius: 14px;
-    padding: 20px 28px; text-align: center; color: #fff;
+    background: linear-gradient(180deg, #43260c, #1a0d03);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px 28px;
+    text-align: center;
+    color: #fff;
   }
-  .win-card h2 { color: var(--gold); font-size: 22px; margin-bottom: 6px; }
+  .win-card h2 { color: var(--gold); font-size: 21px; margin-bottom: 6px; }
   .win-card p { font-size: 13px; margin-bottom: 14px; }
 </style>
 </head>
@@ -300,22 +481,27 @@
     <div class="chat" id="c-right"></div>
 
     <div class="center-pair">
-      <div id="ind-box"></div>
+      <div style="position:relative;">
+        <span class="stack-label">Gösterge</span>
+        <div id="ind-box"></div>
+      </div>
       <div class="deck-slot" id="deck-drag">
+        <span class="stack-label">Deste</span>
+        <div class="deck-layers"><span></span><span></span></div>
         <div class="tile back"><div class="deck-num" id="deck-num">0</div></div>
       </div>
     </div>
 
-    <div class="discard-box" id="d-left"></div>
-    <div class="discard-box" id="d-top"></div>
-    <div class="discard-box" id="d-right"></div>
+    <div class="discard-box" id="d-left" data-tag="Al"></div>
+    <div class="discard-box" id="d-top" data-tag="Sedef"></div>
+    <div class="discard-box" id="d-right" data-tag="At"></div>
   </div>
 
   <div class="mid-bar">
     <button class="pill-btn" onclick="sortSeri()">SERİ DİZ</button>
     <button class="pill-btn" onclick="sortCift()">ÇİFT DİZ</button>
     <button class="pill-btn win" id="btn-win" style="display:none" onclick="declareWin()">BİTİR!</button>
-    <div class="status-txt" id="status">Taşları sürükleyerek istediğin yere bırak</div>
+    <div class="status-txt" id="status">Taşları sürükleyerek çek ve at</div>
   </div>
 
   <div class="rack-wrap">
@@ -330,7 +516,7 @@
     <div class="win-card">
       <h2 id="win-title">TEBRİKLER!</h2>
       <p id="win-desc">+15.000 Çip kazandın.</p>
-      <button class="hud-btn gold" style="padding:8px 18px;" onclick="newGame()">YENİ EL</button>
+      <button class="hud-btn gold" style="padding:7px 18px;" onclick="newGame()">YENİ EL</button>
     </div>
   </div>
 </div>
@@ -357,7 +543,7 @@
 
   function setPreviewPos(clientX, clientY) {
     const rot = isPortraitRotated() ? " rotate(90deg)" : "";
-    preview.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%) scale(1.04)${rot}`;
+    preview.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%) scale(1.03)${rot}`;
   }
 
   function findDropTarget(clientX, clientY) {
