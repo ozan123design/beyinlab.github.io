@@ -6,21 +6,18 @@
 <title>Okey Plus</title>
 <style>
   :root {
-    --felt-1: #2da64b;
-    --felt-2: #126126;
-    --felt-3: #06270e;
-    --wood-frame: #271104;
-    --wood-rim: #6b3812;
-    --rack-1: #d99b52;
-    --rack-2: #94531b;
-    --rack-3: #492207;
+    --felt-a: #2ca84b;
+    --felt-b: #136428;
+    --felt-c: #06290f;
+    --wood-dark: #251004;
+    --rack-hi: #dc9e54;
+    --rack-mid: #96541c;
+    --rack-lo: #4b2307;
     --gold: #ffd54f;
     --red: #d91e18;
-    --black: #181818;
+    --black: #171717;
     --blue: #0057b8;
-    --yellow: #d99300;
-    --tile-h: clamp(38px, 11.2dvh, 54px);
-    --tile-w: calc(var(--tile-h) * 0.72);
+    --yellow: #d69000;
   }
 
   * {
@@ -36,46 +33,54 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0f0702;
+    background: #0d0602;
     font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 
-  #stage {
+  #viewport {
     position: fixed;
     inset: 0;
     width: 100vw;
     height: 100dvh;
-    background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 56%, var(--felt-3) 100%);
-    border: clamp(5px, 1vmin, 11px) solid var(--wood-frame);
-    box-shadow: inset 0 0 0 1px var(--wood-rim), inset 0 0 70px rgba(0,0,0,0.75);
     overflow: hidden;
+    background: #0d0602;
   }
 
-  @media screen and (orientation: portrait) and (max-width: 960px) {
-    #stage {
-      top: 50%; left: 50%; right: auto; bottom: auto;
-      width: 100dvh; height: 100vw;
-      transform: translate(-50%, -50%) rotate(90deg);
-      transform-origin: center center;
-    }
+  /* Sabit 1000x560 mobil-yatay masa; JS ile ekrana tam sığacak şekilde ölçeklenir */
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1000px;
+    height: 560px;
+    transform-origin: center center;
+    background:
+      radial-gradient(ellipse at 50% 42%, var(--felt-a) 0%, var(--felt-b) 58%, var(--felt-c) 100%);
+    border: 10px solid var(--wood-dark);
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 2px #6b3812, inset 0 0 90px rgba(0,0,0,0.78);
+    overflow: hidden;
   }
 
   /* ÜST HUD */
   .hud-left, .hud-right {
-    position: absolute; top: 6px;
-    display: flex; align-items: center; gap: 5px;
+    position: absolute;
+    top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     z-index: 40;
   }
-  .hud-left { left: 8px; }
-  .hud-right { right: 8px; }
+  .hud-left { left: 12px; }
+  .hud-right { right: 12px; }
 
   .chip-panel {
     background: linear-gradient(180deg, #4b2b0d, #1e0f03);
     border: 1px solid #dfb037;
-    border-radius: 7px;
-    padding: 3px 8px;
+    border-radius: 8px;
+    padding: 4px 10px;
     color: #ffe082;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     line-height: 1.15;
   }
@@ -84,9 +89,9 @@
     background: linear-gradient(180deg, #5d3a1a, #2c1706);
     border: 1px solid #d4a024;
     color: #ffe082;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 11px;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -98,53 +103,67 @@
   /* OYUNCULAR */
   .player {
     position: absolute;
-    display: flex; align-items: center; gap: 6px;
-    background: rgba(10, 10, 10, 0.76);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 10, 10, 0.78);
     border: 1.5px solid #9e733b;
-    border-radius: 10px;
-    padding: 3px 8px 3px 3px;
+    border-radius: 12px;
+    padding: 4px 10px 4px 4px;
     color: #fff;
     z-index: 20;
-    transition: border-color 0.2s, box-shadow 0.2s;
   }
   .player.turn {
     border-color: var(--gold);
-    box-shadow: 0 0 12px rgba(255,213,79,0.85);
+    box-shadow: 0 0 16px rgba(255,213,79,0.9);
   }
   .pic {
-    width: 34px; height: 34px;
-    border-radius: 7px;
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
     background: linear-gradient(135deg, #d7b48a, #694326);
     border: 1px solid rgba(255,255,255,0.85);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
   }
-  .meta { display: flex; flex-direction: column; line-height: 1.12; }
-  .pname { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
-  .pchips { font-size: 10px; color: var(--gold); font-weight: 700; }
+  .meta { display: flex; flex-direction: column; line-height: 1.15; }
+  .pname { font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .pchips { font-size: 11px; color: var(--gold); font-weight: 700; }
 
-  #p-top   { top: 6px; left: 50%; transform: translateX(-50%); }
-  #p-left  { top: 34%; left: 10px; transform: translateY(-50%); }
-  #p-right { top: 34%; right: 10px; transform: translateY(-50%); flex-direction: row-reverse; padding: 3px 3px 3px 8px; text-align: right; }
+  #p-top   { top: 10px; left: 50%; transform: translateX(-50%); }
+  #p-left  { top: 185px; left: 16px; }
+  #p-right { top: 185px; right: 16px; flex-direction: row-reverse; padding: 4px 4px 4px 10px; text-align: right; }
 
   .chat {
     position: absolute;
-    background: #fff; color: #1a1a1a;
-    border-radius: 10px; padding: 3px 9px;
-    font-size: 11px; font-weight: 700;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 35; white-space: nowrap;
+    background: #fff;
+    color: #1a1a1a;
+    border-radius: 12px;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 35;
+    white-space: nowrap;
   }
   .chat.show { opacity: 1; }
-  #c-top   { top: 50px; left: 50%; transform: translateX(-50%); }
-  #c-left  { top: 15%; left: 14px; }
-  #c-right { top: 15%; right: 14px; }
+  #c-top   { top: 68px; left: 50%; transform: translateX(-50%); }
+  #c-left  { top: 125px; left: 22px; }
+  #c-right { top: 125px; right: 22px; }
 
   /* ORTA GÖSTERGE & DESTE */
   .center-pair {
     position: absolute;
-    top: 36%; left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex; align-items: center; gap: 22px;
+    top: 152px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 28px;
     z-index: 15;
   }
 
@@ -156,130 +175,200 @@
   .deck-slot::before {
     content: "";
     position: absolute;
-    inset: 2px -2px -2px 2px;
+    inset: 3px -3px -3px 3px;
     background: #9f937c;
-    border-radius: 4px;
-    box-shadow: 0 3px 7px rgba(0,0,0,0.45);
+    border-radius: 5px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
   }
-  .deck-slot.ready {
-    filter: drop-shadow(0 0 8px rgba(255,213,79,0.85));
-  }
+  .deck-slot.ready { filter: drop-shadow(0 0 10px rgba(255,213,79,0.9)); }
   .deck-num {
-    position: absolute; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 15px; color: #2d1e0e;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: #2d1e0e;
   }
 
   /* ATILAN TAŞ ALANLARI */
   .discard-box {
     position: absolute;
-    width: var(--tile-w);
-    height: var(--tile-h);
-    border: 1px dashed rgba(255,255,255,0.3);
-    border-radius: 4px;
-    background: rgba(0,0,0,0.14);
-    display: flex; align-items: center; justify-content: center;
+    width: 48px;
+    height: 68px;
+    border: 1.5px dashed rgba(255,255,255,0.34);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     z-index: 16;
     touch-action: none;
-    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   }
   .discard-box.takeable {
     border-style: solid;
     border-color: var(--gold);
-    box-shadow: 0 0 10px rgba(255,213,79,0.8);
+    box-shadow: 0 0 12px rgba(255,213,79,0.85);
     cursor: grab;
   }
   .discard-box.drop-target {
     border-style: solid;
     border-color: #4cd964;
-    background: rgba(76,217,100,0.25);
-    box-shadow: 0 0 14px rgba(76,217,100,0.9);
+    background: rgba(76,217,100,0.28);
+    box-shadow: 0 0 16px rgba(76,217,100,0.95);
   }
-  #d-left  { top: 53%; left: 15%; }
-  #d-right { top: 53%; right: 15%; }
-  #d-top   { top: 15%; left: 32%; }
+  #d-left  { top: 268px; left: 175px; }
+  #d-right { top: 268px; right: 175px; }
+  #d-top   { top: 76px; left: 315px; }
 
-  /* ORTA ÇUBUK */
+  /* ORTA AKSİYON ÇUBUĞU */
   .mid-bar {
     position: absolute;
-    bottom: clamp(112px, 31dvh, 154px);
-    left: 50%; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 5px;
+    bottom: 186px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
     z-index: 30;
   }
   .pill-btn {
     background: linear-gradient(180deg, #ffe066, #c68700);
-    color: #2b1500; border: 1px solid #fff6c2; border-radius: 6px;
-    padding: 3px 9px; font-size: 11px; font-weight: 900;
-    cursor: pointer; white-space: nowrap;
+    color: #2b1500;
+    border: 1px solid #fff6c2;
+    border-radius: 7px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .pill-btn.win {
     background: linear-gradient(180deg, #52e57b, #15803d);
-    color: #fff; border-color: #bbf7d0;
+    color: #fff;
+    border-color: #bbf7d0;
   }
   .status-txt {
-    background: rgba(0,0,0,0.72); color: #fff; border-radius: 12px;
-    padding: 3px 10px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    background: rgba(0,0,0,0.75);
+    color: #fff;
+    border-radius: 14px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
-  /* AHŞAP ISTAKA */
+  /* DİP DİBE TAŞLI AHŞAP ISTAKA (13 x 48px = 624px) */
   .rack {
-    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
-    width: min(96vw, 840px);
-    height: calc(var(--tile-h) * 2 + 24px);
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 656px;
+    height: 168px;
     background:
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 4px, transparent 4px 16px),
-      linear-gradient(180deg, var(--rack-1) 0%, var(--rack-2) 54%, var(--rack-3) 100%);
-    border-radius: 9px; border: 1.5px solid #2b1304;
-    box-shadow: 0 -3px 14px rgba(0,0,0,0.62), inset 0 1px 1px rgba(255,225,170,0.35);
-    padding: 5px 8px 13px 8px;
-    display: flex; flex-direction: column; gap: 4px; z-index: 25;
-  }
-  .rack-row {
-    flex: 1; min-height: 0;
-    display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px;
-    background: rgba(24,10,0,0.36); border-radius: 5px; padding: 2px 3px;
-    box-shadow: inset 0 1px 3px rgba(0,0,0,0.55);
-  }
-  .slot { position: relative; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
-  .slot.hover { background: rgba(255,213,79,0.28); box-shadow: inset 0 0 0 1px var(--gold); }
-  .rack-brand {
-    position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
-    font-size: 9px; font-weight: 900; letter-spacing: 3px;
-    color: rgba(38,16,3,0.72); pointer-events: none;
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.035) 0 4px, transparent 4px 16px),
+      linear-gradient(180deg, var(--rack-hi) 0%, var(--rack-mid) 55%, var(--rack-lo) 100%);
+    border-radius: 12px;
+    border: 2px solid #2b1304;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.68), inset 0 2px 1px rgba(255,225,170,0.38);
+    padding: 10px 16px 22px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 25;
   }
 
-  /* İNCE, ZARİF, SABİT ORANLI TAŞLAR */
-  .tile {
-    width: var(--tile-w);
-    height: var(--tile-h);
-    background: linear-gradient(165deg, #ffffff 0%, #f8f4ea 52%, #e4dac4 100%);
-    border: 0.75px solid rgba(120, 105, 78, 0.35);
-    border-bottom: 1.5px solid #9f9277;
-    border-radius: 4px;
-    box-shadow: 0 1.5px 3px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.9);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-weight: 700; font-size: calc(var(--tile-h) * 0.42); line-height: 1;
-    position: relative; touch-action: none; cursor: grab;
+  .rack-row {
+    width: 624px;
+    height: 62px;
+    display: flex;
+    flex-direction: row;
+    gap: 0; /* Taşlar tamamen dip dibe */
+    background: rgba(20,8,0,0.42);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.65);
   }
-  .slot .tile { width: min(100%, var(--tile-w)); height: 96%; }
+
+  .slot {
+    position: relative;
+    width: 48px;
+    height: 62px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .slot.hover {
+    background: rgba(255,213,79,0.26);
+    box-shadow: inset 0 0 0 1.5px var(--gold);
+  }
+
+  .rack-brand {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: rgba(38,16,3,0.78);
+    pointer-events: none;
+  }
+
+  /* ZARİF, DİP DİBE FİLDİŞİ TAŞLAR */
+  .tile {
+    width: 48px;
+    height: 62px;
+    background: linear-gradient(168deg, #ffffff 0%, #f8f3e7 55%, #e3d8c0 100%);
+    border-left: 0.5px solid rgba(155, 142, 114, 0.45);
+    border-right: 0.5px solid rgba(110, 96, 70, 0.55);
+    border-top: 0.5px solid rgba(255, 255, 255, 0.9);
+    border-bottom: 2.5px solid #9c8f73;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 25px;
+    line-height: 1;
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  .center-pair .tile, .discard-box .tile {
+    width: 48px;
+    height: 64px;
+    border-radius: 5px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
   .tile.back {
     background: linear-gradient(155deg, #ebe2d0 0%, #c8bc9f 72%, #a5987c 100%);
-    border: 0.75px solid rgba(95,82,58,0.42);
-    border-bottom: 1.5px solid #7d7057;
+    border: 1px solid rgba(95,82,58,0.45);
+    border-bottom: 2.5px solid #7d7057;
     color: transparent;
   }
   .tile.back::after {
-    content: ""; position: absolute; inset: 3px;
-    border-radius: 2.5px; border: 0.75px solid rgba(255,255,255,0.45);
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.48);
   }
   .tile.picked {
-    transform: translateY(-4px);
-    box-shadow: 0 0 0 1.5px var(--gold), 0 4px 10px rgba(0,0,0,0.45);
+    transform: translateY(-5px);
+    box-shadow: inset 0 0 0 2px var(--gold), 0 6px 12px rgba(0,0,0,0.5);
     z-index: 50;
   }
   .tile .dot {
-    width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; opacity: 0.9;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 2px;
   }
   .tile.red    { color: var(--red); }    .tile.red .dot    { background: var(--red); }
   .tile.black  { color: var(--black); }  .tile.black .dot  { background: var(--black); }
@@ -287,90 +376,104 @@
   .tile.yellow { color: var(--yellow); } .tile.yellow .dot { background: var(--yellow); }
   .tile.fake   { color: #6a1b9a; }       .tile.fake .dot   { background: #6a1b9a; }
   .tile.okey::before {
-    content: "★"; position: absolute; top: 1px; right: 2px;
-    font-size: 8px; color: #d49400;
+    content: "★";
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 10px;
+    color: #d49400;
   }
 
-  /* SAHNE İÇİ SÜRÜKLEME ÖNİZLEMESİ (Dikeyde 90° dönüşle birebir uyumlu) */
   #drag-preview {
     position: fixed;
-    left: 0; top: 0;
+    left: 0;
+    top: 0;
     pointer-events: none;
     z-index: 9999;
     display: none;
-    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45));
+    filter: drop-shadow(0 10px 16px rgba(0,0,0,0.5));
   }
 
   #win-modal {
-    position: absolute; inset: 0; background: rgba(0,0,0,0.68);
-    display: none; align-items: center; justify-content: center; z-index: 100;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
   }
   #win-modal.show { display: flex; }
   .win-card {
     background: linear-gradient(180deg, #4b2b0d, #1f0f03);
-    border: 2px solid var(--gold); border-radius: 12px;
-    padding: 18px 26px; text-align: center; color: #fff;
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 22px 32px;
+    text-align: center;
+    color: #fff;
   }
-  .win-card h2 { color: var(--gold); font-size: 21px; margin-bottom: 6px; }
-  .win-card p { font-size: 13px; margin-bottom: 12px; }
+  .win-card h2 { color: var(--gold); font-size: 24px; margin-bottom: 8px; }
+  .win-card p { font-size: 14px; margin-bottom: 14px; }
 </style>
 </head>
 <body>
 
-<div id="stage">
-  <div class="hud-left">
-    <div class="chip-panel" id="chip-box">50.000<br>80.000</div>
-    <button class="hud-btn gold" onclick="sortCift()">ÇİFT</button>
-    <button class="hud-btn green" onclick="addChips()">ÇİP AL</button>
-  </div>
-
-  <div class="hud-right">
-    <button class="hud-btn" id="btn-speed" onclick="toggleSpeed()">HIZ: 1X</button>
-    <button class="hud-btn" id="btn-auto" onclick="toggleAuto()">OTO: KAPALI</button>
-    <button class="hud-btn" id="btn-snd" onclick="toggleSound()">SES: AÇIK</button>
-    <button class="hud-btn" onclick="goFull()">TAM</button>
-    <button class="hud-btn gold" onclick="newGame()">YENİ</button>
-    <button class="hud-btn exit" onclick="exitGame()">ÇIKIŞ</button>
-  </div>
-
-  <div class="player" id="p-top"><div class="pic">👩</div><div class="meta"><span class="pname">Sedef G.</span><span class="pchips">55.600</span></div></div>
-  <div class="chat" id="c-top"></div>
-
-  <div class="player" id="p-left"><div class="pic">🧔</div><div class="meta"><span class="pname">Barış T.</span><span class="pchips">15.590</span></div></div>
-  <div class="chat" id="c-left"></div>
-
-  <div class="player" id="p-right"><div class="pic">👩‍🦰</div><div class="meta"><span class="pname">Esra T.</span><span class="pchips">70.800</span></div></div>
-  <div class="chat" id="c-right"></div>
-
-  <div class="center-pair">
-    <div id="ind-box"></div>
-    <div class="deck-slot" id="deck-drag">
-      <div class="tile back"><div class="deck-num" id="deck-num">0</div></div>
+<div id="viewport">
+  <div id="stage">
+    <div class="hud-left">
+      <div class="chip-panel" id="chip-box">50.000<br>80.000</div>
+      <button class="hud-btn gold" onclick="sortCift()">ÇİFT</button>
+      <button class="hud-btn green" onclick="addChips()">ÇİP AL</button>
     </div>
-  </div>
 
-  <div class="discard-box" id="d-left"></div>
-  <div class="discard-box" id="d-top"></div>
-  <div class="discard-box" id="d-right"></div>
+    <div class="hud-right">
+      <button class="hud-btn" id="btn-speed" onclick="toggleSpeed()">HIZ: 1X</button>
+      <button class="hud-btn" id="btn-auto" onclick="toggleAuto()">OTO: KAPALI</button>
+      <button class="hud-btn" id="btn-snd" onclick="toggleSound()">SES: AÇIK</button>
+      <button class="hud-btn" onclick="goFull()">TAM</button>
+      <button class="hud-btn gold" onclick="newGame()">YENİ</button>
+      <button class="hud-btn exit" onclick="exitGame()">ÇIKIŞ</button>
+    </div>
 
-  <div class="mid-bar">
-    <button class="pill-btn" onclick="sortSeri()">SERİ DİZ</button>
-    <button class="pill-btn" onclick="sortCift()">ÇİFT DİZ</button>
-    <button class="pill-btn win" id="btn-win" style="display:none" onclick="declareWin()">BİTİR!</button>
-    <div class="status-txt" id="status">Taşı sürükleyerek çek ve at</div>
-  </div>
+    <div class="player" id="p-top"><div class="pic">👩</div><div class="meta"><span class="pname">Sedef G.</span><span class="pchips">55.600</span></div></div>
+    <div class="chat" id="c-top"></div>
 
-  <div class="rack">
-    <div class="rack-row" id="row-top"></div>
-    <div class="rack-row" id="row-bot"></div>
-    <div class="rack-brand">OKEY PLUS</div>
-  </div>
+    <div class="player" id="p-left"><div class="pic">🧔</div><div class="meta"><span class="pname">Barış T.</span><span class="pchips">15.590</span></div></div>
+    <div class="chat" id="c-left"></div>
 
-  <div id="win-modal">
-    <div class="win-card">
-      <h2 id="win-title">TEBRİKLER!</h2>
-      <p id="win-desc">+15.000 Çip kazandın.</p>
-      <button class="hud-btn gold" style="padding:7px 16px;" onclick="newGame()">YENİ EL</button>
+    <div class="player" id="p-right"><div class="pic">👩‍🦰</div><div class="meta"><span class="pname">Esra T.</span><span class="pchips">70.800</span></div></div>
+    <div class="chat" id="c-right"></div>
+
+    <div class="center-pair">
+      <div id="ind-box"></div>
+      <div class="deck-slot" id="deck-drag">
+        <div class="tile back"><div class="deck-num" id="deck-num">0</div></div>
+      </div>
+    </div>
+
+    <div class="discard-box" id="d-left"></div>
+    <div class="discard-box" id="d-top"></div>
+    <div class="discard-box" id="d-right"></div>
+
+    <div class="mid-bar">
+      <button class="pill-btn" onclick="sortSeri()">SERİ DİZ</button>
+      <button class="pill-btn" onclick="sortCift()">ÇİFT DİZ</button>
+      <button class="pill-btn win" id="btn-win" style="display:none" onclick="declareWin()">BİTİR!</button>
+      <div class="status-txt" id="status">Taşı sürükleyerek çek ve at</div>
+    </div>
+
+    <div class="rack">
+      <div class="rack-row" id="row-top"></div>
+      <div class="rack-row" id="row-bot"></div>
+      <div class="rack-brand">OKEY PLUS</div>
+    </div>
+
+    <div id="win-modal">
+      <div class="win-card">
+        <h2 id="win-title">TEBRİKLER!</h2>
+        <p id="win-desc">+15.000 Çip kazandın.</p>
+        <button class="hud-btn gold" style="padding:8px 20px;" onclick="newGame()">YENİ EL</button>
+      </div>
     </div>
   </div>
 </div>
@@ -379,10 +482,67 @@
 
 <script>
 (() => {
+  const BASE_W = 1000, BASE_H = 560;
   const COLORS = ["red", "black", "blue", "yellow"];
   const CHATS = ["Burçlarınız neler?", "İyi oyunlar!", "Seri gidiyorum", "Çift dizdim", "Okey bende gibi"];
+
+  const viewport = document.getElementById("viewport");
   const stage = document.getElementById("stage");
   const preview = document.getElementById("drag-preview");
+
+  let layout = { scale: 1, rotated: false, cx: 0, cy: 0 };
+
+  function fitStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const rotated = vh > vw; // Telefonda dikey modda yatay sahneyi 90° döndür
+    const availW = rotated ? vh : vw;
+    const availH = rotated ? vw : vh;
+    const scale = Math.min(availW / BASE_W, availH / BASE_H);
+
+    layout = { scale, rotated, cx: vw / 2, cy: vh / 2 };
+    stage.style.transform =
+      `translate(-50%, -50%) ${rotated ? "rotate(90deg)" : ""} scale(${scale})`;
+  }
+
+  window.addEventListener("resize", fitStage);
+  window.addEventListener("orientationchange", () => setTimeout(fitStage, 120));
+  fitStage();
+
+  // Ekran koordinatını sahne içi (0..1000, 0..560) koordinatına çevir
+  function screenToStage(clientX, clientY) {
+    let dx = clientX - layout.cx;
+    let dy = clientY - layout.cy;
+    if (layout.rotated) {
+      const rx = dy;
+      const ry = -dx;
+      dx = rx;
+      dy = ry;
+    }
+    return {
+      x: dx / layout.scale + BASE_W / 2,
+      y: dy / layout.scale + BASE_H / 2
+    };
+  }
+
+  function setPreviewAt(clientX, clientY) {
+    const rot = layout.rotated ? " rotate(90deg)" : "";
+    preview.style.transform =
+      `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%) scale(${Math.max(0.75, layout.scale)})${rot}`;
+  }
+
+  function hitTestStage(clientX, clientY) {
+    const pt = screenToStage(clientX, clientY);
+    const targets = [...document.querySelectorAll(".slot, #d-right, #d-top")];
+    for (const el of targets) {
+      const left = el.offsetLeft + (el.parentElement.classList.contains("rack-row") ? el.parentElement.offsetLeft + el.parentElement.parentElement.offsetLeft : 0);
+      const top = el.offsetTop + (el.parentElement.classList.contains("rack-row") ? el.parentElement.offsetTop + el.parentElement.parentElement.offsetTop : 0);
+      if (pt.x >= left && pt.x <= left + el.offsetWidth && pt.y >= top && pt.y <= top + el.offsetHeight) {
+        return el;
+      }
+    }
+    return null;
+  }
 
   let deck = [], indicator = null, okey = { color: "red", num: 1 };
   let slots = new Array(26).fill(null);
@@ -391,39 +551,6 @@
   let turn = 0, drawn = false, picked = -1, auto = false, over = false;
   let fast = false, soundOn = true, chips = 50000;
   let drag = null;
-
-  function isPortraitRotated() {
-    return window.matchMedia("(orientation: portrait) and (max-width: 960px)").matches;
-  }
-
-  function setPreviewPos(clientX, clientY) {
-    const rot = isPortraitRotated() ? " rotate(90deg)" : "";
-    preview.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%) scale(1.04)${rot}`;
-  }
-
-  function hitTestTarget(clientX, clientY) {
-    const rot = isPortraitRotated();
-    const r = stage.getBoundingClientRect();
-    let sx = clientX, sy = clientY;
-    if (rot) {
-      // Stage 90deg saat yönünde döndürülmüş durumda
-      sx = r.left + (clientY - r.top);
-      sy = r.top + (r.right - clientX);
-    }
-    const candidates = [...document.querySelectorAll(".slot, #d-right, #d-top")];
-    for (const el of candidates) {
-      const b = el.getBoundingClientRect();
-      let bx0 = b.left, bx1 = b.right, by0 = b.top, by1 = b.bottom;
-      if (rot) {
-        const p1x = r.left + (b.top - r.top), p1y = r.top + (r.right - b.right);
-        const p2x = r.left + (b.bottom - r.top), p2y = r.top + (r.right - b.left);
-        bx0 = Math.min(p1x, p2x); bx1 = Math.max(p1x, p2x);
-        by0 = Math.min(p1y, p2y); by1 = Math.max(p1y, p2y);
-      }
-      if (sx >= bx0 && sx <= bx1 && sy >= by0 && sy <= by1) return el;
-    }
-    return null;
-  }
 
   let actx = null;
   function beep(freq, dur, vol = 0.2, type = "triangle") {
@@ -548,7 +675,7 @@
     e.preventDefault();
     drag = { source, fromSlot, tile, sx: e.clientX, sy: e.clientY, active: false };
     preview.innerHTML = tile ? tileHTML(tile) : `<div class="tile back"></div>`;
-    setPreviewPos(e.clientX, e.clientY);
+    setPreviewAt(e.clientX, e.clientY);
   }
 
   function clearHighlights() {
@@ -564,10 +691,10 @@
       preview.style.display = "block";
     }
     if (!drag.active) return;
-    setPreviewPos(e.clientX, e.clientY);
+    setPreviewAt(e.clientX, e.clientY);
 
     clearHighlights();
-    const hit = hitTestTarget(e.clientX, e.clientY);
+    const hit = hitTestStage(e.clientX, e.clientY);
     if (!hit) return;
     if (hit.classList.contains("slot")) hit.classList.add("hover");
     else if (drag.source === "rack" && !over && turn === 0 && drawn) hit.classList.add("drop-target");
@@ -579,7 +706,7 @@
     clearHighlights();
 
     const d = drag; drag = null;
-    const hit = hitTestTarget(e.clientX, e.clientY);
+    const hit = hitTestStage(e.clientX, e.clientY);
     const targetSlot = hit && hit.classList.contains("slot") ? hit : null;
     const targetThrow = hit && (hit.id === "d-right" || hit.id === "d-top") ? hit : null;
 
@@ -758,14 +885,9 @@
   }
 
   function exitGame() {
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
-    }
-    if (window.history.length > 1) {
-      window.history.back();
-    } else {
-      window.location.href = "../index.html";
-    }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = "../index.html";
   }
 
   window.newGame = newGame; window.sortSeri = sortSeri; window.sortCift = sortCift;
