@@ -1,0 +1,270 @@
+:root {
+  --bg-top: #070b16;
+  --bg-mid: #0d1528;
+  --surface: rgba(16, 25, 46, 0.78);
+  --surface-strong: rgba(21, 32, 58, 0.94);
+  --line: rgba(148, 163, 184, 0.18);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #38bdf8;
+  --violet: #8b5cf6;
+  --amber: #f59e0b;
+  --emerald: #10b981;
+}
+
+/* Eski büyük yuvarlak / boş sahne kalıntılarını temizle */
+.hero-sun,
+.monkey-shadow,
+.monkey-caption,
+.hero-bottom-note,
+.art-star {
+  display: none !important;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 6%, rgba(56, 189, 248, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 85% 24%, rgba(139, 92, 246, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-top) 100%) !important;
+  color: var(--ink) !important;
+}
+
+/* Üst bar: küçük gerçekçi maymun + marka */
+.topbar {
+  backdrop-filter: blur(16px);
+  background: rgba(7, 11, 22, 0.82) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.pt-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.pt-brand-monkey {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.pt-brand-monkey svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pt-brand-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.pt-brand-meta strong {
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.pt-brand-meta small {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* Hero merkezinde büyük yuvarlak yerine PLAYTROOP vitrini */
+.hero {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 28px;
+  padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 48px) !important;
+}
+
+.hero-art {
+  position: relative;
+  min-height: 250px;
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.hero-art::before,
+.hero-art::after,
+.monkey-stage::before,
+.monkey-stage::after {
+  content: none !important;
+  display: none !important;
+}
+
+.monkey-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 26px;
+  border-radius: 28px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  overflow: hidden;
+}
+
+.pt-hero-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pt-hero-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.pt-hero-title {
+  margin: 0;
+  font-size: clamp(34px, 6.2vw, 62px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  background: linear-gradient(135deg, #ffffff 15%, #7dd3fc 58%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pt-hero-sub {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.float-chip {
+  position: absolute;
+  z-index: 3;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.chip-one { top: 8px; left: 8%; color: #fde047; }
+.chip-two { top: 14px; right: 6%; color: #7dd3fc; }
+.chip-three { bottom: 8px; right: 14%; color: #f472b6; }
+
+/* Oyun kartları: modern, temiz, büyük SVG sahneler */
+.game-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)) !important;
+  gap: 18px !important;
+}
+
+.game-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px !important;
+  border-radius: 22px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  text-decoration: none;
+  color: var(--ink) !important;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4);
+}
+
+.game-art-box {
+  width: 100%;
+  height: 128px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, #0f172a, #1e293b);
+}
+
+.game-art-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-card.game-okey {
+  grid-column: span 2;
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.92)) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+.game-card.game-okey .game-art-box {
+  height: 176px;
+}
+
+.game-ribbon {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.game-card-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.game-card-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.game-play {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr !important;
+  }
+  .game-card.game-okey {
+    grid-column: span 1;
+  }
+}
