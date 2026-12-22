@@ -54,14 +54,40 @@
   function pseudo(s){const out=[];for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;const p=s.b[f].toLowerCase(),add=(t,flag='')=>{if(s.b[t].toLowerCase()==='k')return;if(p==='p'&&(t>>4===0||t>>4===7))for(const q of['q','r','b','n'])out.push([f,t,q,flag]);else out.push([f,t,'',flag]);};if(p==='p'){const t=f-16*s.t;if(on(t)&&s.b[t]==='.'){add(t);const u=t-16*s.t;if(f>>4===(s.t===1?6:1)&&s.b[u]==='.')add(u);}for(const d of[-1,1]){const u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==='.'&&s.b[u+16*s.t]===(s.t===1?'p':'P'))add(u,'ep');}}else{for(const d of(dirs[p]||dirs.k))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=='.'||p==='n'||p==='k')break;}const home=s.t===1?116:4,rook=s.t===1?'R':'r',bits=s.t===1?[1,2]:[4,8];if(p==='k'&&f===home&&!checked(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&!attacked(s,f+1,-s.t)&&!attacked(s,f+2,-s.t))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&!attacked(s,f-1,-s.t)&&!attacked(s,f-2,-s.t))add(f-2,'castle');}}}return out;}
   const legal=s=>pseudo(s).filter(m=>!checked(applyMove(s,m),s.t));
   let chessHistory=[],chessPick=-1,chessPending=null,chessFlipped=false;
-  function chessStatus(){const s=chessHistory.at(-1),moves=legal(s),check=checked(s);if(!moves.length)return check?'ŞAH MAT · '+(s.t===1?'Siyah':'Beyaz')+' kazandı':'PAT · Berabere';return(s.t===1?'Beyaz':'Siyah')+' oynuyor'+(check?' · ŞAH!':'');}
+  function chessStatus(){const s=chessHistory.at(-1),moves=legal(s),check=checked(s);if(!moves.length)return check?'ŞAH MAT · '+(s.t===1?'Siyah':'Beyaz')+' kazandı':'PAT · Berabere';return(s.t===1?'Sen (Beyaz) oynuyorsun':'Bilgisayar (Siyah) düşünüyor')+(check?' · ŞAH!':'');}
   function resetChess(){chessHistory=[parseFen(startFen)];chessPick=-1;chessPending=null;chessFlipped=false;drawChess();}
-  function drawChess(){const s=chessHistory.at(-1),moves=legal(s),targets=moves.filter(m=>m[0]===chessPick).map(m=>m[1]),status=chessStatus(),done=!moves.length;title.textContent='Satranç';panel.innerHTML=`<div class="boardgame-head"><div><span class="boardgame-kicker">İKİ KİŞİLİK · AYNI CİHAZ</span><h2>Satranç</h2><p>Taşa dokun, ardından hedef kareye dokun.</p></div><div class="boardgame-level">${s.t===1?'BEYAZ':'SİYAH'} SIRASI</div></div><div class="chess-mobile-shell"><div class="chess-turnbar"><span class="chess-turn-dot ${s.t===1?'white':'black'}"></span><b id="ptChessStatus">${status}</b><span class="chess-movenum">Hamle ${s.full}</span></div><div class="chess-board chess-board-touch" id="ptChessBoard">${Array.from({length:64},(_,j)=>{const r=Math.floor(j/8),c=j%8,rr=chessFlipped?7-r:r,cc=chessFlipped?7-c:c,i=rr*16+cc,p=s.b[i],sel=chessPick===i,legalHere=targets.includes(i),last=chessHistory.length>1&&false;return`<button class="chess-square ${(rr+cc)%2?'dark':'light'} ${sel?'chosen':''} ${legalHere?'legal-target':''} ${legalHere&&p!=='.'?'capture-target':''}" data-i="${i}" aria-label="${files[cc]}${8-rr} ${p==='.'?'boş':p}">${p==='.'?'':glyph[p]}${legalHere&&p==='.'?'<i></i>':''}<small>${cc===0?8-rr:''}${rr===7?files[cc]:''}</small></button>`;}).join('')}</div><div class="chess-actionbar"><button class="boardgame-secondary" id="ptChessFlip">↻ Tahtayı çevir</button><button class="boardgame-secondary" id="ptChessUndo" ${chessHistory.length<2?'disabled':''}>↶ Geri al</button><button class="boardgame-primary" id="ptChessReset">Yeni oyun</button></div><div class="chess-help" id="ptChessHelp">${chessPending?'Terfi edecek taşı seç.':done?status:'Hamle yapmak için kendi taşlarından birine dokun.'}</div></div>`;
-    $('#ptChessBoard').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||done||chessPending)return;const i=+b.dataset.i;if(chessPick<0){if(side(s.b[i])===s.t){chessPick=i;drawChess();}return;}const choices=moves.filter(m=>m[0]===chessPick&&m[1]===i);if(choices.length){if(choices.length>1){chessPending=choices;drawChess();return;}commitChess(choices[0]);}else if(side(s.b[i])===s.t){chessPick=i;drawChess();}else{chessPick=-1;drawChess();}});
-    $('#ptChessFlip').onclick=()=>{chessFlipped=!chessFlipped;drawChess();};$('#ptChessUndo').onclick=()=>{if(chessHistory.length>1){chessHistory.pop();chessPick=-1;drawChess();}};$('#ptChessReset').onclick=resetChess;
+  function drawChess(){const s=chessHistory.at(-1),moves=legal(s),targets=moves.filter(m=>m[0]===chessPick).map(m=>m[1]),status=chessStatus(),done=!moves.length;title.textContent='Satranç';panel.innerHTML=`<div class="boardgame-head"><div><span class="boardgame-kicker">BİLGİSAYARA KARŞI</span><h2>Satranç</h2><p>Sen beyaz taşlarla oyna. Siyah taşları bilgisayar otomatik oynar.</p></div><div class="boardgame-level">${s.t===1?'SENİN SIRAN':'BİLGİSAYAR OYNUYOR'}</div></div><div class="chess-mobile-shell"><div class="chess-turnbar"><span class="chess-turn-dot ${s.t===1?'white':'black'}"></span><b id="ptChessStatus">${status}</b><span class="chess-movenum">Hamle ${s.full}</span></div><div class="chess-board chess-board-touch" id="ptChessBoard">${Array.from({length:64},(_,j)=>{const r=Math.floor(j/8),c=j%8,rr=chessFlipped?7-r:r,cc=chessFlipped?7-c:c,i=rr*16+cc,p=s.b[i],sel=chessPick===i,legalHere=targets.includes(i),last=chessHistory.length>1&&false;return`<button class="chess-square ${(rr+cc)%2?'dark':'light'} ${sel?'chosen':''} ${legalHere?'legal-target':''} ${legalHere&&p!=='.'?'capture-target':''}" data-i="${i}" aria-label="${files[cc]}${8-rr} ${p==='.'?'boş':p}">${p==='.'?'':glyph[p]}${legalHere&&p==='.'?'<i></i>':''}<small>${cc===0?8-rr:''}${rr===7?files[cc]:''}</small></button>`;}).join('')}</div><div class="chess-actionbar"><button class="boardgame-secondary" id="ptChessFlip">↻ Tahtayı çevir</button><button class="boardgame-secondary" id="ptChessUndo" ${chessHistory.length<2?'disabled':''}>↶ Geri al</button><button class="boardgame-primary" id="ptChessReset">Yeni oyun</button></div><div class="chess-help" id="ptChessHelp">${chessPending?'Terfi edecek taşı seç.':done?status:'Hamle yapmak için kendi taşlarından birine dokun.'}</div></div>`;
+    $('#ptChessBoard').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||done||chessPending||chessBotBusy||s.t!==1)return;const i=+b.dataset.i;if(chessPick<0){if(side(s.b[i])===s.t){chessPick=i;drawChess();}return;}const choices=moves.filter(m=>m[0]===chessPick&&m[1]===i);if(choices.length){if(choices.length>1){chessPending=choices;drawChess();return;}commitChess(choices[0]);}else if(side(s.b[i])===s.t){chessPick=i;drawChess();}else{chessPick=-1;drawChess();}});
+    $('#ptChessFlip').onclick=()=>{chessFlipped=!chessFlipped;drawChess();};$('#ptChessUndo').onclick=()=>{if(chessBotTimer)clearTimeout(chessBotTimer);chessBotBusy=false;if(chessHistory.length>1){chessHistory.pop();if(chessHistory.length>1&&chessHistory.at(-1).t===-1)chessHistory.pop();chessPick=-1;drawChess();}};$('#ptChessReset').onclick=resetChess;
     if(chessPending){const help=$('#ptChessHelp');help.innerHTML='Piyon terfisi: '+['q','r','b','n'].map(q=>`<button class="chess-promo" data-promo="${q}">${glyph[s.t===1?q.toUpperCase():q]}</button>`).join('');help.querySelectorAll('[data-promo]').forEach(btn=>btn.onclick=()=>{const m=chessPending.find(x=>x[2]===btn.dataset.promo);commitChess(m);});}
   }
-  function commitChess(m){chessHistory.push(applyMove(chessHistory.at(-1),m));chessPick=-1;chessPending=null;drawChess();}
+  let chessBotTimer=null, chessBotBusy=false;
+  function chessMoveScore(state, move){
+    const values={p:100,n:320,b:335,r:500,q:900,k:20000};
+    const captured=state.b[move[1]], piece=state.b[move[0]], next=applyMove(state,move);
+    let score=(captured==='.'?0:values[captured.toLowerCase()]||0);
+    if(move[2]) score+=values[move[2]]-100;
+    const row=move[1]>>4,col=move[1]&7;
+    score+=(3.5-Math.abs(3.5-col))*3+(3.5-Math.abs(3.5-row))*2;
+    if(checked(next,next.t)) score+=45;
+    // Avoid moves that allow an immediate high-value capture.
+    const replies=legal(next); let danger=0;
+    for(const reply of replies){if(reply[1]===move[1]){const v=values[next.b[move[1]].toLowerCase()]||0;danger=Math.max(danger,v-(values[next.b[reply[0]].toLowerCase()]||0));}}
+    return score-danger*.45+Math.random()*8;
+  }
+  function chessBotTurn(){
+    const state=chessHistory.at(-1); if(!state||state.t!==-1)return;
+    const options=legal(state); if(!options.length){drawChess();return;}
+    chessBotBusy=true; chessPick=-1; drawChess();
+    const ranked=options.map(m=>({m,score:chessMoveScore(state,m)})).sort((a,b)=>b.score-a.score);
+    const chosen=ranked[0].m;
+    chessBotTimer=setTimeout(()=>{chessHistory.push(applyMove(chessHistory.at(-1),chosen));chessBotBusy=false;drawChess();},650);
+  }
+  function commitChess(m){
+    if(chessHistory.at(-1).t!==1||chessBotBusy)return;
+    chessHistory.push(applyMove(chessHistory.at(-1),m));chessPick=-1;chessPending=null;drawChess();
+    if(legal(chessHistory.at(-1)).length) chessBotTurn();
+  }
 
   // OKEY 101-style table layout with real touch-sized tiles and three simple CPU turns.
   const colors=['red','blue','black','yellow'];let okey=null;
@@ -69,14 +95,41 @@
   function sortTiles(a){a.sort((x,y)=>x.color-y.color||x.n-y.n);}
   function beginOkey(){const deck=makeTiles(),hands=[[],[],[],[]];for(let r=0;r<14;r++)for(let p=0;p<4;p++)hands[p].push(deck.pop());hands.forEach(sortTiles);okey={deck,hands,discard:[deck.pop()],selected:-1,phase:'draw',round:1,notice:'Sıra sende. Ortadan taş çek veya son atılan taşı al.',busy:false};drawOkey();}
   function okeyTile(t,idx){return`<button class="okey-tile ${colors[t.color]} ${okey.selected===idx?'picked':''}" data-tile="${idx}" aria-label="${t.n} ${colors[t.color]} taş">${t.n}<small>${['●','◆','▲','■'][t.color]}</small></button>`;}
-  function drawOkey(){const s=okey;title.textContent='Okey';panel.innerHTML=`<div class="boardgame-head"><div><span class="boardgame-kicker">KLASİK MASA OYUNU</span><h2>Okey</h2><p>Taş çek, ıstakanı düzenle ve elini tamamla.</p></div><div class="boardgame-level">TUR <b>${s.round}</b></div></div><div class="okey-table okey-touch-table"><div class="okey-opponents"><div class="okey-player"><span>🤖</span><b>Ali</b><small>${s.hands[1].length} taş</small></div><div class="okey-player"><span>🤖</span><b>Ayşe</b><small>${s.hands[2].length} taş</small></div><div class="okey-player"><span>🤖</span><b>Can</b><small>${s.hands[3].length} taş</small></div></div><div class="okey-center okey-center-touch"><div><span>SON ATILAN</span><div class="okey-tile ${colors[s.discard.at(-1).color]}">${s.discard.at(-1).n}<small>●</small></div><button class="okey-action" id="ptTakeDiscard" ${s.phase!=='draw'?'disabled':''}>Yerden al</button></div><div class="okey-draw-stack"><span>KAPALI TAŞ</span><button class="okey-pile" id="ptDraw" ${s.phase!=='draw'?'disabled':''}>▰<small>${s.deck.length} · ÇEK</small></button><button class="okey-action" id="ptDraw2" ${s.phase!=='draw'?'disabled':''}>Taş çek</button></div></div><div class="okey-status" id="ptOkeyMsg">${s.notice}</div><div class="okey-rack-wrap"><div class="okey-rack-label"><b>ISTAKAN</b><span>${s.hands[0].length} / 15 taş</span></div><div class="okey-rack okey-rack-touch" id="ptOkeyRack">${s.hands[0].map(okeyTile).join('')}</div></div><div class="okey-actions okey-actions-touch"><button class="boardgame-primary" id="ptDiscard" ${s.phase!=='discard'||s.selected<0?'disabled':''}>Seçili taşı at</button><button class="boardgame-secondary" id="ptSort">Taşları sırala</button><button class="boardgame-secondary" id="ptOkeyNew">Yeni oyun</button></div><p class="boardgame-hint">Taş seçmek için dokun. Istakanı sağa-sola kaydırabilirsin. Okey kuralları: aynı renkte seri veya farklı renklerde aynı sayı.</p></div>`;
+  function drawOkey(){const s=okey;title.textContent='Okey';panel.innerHTML=`<div class="boardgame-head"><div><span class="boardgame-kicker">KLASİK MASA OYUNU</span><h2>Okey</h2><p>Taş çek, ıstakanı düzenle ve elini tamamla.</p></div><div class="boardgame-level">TUR <b>${s.round}</b></div></div><div class="okey-table okey-touch-table"><div class="okey-opponents">${[1,2,3].map((p)=>`<div class="okey-player"><div class="okey-opponent-top"><span>🤖</span><b>${['','Ali','Ayşe','Can'][p]}</b><small>${s.hands[p].length} taş</small></div><div class="okey-opponent-rack" aria-label="Rakibin kapalı ıstakası">${s.hands[p].map(()=>'<i class="okey-back-tile"></i>').join('')}</div></div>`).join('')}</div><div class="okey-center okey-center-touch"><div><span>SON ATILAN</span><div class="okey-tile ${colors[s.discard.at(-1).color]}">${s.discard.at(-1).n}<small>●</small></div><button class="okey-action" id="ptTakeDiscard" ${s.phase!=='draw'?'disabled':''}>Yerden al</button></div><div class="okey-draw-stack"><span>KAPALI TAŞ</span><button class="okey-pile" id="ptDraw" ${s.phase!=='draw'?'disabled':''}>▰<small>${s.deck.length} · ÇEK</small></button><button class="okey-action" id="ptDraw2" ${s.phase!=='draw'?'disabled':''}>Taş çek</button></div></div><div class="okey-status" id="ptOkeyMsg">${s.notice}</div><div class="okey-rack-wrap"><div class="okey-rack-label"><b>ISTAKAN</b><span>${s.hands[0].length} / 15 taş</span></div><div class="okey-rack okey-rack-touch" id="ptOkeyRack">${s.hands[0].map(okeyTile).join('')}</div></div><div class="okey-actions okey-actions-touch"><button class="boardgame-primary" id="ptDiscard" ${s.phase!=='discard'||s.selected<0?'disabled':''}>Seçili taşı at</button><button class="boardgame-secondary" id="ptSort">Taşları sırala</button><button class="boardgame-secondary" id="ptOkeyNew">Yeni oyun</button></div><p class="boardgame-hint">Rakiplerin kapalı ıstakaları masanın üstünde görünür. Her biri otomatik taş çeker ve taş atar. Taş seçmek için dokun; kendi ıstakanı sağa-sola kaydır. Okey kuralları: aynı renkte seri veya farklı renklerde aynı sayı.</p></div>`;
     $('#ptOkeyRack').addEventListener('click',e=>{const b=e.target.closest('[data-tile]');if(!b)return;s.selected=+b.dataset.tile;s.notice=s.phase==='discard'?'Seçili taşı atabilirsin.':'Önce taş çekmelisin.';drawOkey();});
     const take=fromDiscard=>{if(s.phase!=='draw'||s.busy)return;const t=fromDiscard?s.discard.pop():s.deck.pop();if(!t){s.notice='Taş kalmadı. Yeni oyun başlat.';drawOkey();return;}s.hands[0].push(t);sortTiles(s.hands[0]);s.phase='discard';s.selected=-1;s.notice='Bir taş seç ve “Seçili taşı at” düğmesine bas.';drawOkey();};
     $('#ptTakeDiscard').onclick=()=>take(true);$('#ptDraw').onclick=$('#ptDraw2').onclick=()=>take(false);
     $('#ptDiscard').onclick=()=>{if(s.phase!=='discard'||s.selected<0)return;const t=s.hands[0].splice(s.selected,1)[0];s.discard.push(t);s.selected=-1;s.phase='draw';s.notice='Rakipler oynuyor…';drawOkey();setTimeout(cpuTurns,500);};
     $('#ptSort').onclick=()=>{sortTiles(s.hands[0]);s.selected=-1;drawOkey();};$('#ptOkeyNew').onclick=beginOkey;
   }
-  function cpuTurns(){const s=okey;if(!s||s.phase!=='draw')return;s.busy=true;for(let p=1;p<4;p++){if(!s.deck.length)break;s.hands[p].push(s.deck.pop());s.hands[p].splice(Math.floor(Math.random()*s.hands[p].length),1);sortTiles(s.hands[p]);}s.round++;s.busy=false;s.notice='Rakipler oynadı. Sıra sende; yeni taş çek.';drawOkey();}
+  function cpuDiscardIndex(hand){
+    // Keep same-colour runs and same-number groups; discard the least connected tile.
+    let best=0,bestCost=Infinity;
+    hand.forEach((t,i)=>{
+      let support=0;
+      for(let j=0;j<hand.length;j++){if(i===j)continue;const u=hand[j];
+        if(u.color===t.color&&Math.abs(u.n-t.n)<=2)support+=Math.abs(u.n-t.n)===1?4:1;
+        if(u.n===t.n&&u.color!==t.color)support+=3;
+      }
+      const cost=support*10+(t.n===1||t.n===13?1:0)+Math.random()*2;
+      if(cost<bestCost){bestCost=cost;best=i;}
+    });return best;
+  }
+  function cpuTurns(){
+    const s=okey;if(!s||s.phase!=='draw')return;s.busy=true;
+    const order=[1,2,3];let at=0;
+    const next=()=>{
+      if(!okey||okey!==s)return;
+      if(at>=order.length){s.round++;s.busy=false;s.notice='Üç rakip de oynadı. Sıra sende!';drawOkey();return;}
+      const p=order[at++],name=['','Ali','Ayşe','Can'][p];
+      s.notice=name+' taş çekiyor…';drawOkey();
+      setTimeout(()=>{
+        if(!s.deck.length){s.busy=false;s.notice='Taşlar bitti. Yeni oyun başlat.';drawOkey();return;}
+        s.hands[p].push(s.deck.pop());sortTiles(s.hands[p]);s.notice=name+' ıstakasını düzenliyor…';drawOkey();
+        setTimeout(()=>{const ix=cpuDiscardIndex(s.hands[p]);const thrown=s.hands[p].splice(ix,1)[0];s.discard.push(thrown);s.notice=name+' taş attı.';drawOkey();setTimeout(next,420);},520);
+      },520);
+    };next();
+  }
 
   document.addEventListener('click',e=>{const card=e.target.closest('.game-card[data-game]');if(!card)return;const id=card.dataset.game;if(!['sudoku','memory','chess','okey'].includes(id))return;e.preventDefault();e.stopImmediatePropagation();screen.classList.remove('hidden');document.body.classList.add('game-is-open');if(screen.requestFullscreen&&!document.fullscreenElement)screen.requestFullscreen().catch(()=>{});if(id==='sudoku')startSudoku();if(id==='memory')startMemory();if(id==='chess')resetChess();if(id==='okey')beginOkey();},true);
   $('#backBtn')?.addEventListener('click',()=>{if(memTimer)clearInterval(memTimer);document.body.classList.remove('game-is-open');if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});});
