@@ -659,6 +659,13 @@
     const c = t.c < 0 ? 'fake' : 'c' + t.c;
     return `<span class="ok-tile static ${c} ${cls}">${t.c < 0 ? '★' : t.n}<small>${t.c < 0 ? '' : OKS[t.c]}</small></span>`;
   }
+  function okxTile(t, opts = {}) {
+    const fake = t.c < 0;
+    const cls = ['okx-tile', fake ? 'okx-fake' : 'okx-c' + t.c,
+      !fake && t.n === ok.okN ? 'okx-wild' : '', opts.sel ? 'okx-sel' : ''].join(' ');
+    const inner = `<span>${fake ? '★' : t.n}</span>`;
+    return opts.attrs ? `<button class="${cls}" ${opts.attrs}>${inner}</button>` : `<div class="${cls}">${inner}</div>`;
+  }
   function okDraw() {
     if (game !== 'okey' || !ok) return;
     title.textContent = 'Okey · El ' + ok.round;
@@ -666,34 +673,56 @@
     const canDraw = mine && ok.phase === 'draw';
     const canTake = canDraw && ok.discard.length > 0;
     const canDisc = mine && ok.phase === 'discard' && ok.sel >= 0;
-    const opp = [1, 2, 3].map(p => `
-      <div class="ok-opp${ok.turn === p && !ok.over ? ' active' : ''}">
-        <div class="ok-opp-top"><b>${PN[p]}</b><small>${ok.hands[p].length} taş · ${ok.score[p]} el</small></div>
-        <div class="ok-backs">${ok.hands[p].map(() => '<i></i>').join('')}</div>
-      </div>`).join('');
+    const seat = p => {
+      const act = ok.turn === p && !ok.over;
+      const n = ok.hands[p].length;
+      const backs = Array.from({ length: n }, () => '<i></i>').join('');
+      return `<div class="okx-seat okx-s${p}${act ? ' active' : ''}">
+        <div class="okx-av">${PN[p][0]}</div>
+        <div class="okx-who"><b>${PN[p]}</b><small>${ok.score[p]} el · ${n} taş</small></div>
+        <div class="okx-backs">${backs}</div>
+      </div>`;
+    };
     const top = ok.discard.at(-1);
-    const rack = ok.hands[0].map((t, i) => {
-      const w = okWild(t, ok.okN);
-      return `<button class="ok-tile ${t.c < 0 ? 'fake' : 'c' + t.c}${w ? ' wild' : ''}${ok.sel === i ? ' sel' : ''}" data-act="pick" data-i="${i}"${mine ? '' : ' disabled'}>${t.c < 0 ? '★' : t.n}<small>${t.c < 0 ? '' : OKS[t.c]}</small></button>`;
-    }).join('');
+    const center = `
+      <div class="okx-center">
+        <button class="okx-pile" data-act="draw" ${canDraw ? '' : 'disabled'}>
+          <span class="okx-stack"><i></i><i></i><i></i></span>
+          <small>Taş çek · ${ok.deck.length}</small>
+        </button>
+        <div class="okx-disc">
+          <small>Atılan</small>
+          ${top ? okxTile(top) : '<div class="okx-empty"></div>'}
+          <button class="okx-take" data-act="take" ${canTake ? '' : 'disabled'}>Atılanı al</button>
+        </div>
+        <div class="okx-ind">
+          <small>Gösterge</small>
+          ${okxTile(ok.ind)}
+          <small>Okey: <b>${ok.okN}</b></small>
+        </div>
+      </div>`;
+    const rack = ok.hands[0].map((t, i) => okxTile(t, {
+      attrs: `data-act="pick" data-i="${i}"${mine ? '' : ' disabled'}`,
+      sel: ok.sel === i
+    })).join('');
     const ov = ok.over ? win('', `<h3>${ok.over.winner === 0 ? 'Eli sen bitirdin!' : ok.over.winner < 0 ? 'El berabere' : PN[ok.over.winner] + ' eli bitirdi'}</h3>
       <p>Skor — Sen ${ok.score[0]} · Ali ${ok.score[1]} · Ayşe ${ok.score[2]} · Can ${ok.score[3]}</p>
       <button class="boardgame-primary" data-act="ok-new">Yeni el →</button>`) : '';
     panel.innerHTML = head('KLASİK MASA OYUNU', 'Okey', 'Taş çek, sıraya diz, elini bitir.', `<span class="pt-level">EL <b>${ok.round}</b></span>`) + `
-      <div class="ok-table">
-        <div class="ok-opps">${opp}</div>
-        <div class="ok-mid">
-          <button class="ok-pile" data-act="draw" ${canDraw ? '' : 'disabled'}><span>${ok.deck.length}</span>Taş çek</button>
-          <div class="ok-disc"><small>Atılan</small>${top ? tileHtml(top) : '<i></i>'}<button data-act="take" ${canTake ? '' : 'disabled'}>Atılanı al</button></div>
-          <div class="ok-ind"><small>Gösterge</small>${tileHtml(ok.ind)}<small>Okey: <b>${ok.okN}</b></small></div>
-        </div>
-        <div class="ok-msg">${ok.msg}</div>
-        <div class="ok-rack-label">Istaka · ${ok.hands[0].length} taş</div>
-        <div class="ok-rack">${rack}</div>
-        <div class="ok-btns">
-          <button class="boardgame-primary" data-act="discard" ${canDisc ? '' : 'disabled'}>Seçili taşı at</button>
-          <button data-act="sort">Diz: ${ok.sort === 'c' ? 'renk' : 'sayı'}</button>
-          <button data-act="ok-new">Yeni el</button>
+      <div class="okx-table">
+        <div class="okx-seat-top">${seat(2)}</div>
+        <div class="okx-seat-left">${seat(1)}</div>
+        ${center}
+        <div class="okx-seat-right">${seat(3)}</div>
+        <div class="okx-msg">${ok.msg}</div>
+        <div class="okx-you">
+          <div class="okx-you-info"><span class="okx-av okx-av-me">S</span><b>Sen</b><small>${ok.score[0]} el · ${ok.hands[0].length} taş</small></div>
+          <div class="okx-rack">${rack}</div>
+          <div class="okx-btns">
+            <button class="okx-btn okx-go" data-act="discard" ${canDisc ? '' : 'disabled'}>Seçili taşı at</button>
+            <button class="okx-btn" data-act="sort">Diz: ${ok.sort === 'c' ? 'renk' : 'sayı'}</button>
+            <button class="okx-btn" data-act="ok-new">Yeni el</button>
+          </div>
         </div>
       </div>${ov}`;
   }

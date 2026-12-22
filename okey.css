@@ -1,0 +1,97 @@
+/* ===== Okey: gerçekçi masa (felt + ahşap rafa + fişler) ===== */
+.okx-table{
+  --felt-1:#2f8a4a;--felt-2:#1d5c30;--wood-1:#8b5a2b;--wood-2:#5a3416;
+  position:relative;display:grid;gap:10px;padding:14px;border-radius:26px;
+  grid-template-columns:minmax(120px,1fr) minmax(220px,2fr) minmax(120px,1fr);
+  grid-template-areas:"top top top" "left mid right" "msg msg msg" "you you you";
+  background:
+    radial-gradient(ellipse at 50% 40%,var(--felt-1) 0%,var(--felt-2) 75%,#14401f 100%);
+  border:14px solid transparent;
+  background-clip:padding-box;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),inset 0 0 60px rgba(0,0,0,.45),0 0 0 10px var(--wood-2),0 0 0 12px #3b220c,0 30px 60px rgba(0,0,0,.5);
+  min-height:min(78vh,740px);
+  font-family:inherit;color:#fff;
+}
+.okx-seat-top{grid-area:top;justify-self:center}
+.okx-seat-left{grid-area:left;align-self:center}
+.okx-seat-right{grid-area:right;align-self:center}
+.okx-center{grid-area:mid;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.5vw,26px);flex-wrap:wrap}
+.okx-msg{grid-area:msg;text-align:center;font-size:13px;color:#d9f5e1;background:rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;min-height:20px}
+.okx-you{grid-area:you;display:grid;gap:8px}
+
+/* rakipler */
+.okx-seat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.28);border:2px solid transparent;transition:border-color .2s,box-shadow .2s;min-width:0}
+.okx-seat.active{border-color:#ffd54a;box-shadow:0 0 18px rgba(255,213,74,.45)}
+.okx-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;background:radial-gradient(circle at 35% 30%,#ffe9b0,#b07a2a);color:#3b2307;border:3px solid #f2d27a;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.okx-s2 .okx-av{background:radial-gradient(circle at 35% 30%,#c9e7ff,#2b5f96);color:#06223d;border-color:#9fd0ff}
+.okx-s3 .okx-av{background:radial-gradient(circle at 35% 30%,#ffd1d9,#9b2a3f);color:#3f0812;border-color:#ffabb9}
+.okx-who{text-align:center;line-height:1.2}
+.okx-who b{display:block;font-size:14px}
+.okx-who small{font-size:11px;color:#c7ead0}
+.okx-backs{display:flex;justify-content:center;min-height:22px;max-width:190px}
+.okx-backs i{flex:0 0 auto;width:13px;height:20px;border-radius:3px;margin-left:-6px;background:linear-gradient(135deg,#f7f1e3,#d6c9a6);border:1px solid #8c7a52;box-shadow:inset 0 0 0 2px #2c6e4a}
+.okx-backs i:first-child{margin-left:0}
+.okx-seat-top .okx-backs{max-width:260px}
+.okx-seat-left .okx-backs,.okx-seat-right .okx-backs{flex-wrap:wrap;max-width:110px;justify-content:center}
+.okx-seat-left .okx-backs i,.okx-seat-right .okx-backs i{margin:-6px -2px 0}
+
+/* orta: çekme destesi, atılan, gösterge */
+.okx-pile,.okx-disc,.okx-ind{display:flex;flex-direction:column;align-items:center;gap:6px;color:#e8f7ec;font-size:12px}
+.okx-pile{background:none;border:0;cursor:pointer;color:#fff;padding:4px}
+.okx-pile:disabled{opacity:.5;cursor:default}
+.okx-stack{position:relative;width:52px;height:60px;display:block}
+.okx-stack i{position:absolute;left:0;width:44px;height:58px;border-radius:6px;background:linear-gradient(135deg,#f7f1e3,#d6c9a6);border:1px solid #8c7a52;box-shadow:0 2px 0 #b9a977}
+.okx-stack i:nth-child(1){top:4px;left:4px}.okx-stack i:nth-child(2){top:2px;left:2px}.okx-stack i:nth-child(3){top:0;left:0}
+.okx-pile:not(:disabled):hover .okx-stack i:nth-child(3){box-shadow:0 0 0 3px #ffd54a}
+.okx-take{padding:6px 10px;border-radius:8px;border:1px solid #ffd54a;background:rgba(0,0,0,.3);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.okx-take:disabled{opacity:.4;cursor:default;border-color:#555}
+.okx-empty{width:44px;height:60px;border-radius:6px;border:2px dashed rgba(255,255,255,.35)}
+.okx-ind b{color:#ffd54a}
+
+/* fişler */
+.okx-tile{
+  width:clamp(34px,5vw,50px);height:calc(clamp(34px,5vw,50px) * 1.42);
+  border-radius:7px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,#fffdf6 0%,#f1e9d2 100%);
+  border:1px solid #bfb08a;
+  box-shadow:0 3px 0 #a99a6e,0 5px 8px rgba(0,0,0,.35),inset 0 1px 0 #fff;
+  font-weight:900;font-size:clamp(17px,2.6vw,26px);line-height:1;
+  padding:0;cursor:pointer;position:relative;color:#222;
+}
+.okx-tile span{transform:translateY(-1px)}
+.okx-c0{color:#d4161c}
+.okx-c1{color:#1565c0}
+.okx-c2{color:#161616}
+.okx-c3{color:#d18b00}
+.okx-fake{color:#6b2fd6;background:linear-gradient(160deg,#f7f0ff,#e3d6f7)}
+.okx-wild::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#ffb300;box-shadow:0 0 4px #ffb300}
+.okx-tile:disabled{cursor:default}
+.okx-sel{transform:translateY(-12px);box-shadow:0 3px 0 #a99a6e,0 0 0 3px #ffd54a,0 10px 16px rgba(0,0,0,.45)}
+.okx-tile:not(:disabled):hover{transform:translateY(-4px)}
+
+/* ahşap ıstaka */
+.okx-you-info{display:flex;align-items:center;gap:10px;justify-content:center;font-size:13px}
+.okx-av-me{width:34px;height:34px;font-size:15px}
+.okx-rack{
+  display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,.5vw,5px);
+  padding:12px 10px 8px;border-radius:12px;overflow-x:auto;
+  background:linear-gradient(180deg,#a86b35 0%,#7a4820 60%,#4f2c11 100%);
+  box-shadow:inset 0 2px 0 rgba(255,220,160,.35),inset 0 -6px 10px rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.4);
+  border:1px solid #3b200b;
+}
+.okx-rack .okx-tile{margin-top:4px}
+.okx-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.okx-btn{padding:10px 14px;border-radius:10px;border:1px solid #c79a4f;background:linear-gradient(#5a3a1c,#3a2410);color:#fff3dc;font-weight:800;cursor:pointer;font-size:13px}
+.okx-btn:disabled{opacity:.45;cursor:default}
+.okx-go{background:linear-gradient(#ffd54a,#e0a100);color:#2b1a00;border-color:#fff0b3}
+
+/* telefon */
+@media (max-width:600px){
+  .okx-table{padding:8px;border-width:8px;gap:6px;grid-template-columns:1fr 1.6fr 1fr;min-height:0}
+  .okx-av{width:34px;height:34px;font-size:14px}
+  .okx-who small{display:none}
+  .okx-backs i{width:10px;height:15px}
+  .okx-seat{padding:5px}
+  .okx-btn{padding:9px 8px;font-size:12px}
+  .okx-msg{font-size:12px}
+}
