@@ -1,200 +1,64 @@
 (() => {
   "use strict";
-
   const section = document.querySelector('#oyunlar');
   const grid = section?.querySelector('.game-grid');
   if (!section || !grid) return;
 
-  const categoryInfo = {
-    zeka: { title: '🧠 Zekâ ve Mantık', desc: 'Düşün, çöz ve zihnini çalıştır.' },
-    arcade: { title: '⚡ Arcade Klasikleri', desc: 'Kısa, hızlı ve bol aksiyonlu oyunlar.' },
-    race: { title: '🏎️ Yarış ve Hız', desc: 'Reflekslerini konuştur, rekorunu kır.' },
-    action: { title: '🚀 Aksiyon ve Macera', desc: 'Hareketli mücadelelere katıl.' },
-    skill: { title: '🎯 Beceri ve Eğlence', desc: 'Zamanlama ve becerini test et.' },
-    social: { title: '⚔️ Çok Oyunculu', desc: 'Arkadaşlarına meydan oku.' },
-    other: { title: '✨ Diğer Oyunlar', desc: 'Keşfedilecek daha fazla oyun.' }
+  const categories = {
+    zeka: ['🧠 Zekâ ve Mantık', 'Bulmacalar, sayılar ve strateji.'],
+    arcade: ['⚡ Arcade', 'Hızlı, eğlenceli ve refleks odaklı oyunlar.'],
+    race: ['🏁 Yarış', 'Direksiyon başına geç ve rekor kır.'],
+    skill: ['🎯 Beceri', 'Zamanlama ve el becerisi.'],
+    board: ['♟️ Klasik Masa Oyunları', 'Satranç ve taş oyunları.'],
+    social: ['👥 Çok Oyunculu', 'Arkadaşlarınla mücadele et.'],
+    other: ['✨ Diğer Oyunlar', 'Yeni keşifler seni bekliyor.']
   };
-
-  const arcadeGames = [
-    ['snake', 'Neon Yılan', '🐍', 'Yemleri topla, büyü ve kendine çarpma.'],
-    ['brick', 'Tuğla Kırıcı', '🧱', 'Raketinle topu sektir, bütün tuğlaları kır.'],
-    ['reflex', 'Refleks Testi', '⚡', 'Işık yeşile döndüğü anda dokun.'],
-    ['drift', 'Neon Drift', '🏎️', 'Neon pistte engellerden kaç.'],
-    ['galaxy', 'Galaksi Avcısı', '🚀', 'Meteorları parçala, uzay gemini koru.'],
-    ['matrix', 'Refleks Matrisi', '🧠', 'Yanan karelerin sırasını aklında tut.']
+  const arcade = [
+    ['snake','Neon Yılan','🐍','Yemleri topla, büyü ve kendine çarpma.'],
+    ['brick','Tuğla Kırıcı','🧱','Topu sektir, tuğlaları temizle.'],
+    ['reflex','Refleks Testi','⚡','Doğru anda dokun ve hızını ölç.'],
+    ['matrix','Refleks Matrisi','🧠','Işık sırasını hatırla ve tekrar et.'],
+    ['tetris','Blok Ustası','🧩','Blokları yerleştir, satırları tamamla.'],
+    ['bubbles','Balon Patlatma','🫧','Aynı renkteki balonları eşleştir.']
   ];
-
-  // Eski tek parça Arcade tanıtım kartını, oynanabilir ayrı kartlarla değiştir.
   grid.querySelector('.game-arcade')?.remove();
-  arcadeGames.forEach(([id, title, icon, desc]) => {
+  arcade.forEach(([id,title,emoji,desc]) => {
     if (grid.querySelector(`[data-arcade-id="${id}"]`)) return;
-    const a = document.createElement('a');
-    a.className = 'game-card game-arcade-item';
-    a.href = `oyunlar.html?game=${encodeURIComponent(id)}`;
-    a.dataset.arcadeId = id;
-    a.dataset.category = 'arcade';
-    a.innerHTML = `<span class="game-ribbon">ARCADE</span><span class="game-illustration">${icon}</span><span class="game-card-title">${title}</span><span class="game-card-desc">${desc}</span><span class="game-play">Hemen oyna <b>↗</b></span>`;
-    grid.appendChild(a);
+    const card=document.createElement('a'); card.href=`oyunlar.html?game=${encodeURIComponent(id)}`; card.className='game-card game-arcade-item';
+    card.dataset.arcadeId=id; card.dataset.category='arcade';
+    card.innerHTML=`<span class="game-ribbon">ARCADE</span><span class="game-illustration">${emoji}</span><span class="game-card-title">${title}</span><span class="game-card-desc">${desc}</span><span class="game-play">Hemen oyna <b>↗</b></span>`;
+    grid.appendChild(card);
   });
-
-  const categoryById = {
-    sudoku: 'zeka', '2048': 'zeka', memory: 'zeka', word: 'zeka',
-    minesweeper: 'zeka', nonogram: 'zeka', chess: 'zeka',
-    neonracer: 'race', traffic: 'race', drift: 'race',
-    tetris: 'arcade', bubbles: 'skill', space: 'action', stack: 'skill',
-    duel: 'social'
-  };
-
-  const filters = document.createElement('div');
-  filters.className = 'pt-game-tools';
-  filters.innerHTML = `
-    <div class="pt-category-filters" aria-label="Oyun kategorileri">
-      <button type="button" class="pt-filter active" data-filter="all">🎮 Tüm oyunlar</button>
-      <button type="button" class="pt-filter" data-filter="zeka">🧠 Zekâ</button>
-      <button type="button" class="pt-filter" data-filter="arcade">⚡ Arcade</button>
-      <button type="button" class="pt-filter" data-filter="race">🏎️ Yarış</button>
-      <button type="button" class="pt-filter" data-filter="action">🚀 Aksiyon</button>
-      <button type="button" class="pt-filter" data-filter="skill">🎯 Beceri</button>
-      <button type="button" class="pt-filter" data-filter="social">⚔️ Çok oyunculu</button>
-    </div>
-    <label class="pt-search-wrap"><span>⌕</span><input type="search" class="pt-game-search" placeholder="Oyun ara..." aria-label="Oyun ara"></label>
-  `;
-  section.querySelector('.section-heading')?.insertAdjacentElement('afterend', filters);
-
-  const cards = [...grid.querySelectorAll('.game-card')];
-  cards.forEach(card => {
-    const id = card.dataset.game;
-    const href = card.getAttribute('href') || '';
-    let category = card.dataset.category || (id ? categoryById[id] : '');
-    if (card.dataset.arcadeId || href.includes('oyunlar.html')) category = 'arcade';
-    if (href.includes('duello')) category = 'social';
-    card.dataset.category = category || 'other';
-    card.dataset.search = card.textContent.toLocaleLowerCase('tr-TR');
+  const boardGames = [
+    ['chess','Satranç','♟️','İki kişilik klasik satranç.','board'],
+    ['okey','Okey','🀄','Taşlarını diz, serini tamamla.','board']
+  ];
+  boardGames.forEach(([id,title,emoji,desc,cat])=>{
+    if(grid.querySelector(`[data-game="${id}"]`)) return;
+    const card=document.createElement('button'); card.type='button'; card.className='game-card'; card.dataset.game=id; card.dataset.category=cat;
+    card.innerHTML=`<span class="game-ribbon">YENİ</span><span class="game-illustration">${emoji}</span><span class="game-card-title">${title}</span><span class="game-card-desc">${desc}</span><span class="game-play">Oyna <b>↗</b></span>`;
+    grid.appendChild(card);
   });
+  const categoryById={sudoku:'zeka','2048':'zeka',memory:'zeka',word:'zeka',minesweeper:'zeka',nonogram:'zeka',chess:'board',okey:'board',snake:'arcade',brick:'arcade',reflex:'arcade',matrix:'arcade',tetris:'arcade',bubbles:'arcade',traffic:'race',drift:'race',stack:'skill',duel:'social'};
+  const cards=[...grid.querySelectorAll('.game-card')];
+  cards.forEach(card=>{const id=card.dataset.game; const href=card.getAttribute('href')||''; card.dataset.category=card.dataset.category||categoryById[id]||(href.includes('duello')?'social':'other'); card.dataset.search=card.textContent.toLocaleLowerCase('tr-TR');});
+  const groups=new Map(Object.keys(categories).map(k=>[k,[]]));
+  cards.forEach(card=>(groups.get(card.dataset.category)||groups.get('other')).push(card));
+  grid.innerHTML='';
+  Object.entries(categories).forEach(([key,info])=>{const items=groups.get(key); if(!items.length)return; const block=document.createElement('section'); block.className='pt-category-block'; block.dataset.group=key; block.innerHTML=`<div class="pt-category-heading"><div><h3>${info[0]}</h3><p>${info[1]}</p></div><span>${items.length} oyun</span></div><div class="pt-category-grid"></div>`; const inner=block.querySelector('.pt-category-grid'); items.forEach(c=>inner.appendChild(c)); grid.appendChild(block);});
 
-  // Tek bir uzun liste yerine her kategori kendi başlığı ve kart ızgarasıyla görünür.
-  const groups = new Map();
-  Object.keys(categoryInfo).forEach(key => groups.set(key, []));
-  cards.forEach(card => (groups.get(card.dataset.category) || groups.get('other')).push(card));
-  grid.innerHTML = '';
-  Object.entries(categoryInfo).forEach(([key, info]) => {
-    const items = groups.get(key) || [];
-    if (!items.length) return;
-    const block = document.createElement('section');
-    block.className = 'pt-category-block';
-    block.dataset.group = key;
-    const heading = document.createElement('div');
-    heading.className = 'pt-category-heading';
-    heading.innerHTML = `<div><h3>${info.title}</h3><p>${info.desc}</p></div><span>${items.length} oyun</span>`;
-    const inner = document.createElement('div');
-    inner.className = 'pt-category-grid';
-    items.forEach(card => inner.appendChild(card));
-    block.append(heading, inner);
-    grid.appendChild(block);
-  });
+  const tools=document.createElement('div'); tools.className='pt-game-tools';
+  tools.innerHTML=`<div class="pt-category-filters" aria-label="Oyun kategorileri">${[['all','Tümü'],...Object.entries(categories).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<button type="button" class="pt-filter ${k==='all'?'active':''}" data-filter="${k}">${v}</button>`).join('')}</div><label class="pt-search-wrap"><span>⌕</span><input class="pt-game-search" type="search" placeholder="Oyun ara..." aria-label="Oyun ara"></label>`;
+  section.querySelector('.section-heading')?.insertAdjacentElement('afterend',tools);
+  let active='all'; const search=tools.querySelector('input');
+  function apply(){const q=search.value.trim().toLocaleLowerCase('tr-TR'); grid.querySelectorAll('.game-card').forEach(c=>c.hidden=!(active==='all'||c.dataset.category===active)||!c.textContent.toLocaleLowerCase('tr-TR').includes(q)); grid.querySelectorAll('.pt-category-block').forEach(b=>b.hidden=!b.querySelector('.game-card:not([hidden])'));}
+  tools.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;active=b.dataset.filter;tools.querySelectorAll('.pt-filter').forEach(x=>x.classList.toggle('active',x===b));apply();}); search.addEventListener('input',apply);
 
-  let active = 'all';
-  const search = filters.querySelector('.pt-game-search');
-  function applyFilters() {
-    const query = search.value.trim().toLocaleLowerCase('tr-TR');
-    grid.querySelectorAll('.game-card').forEach(card => {
-      card.hidden = !(active === 'all' || card.dataset.category === active) || !card.dataset.search.includes(query);
-    });
-    grid.querySelectorAll('.pt-category-block').forEach(block => {
-      block.hidden = ![...block.querySelectorAll('.game-card')].some(card => !card.hidden);
-    });
-  }
-  filters.addEventListener('click', event => {
-    const button = event.target.closest('[data-filter]');
-    if (!button) return;
-    active = button.dataset.filter;
-    filters.querySelectorAll('.pt-filter').forEach(item => item.classList.toggle('active', item === button));
-    applyFilters();
-  });
-  search.addEventListener('input', applyFilters);
-
-  // Oyun ekranına ortak ses anahtarı.
-  const playTop = document.querySelector('.play-top');
-  if (playTop && !document.querySelector('#ptSoundToggle')) {
-    const sound = document.createElement('button');
-    sound.id = 'ptSoundToggle';
-    sound.className = 'pt-sound-toggle';
-    sound.type = 'button';
-    sound.textContent = '🔊 Ses açık';
-    sound.setAttribute('aria-pressed', 'true');
-    playTop.appendChild(sound);
-    const fullscreen = document.createElement('button');
-    fullscreen.id = 'ptFullscreenToggle';
-    fullscreen.className = 'pt-sound-toggle';
-    fullscreen.type = 'button';
-    fullscreen.textContent = '⛶ Tam ekran';
-    fullscreen.addEventListener('click', () => {
-      if (!document.fullscreenElement) document.querySelector('#playSection')?.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
-    });
-    playTop.appendChild(fullscreen);
-    let soundOn = true;
-    let audio;
-    let lastTone = 0;
-    function playTone(freq = 520, duration = .055) {
-      if (!soundOn) return;
-      try {
-        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        if (audio.state === 'suspended') audio.resume();
-        const oscillator = audio.createOscillator();
-        const gain = audio.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.value = freq;
-        gain.gain.setValueAtTime(.035, audio.currentTime);
-        gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
-        oscillator.connect(gain); gain.connect(audio.destination);
-        oscillator.start(); oscillator.stop(audio.currentTime + duration);
-      } catch (_) {}
-    }
-    sound.addEventListener('click', () => {
-      soundOn = !soundOn;
-      sound.textContent = soundOn ? '🔊 Ses açık' : '🔇 Ses kapalı';
-      sound.setAttribute('aria-pressed', String(soundOn));
-      if (soundOn) playTone(660);
-    });
-    document.addEventListener('pointerdown', event => {
-      if (!document.body.classList.contains('game-is-open')) return;
-      if (event.target.closest('#ptSoundToggle, #backBtn')) return;
-      const now = performance.now();
-      if (now - lastTone < 65) return;
-      lastTone = now;
-      playTone(460 + Math.random() * 180, .045);
-    }, { passive: true });
-    document.addEventListener('keydown', event => {
-      if (!document.body.classList.contains('game-is-open') || event.repeat) return;
-      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d'].includes(event.key)) playTone(500, .04);
-    });
-  }
-
-  // Ana sayfadaki oyunlar açıldığında görünümü tam ekran kapla; destekleniyorsa tarayıcı tam ekranını da iste.
-  document.addEventListener('click', event => {
-    const card = event.target.closest('#oyunlar .game-card[data-game]');
-    if (!card) return;
-    const play = document.querySelector('#playSection');
-    if (play?.requestFullscreen && !document.fullscreenElement) {
-      play.requestFullscreen().catch(() => {});
-    }
-  }, true);
-
-  const playSection = document.querySelector('#playSection');
-  const observer = new MutationObserver(() => {
-    const opened = playSection && !playSection.classList.contains('hidden');
-    document.body.classList.toggle('game-is-open', !!opened);
-  });
-  document.addEventListener('click', event => {
-    if (event.target.closest('#backBtn') && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  }, true);
-  if (playSection) observer.observe(playSection, { attributes: true, attributeFilter: ['class'] });
-
-  const themeButton = document.querySelector('#themeBtn');
-  if (themeButton) {
-    const update = () => themeButton.textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
-    update();
-    themeButton.addEventListener('click', () => setTimeout(update, 0));
-  }
+  // Kategori kısayolları profil/giriş alanının hemen yanında görünür.
+  const header=document.querySelector('.topbar');
+  if(header&&!header.querySelector('.pt-header-cats')){const nav=document.createElement('nav');nav.className='pt-header-cats';nav.setAttribute('aria-label','Hızlı kategoriler');nav.innerHTML=`<a href="#oyunlar" data-jump="all">Tümü</a><a href="#oyunlar" data-jump="arcade">Arcade</a><a href="#oyunlar" data-jump="zeka">Zekâ</a><a href="#oyunlar" data-jump="race">Yarış</a><a href="#oyunlar" data-jump="board">Masa oyunları</a>`;header.querySelector('.top-actions')?.insertAdjacentElement('afterend',nav);nav.addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if(!a)return;const b=tools.querySelector(`[data-filter="${a.dataset.jump}"]`);b?.click();});}
+  // Ortak ses anahtarı.
+  const top=document.querySelector('.play-top');
+  if(top&&!document.querySelector('#ptSoundToggle')){const b=document.createElement('button');b.id='ptSoundToggle';b.className='pt-sound-toggle';b.type='button';b.textContent='🔊 Ses açık';b.setAttribute('aria-pressed','true');top.appendChild(b);let enabled=true,ctx;window.ptPlayTone=(f=520,d=.07)=>{if(!enabled)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);}catch(_){}};b.addEventListener('click',()=>{enabled=!enabled;b.textContent=enabled?'🔊 Ses açık':'🔇 Ses kapalı';b.setAttribute('aria-pressed',String(enabled));if(enabled)window.ptPlayTone(660);});}
+  const play=document.querySelector('#playSection'); if(play){const obs=new MutationObserver(()=>document.body.classList.toggle('game-is-open',!play.classList.contains('hidden')));obs.observe(play,{attributes:true,attributeFilter:['class']});}
 })();
