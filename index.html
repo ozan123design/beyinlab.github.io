@@ -1,589 +1,161 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="PlayTroop'a katıl! Mini oyunlar, günlük görevler ve eğlenceli meydan okumalar seni bekliyor.">
-  <title>PlayTroop – Oyun zamanı!</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>playtroop — Oyun Merkezi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="auth.css">
-  <link rel="stylesheet" href="platform.css">
-
-
-</head>
-
-<body>
-
-<header class="topbar">
-  <a class="brand" href="#">
-    <span class="brand-monkey">🎮</span>
-    <span>play<span class="brand-color">troop</span><small>LET'S PLAY!</small></span>
-  </a>
-
-  <nav class="desktop-nav">
-    <a href="#oyunlar">Oyunlar</a>
-    <a href="#gunun-gorevi">Günün görevi</a>
-    <a href="#profil">Oyuncu kulübü</a>
-  </nav>
-
-  <div class="top-actions">
-    <div class="header-stats">
-      <span>⭐ <b id="headerXp">0</b></span>
-      <span>🔥 <b id="headerStreak">0</b></span>
-    </div>
-
-    <button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">🌙</button>
-
-    <div id="authUserArea">
-      <button id="authOpenBtn" class="login-btn">
-        Giriş yap <span>→</span>
-      </button>
-    </div>
-
-    <span id="authUserLabel" class="hidden"></span>
-    <button id="authLogoutBtn" class="hidden">Çıkış</button>
-  </div>
-</header>
-
-<main>
-
-  <!-- HERO -->
-  <section class="hero">
-
-    <div class="hero-copy">
-
-      <div class="welcome-pill">
-        <span class="pulse-dot"></span>
-        OYUN MODU: AÇIK
-      </div>
-
-      <h1>
-        Canın mı sıkıldı?<br>
-        <em>Hadi oyun oynayalım!</em>
-      </h1>
-
-      <p>
-        Biraz kafa dağıt, rekorunu kır, yeni oyunlar keşfet.
-        PlayTroop'ta eğlenceye yer var!
-      </p>
-
-      <div class="hero-buttons">
-        <a href="#oyunlar" class="primary-btn">
-          Hemen oyna <span>🎮</span>
-        </a>
-
-        <a href="#gunun-gorevi" class="secondary-btn">
-          Bugünün görevi <span>✨</span>
-        </a>
-      </div>
-
-      <div class="hero-proof">
-        <span>🧠 Zihnini çalıştır</span>
-        <span>⚡ Rekorunu geliştir</span>
-        <span>🎉 Eğlenmene bak</span>
-      </div>
-
-    </div>
-
-    <div class="hero-art">
-
-      <div class="hero-sun"></div>
-
-      <div class="float-chip chip-one">+50 XP ⭐</div>
-      <div class="float-chip chip-two">LEVEL UP! 🚀</div>
-      <div class="float-chip chip-three">🎯</div>
-
-      <div class="monkey-stage">
-        <div class="monkey-shadow"></div>
-
-        <div class="pt-static-gorilla" aria-label="PlayTroop Siyah Goril">
-          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="20" cy="64" r="15" fill="#151821"/>
-            <circle cx="20" cy="64" r="8" fill="#323847"/>
-            <circle cx="100" cy="64" r="15" fill="#151821"/>
-            <circle cx="100" cy="64" r="8" fill="#323847"/>
-            <path d="M26 42 Q60 15 94 42 Q98 62 92 86 Q60 105 28 86 Q22 62 26 42 Z" fill="#0d0f14"/>
-            <path d="M33 69 Q33 49 60 53 Q87 49 87 69 Q87 95 60 97 Q33 95 33 69 Z" fill="#3d4352"/>
-            <circle cx="51" cy="72" r="4" fill="#161922"/>
-            <circle cx="69" cy="72" r="4" fill="#161922"/>
-            <path d="M43 83 Q60 93 77 82" fill="none" stroke="#0b0d12" stroke-width="4" stroke-linecap="round"/>
-            <rect x="24" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
-            <rect x="63" y="40" width="33" height="22" rx="6" fill="#05070c" stroke="#37eaff" stroke-width="2.6"/>
-            <line x1="57" y1="48" x2="63" y2="48" stroke="#37eaff" stroke-width="3.2"/>
-            <line x1="18" y1="47" x2="24" y2="48" stroke="#37eaff" stroke-width="2.5"/>
-            <line x1="96" y1="48" x2="102" y2="47" stroke="#37eaff" stroke-width="2.5"/>
-            <polygon points="30,43 41,43 34,59 27,59" fill="#37eaff" opacity="0.55"/>
-            <polygon points="69,43 80,43 73,59 66,59" fill="#ff3cac" opacity="0.45"/>
-          </svg>
-        </div>
-
-        <div class="monkey-caption">HEY, OYUNCU!</div>
-      </div>
-
-      <span class="art-star star-one">✦</span>
-      <span class="art-star star-two">✧</span>
-      <span class="art-star star-three">✦</span>
-
-    </div>
-
-    <div class="hero-bottom-note">
-      👇 HAYDİ BİR OYUN SEÇ!
-    </div>
-
-  </section>
-
-  <!-- HIZLI BİLGİLER -->
-  <section class="quick-stats">
-
-    <div>
-      <span class="stat-emoji">🎮</span>
-      <b>Mini oyunlar</b>
-      <small>Canın ne isterse</small>
-    </div>
-
-    <div>
-      <span class="stat-emoji">🏆</span>
-      <b>Kendi rekorun</b>
-      <small>Her gün daha iyisi</small>
-    </div>
-
-    <div>
-      <span class="stat-emoji">🎁</span>
-      <b>Günlük ödüller</b>
-      <small>Gelmeyi unutma</small>
-    </div>
-
-  </section>
-
-  <!-- OYUNLAR -->
-  <section class="section games-section" id="oyunlar">
-
-    <div class="section-heading">
-
-      <div>
-        <span class="eyebrow">OYUN ALANI 🎪</span>
-        <h2>Bugün ne <em>oynasak?</em></h2>
-        <p>Birini seç ve eğlenceye dal!</p>
-      </div>
-
-      <span class="section-sticker">LET'S PLAY! ✌️</span>
-
-    </div>
-
-    <div class="game-grid">
-
-      <!-- SUDOKU -->
-      <button class="game-card game-sudoku" data-game="sudoku">
-
-        <span class="game-ribbon">BEYİN EGZERSİZİ</span>
-        <span class="game-illustration">🔢</span>
-
-        <span class="game-card-title">Sudoku</span>
-
-        <span class="game-card-desc">
-          Sayıların gizemini çöz.
-        </span>
-
-        <span class="game-play">
-          Oyna <b>↗</b>
-        </span>
-
-      </button>
-
-      <!-- 2048 -->
-      <button class="game-card game-2048" data-game="2048">
-
-        <span class="game-ribbon">BAĞIMLILIK YAPAR!</span>
-        <span class="game-illustration">🧩</span>
-
-        <span class="game-card-title">2048</span>
-
-        <span class="game-card-desc">
-          Sayıları birleştir, hedefe ulaş.
-        </span>
-
-        <span class="game-play">
-          Oyna <b>↗</b>
-        </span>
-
-      </button>
-
-      <!-- HAFIZA -->
-      <button class="game-card game-memory" data-game="memory">
-
-        <span class="game-ribbon">HAFIZANA GÜVENİYOR MUSUN?</span>
-        <span class="game-illustration">🃏</span>
-
-        <span class="game-card-title">Hafıza Kartları</span>
-
-        <span class="game-card-desc">
-          Eşleri bul, hafızanı sına.
-        </span>
-
-        <span class="game-play">
-          Oyna <b>↗</b>
-        </span>
-
-      </button>
-
-      <!-- KELİME BUL -->
-      <button class="game-card game-word" data-game="word">
-
-        <span class="game-ribbon">KELİME USTASI</span>
-        <span class="game-illustration">🔤</span>
-
-        <span class="game-card-title">Kelime Bul</span>
-
-        <span class="game-card-desc">
-          Gizli kelimeyi tahmin et.
-        </span>
-
-        <span class="game-play">
-          Oyna <b>↗</b>
-        </span>
-
-      </button>
-
-      <!-- DÜELLO -->
-      <a class="game-card game-duel" href="duello.html">
-
-        <span class="game-ribbon">ARKADAŞINA MEYDAN OKU</span>
-        <span class="game-illustration">⚔️</span>
-
-        <span class="game-card-title">Düello</span>
-
-        <span class="game-card-desc">
-          Kapışma zamanı! Kim daha iyi?
-        </span>
-
-        <span class="game-play">
-          Düelloya katıl <b>↗</b>
-        </span>
-
-      </a>
-
-      <!-- ARCADE -->
-      <a class="game-card game-arcade" href="oyunlar.html">
-
-        <span class="game-ribbon">3 YENİ OYUN!</span>
-        <span class="game-illustration">⚡</span>
-
-        <span class="game-card-title">PlayTroop Arcade</span>
-
-        <span class="game-card-desc">
-          Refleks Testi, Tuğla Kırıcı ve Neon Yılan seni bekliyor!
-        </span>
-
-        <span class="game-play">
-          Oyunları keşfet <b>↗</b>
-        </span>
-
-      </a>
-
-    </div>
-
-  </section>
-
-  <!-- TAM EKRAN OYUN ALANI -->
-  <section id="playSection" class="play-section hidden">
-
-    <div class="play-top">
-
-      <button id="backBtn" class="back-btn">
-        ← Oyunlara dön
-      </button>
-
-      <span class="playing-label">
-        🎮 ŞİMDİ OYNUYORSUN
-      </span>
-
-    </div>
-
-    <div class="game-panel">
-
-      <h2 id="gameTitle">Oyun</h2>
-
-      <div id="gamePanel"></div>
-
-    </div>
-
-  </section>
-
-  <!-- GÜNLÜK ÖDÜL -->
-  <section class="daily-section" id="gunun-gorevi">
-
-    <div class="daily-card">
-
-      <div class="daily-text">
-
-        <span class="eyebrow">BUGÜNÜN SÜRPRİZİ 🎁</span>
-
-        <h2>
-          Günlük ödülünü<br>
-          <em>kapmayı unutma!</em>
-        </h2>
-
-        <p id="dailyMessage">
-          Her gün uğra, ödülünü topla ve serini devam ettir.
-        </p>
-
-        <button id="claimDaily" class="daily-btn">
-          Ödülümü al 🎁
-        </button>
-
-      </div>
-
-      <div class="daily-art">
-
-        <span class="daily-rays">✦ ✧ ✦</span>
-        <span class="daily-gift">🎁</span>
-        <span class="daily-coins">🪙 ⭐ 🪙</span>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- OYUNCU PROFİLİ -->
-  <section class="section profile-section" id="profil">
-
-    <div class="section-heading">
-
-      <div>
-        <span class="eyebrow">OYUNCU KULÜBÜ 🏆</span>
-
-        <h2>
-          Seviyeni <em>yükselt!</em>
-        </h2>
-
-        <p>
-          Oynadıkça XP kazan, kendi gelişimini takip et.
-        </p>
-      </div>
-
-    </div>
-
-    <div class="profile-card">
-
-      <div class="profile-avatar">🦍</div>
-
-      <div class="profile-info">
-
-        <span class="profile-kicker">
-          SENİN OYUNCU KARTIN
-        </span>
-
-        <h3>Oyun maceran</h3>
-
-        <div class="level-line">
-          <b id="levelName">Yeni oyuncu</b>
-          <span><b id="profileXp">0</b> XP</span>
-        </div>
-
-        <div class="progress-track">
-          <div id="levelProgress" class="progress-fill"></div>
-        </div>
-
-        <div class="progress-label">
-          <span id="levelCurrent">0 XP</span>
-          <span id="levelNext">100 XP</span>
-        </div>
-
-      </div>
-
-      <div class="profile-achievements">
-
-        <div>
-          <span>🎮</span>
-          <b id="gamesPlayed">0</b>
-          <small>Oyun</small>
-        </div>
-
-        <div>
-          <span>📅</span>
-          <b id="daysPlayed">0</b>
-          <small>Gün</small>
-        </div>
-
-        <div>
-          <span>🔥</span>
-          <b id="bestStreak">0</b>
-          <small>Seri</small>
-        </div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- MEYDAN OKUMA -->
-  <section class="challenge-banner">
-
-    <div class="challenge-emoji">🚀</div>
-
-    <div>
-
-      <span>SIKILMAYA VAKİT YOK!</span>
-
-      <h2>Bir oyun daha, bir rekor daha!</h2>
-
-      <p>
-        Arkadaşlarını çağır, meydan okumaya hazır ol.
-      </p>
-
-    </div>
-
-    <a href="#oyunlar">
-      Hadi başlayalım →
-    </a>
-
-  </section>
-
-  <!-- HAKKIMIZDA -->
-  <section class="about section" id="hakkinda">
-
-    <span class="eyebrow">BİZ KİMİZ? 👋</span>
-
-    <h2>
-      Biraz oyun,<br>
-      <em>bolca eğlence!</em>
-    </h2>
-
-    <p>
-      PlayTroop; kısa molalarını eğlenceli hale getirmek,
-      zihnini çalıştırmak ve küçük başarılarını kutlamak için
-      tasarlanmış mini oyun dünyan.
-    </p>
-
-  </section>
-
-</main>
-
-<!-- FOOTER -->
-<footer>
-
-  <a class="brand footer-brand" href="#">
-    <span class="brand-monkey">🎮</span>
-    <span>
-      play<span class="brand-color">troop</span>
-      <small>LET'S PLAY!</small>
-    </span>
-  </a>
-
-  <p>Canın sıkılmasın diye buradayız. 💛</p>
-
-  <span>
-    © <b id="year"></b> PlayTroop
-  </span>
-
-</footer>
-
-<!-- MOBİL MENÜ -->
-<nav class="mobile-nav">
-
-  <a href="#">
-    🏠
-    <small>Ana sayfa</small>
-  </a>
-
-  <a href="#oyunlar">
-    🎮
-    <small>Oyunlar</small>
-  </a>
-
-  <a href="#gunun-gorevi">
-    🎁
-    <small>Ödül</small>
-  </a>
-
-  <a href="#profil">
-    🏆
-    <small>Profil</small>
-  </a>
-
-</nav>
-
-<!-- GİRİŞ VE KAYIT PENCERESİ -->
-<div id="authModal" class="auth-modal hidden">
-
-  <div class="auth-card">
-
-    <button id="authCloseBtn" class="auth-close" aria-label="Kapat">
-      ×
-    </button>
-
-    <div class="auth-mascot">🦍</div>
-
-    <h2>Oyuncu kulübüne katıl!</h2>
-
-    <p>
-      İlerlemeni kaydet, ödüllerini topla.
-    </p>
-
-    <div class="auth-tabs">
-
-      <button id="authLoginTab" type="button">
-        Giriş yap
-      </button>
-
-      <button id="authRegisterTab" type="button">
-        Kayıt ol
-      </button>
-
-    </div>
-
-    <form id="authForm">
-
-      <label for="authEmail">E-posta</label>
-
-      <input
-        id="authEmail"
-        type="email"
-        placeholder="ornek@mail.com"
-        required
-      >
-
-      <label for="authPassword">Şifre</label>
-
-      <input
-        id="authPassword"
-        type="password"
-        placeholder="Şifren"
-        required
-      >
-
-      <button id="authSubmitBtn" type="submit">
-        Devam et →
-      </button>
-
-    </form>
-
-    <button id="googleAuthBtn" type="button" class="google-auth-btn">
-      Google ile devam et
-    </button>
-
-    <p id="authMessage" role="status"></p>
-
-  </div>
-
-</div>
-
-<!-- JAVASCRIPT DOSYALARI -->
-<script src="app.js"></script>
-<script src="newgames.js"></script>
-<script src="moregames.js"></script>
-<script src="platform.js"></script>
-<script src="extras.js"></script>
-<script src="boardgames.js"></script>
-<script type="module" src="auth.js"></script>
-
-</body>
-</html>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #000000;
+      --bg-card: #0a0a0a;
+      --bg-card-hover: #141414;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-hover: rgba(255, 255, 255, 0.25);
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --grad: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: var(--font) !important;
+      letter-spacing: -0.02em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-black) !important;
+      color: var(--text-main) !important;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pt-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .pt-logo-accent {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: #0f0f0f;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-ghost:hover {
+      background: #1a1a1a;
+      border-color: var(--border-hover);
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #000;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(34, 211, 238, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 25px rgba(168, 85, 247, 0.35);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 18px 100px;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 42px 24px;
+      text-align: center;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: var(--cyan);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      line-height
