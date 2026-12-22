@@ -2040,3 +2040,31 @@ body.game-is-open { overflow:hidden; }
   .pt-header-cats { scrollbar-width:none; }
   .pt-header-cats::-webkit-scrollbar { display:none; }
 }
+/* Arcade sayfasıyla aynı PLAYTROOP logosu */
+.topbar .arcade-brand {
+  display: inline-block;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+
+  background: linear-gradient(
+    90deg,
+    #37eaff,
+    #ffffff,
+    #ff8acb
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  color: transparent;
+  text-decoration: none;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.topbar .arcade-brand:hover {
+  filter: brightness(1.2);
+}
