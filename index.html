@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>playtroop — Oyun Merkezi</title>
+  <title>playtroop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-black: #000000;
-      --bg-card: #0a0a0a;
-      --bg-card-hover: #141414;
-      --border: rgba(255, 255, 255, 0.1);
-      --border-hover: rgba(255, 255, 255, 0.25);
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
+      --bg: #000000;
+      --surface: #000000;
+      --surface-hover: #0a0a0a;
+      --border: #1f1f1f;
+      --border-hover: #333333;
+      --text: #ffffff;
+      --muted: #888888;
       --cyan: #22d3ee;
       --purple: #a855f7;
       --grad: linear-gradient(135deg, #22d3ee 0%, #a855f7 100%);
       --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
@@ -32,8 +32,8 @@
     }
 
     html, body {
-      background-color: var(--bg-black) !important;
-      color: var(--text-main) !important;
+      background-color: #000000 !important;
+      color: #ffffff !important;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -43,9 +43,7 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: #000000;
       border-bottom: 1px solid var(--border);
       padding: 14px 20px;
       display: flex;
@@ -53,109 +51,118 @@
       justify-content: space-between;
     }
 
-    .pt-logo {
+    .logo {
       display: inline-flex;
       align-items: center;
       gap: 9px;
       text-decoration: none;
-      color: #fff;
+      color: #ffffff;
       font-size: 1.4rem;
       font-weight: 800;
       letter-spacing: -0.04em;
     }
 
-    .pt-logo-accent {
+    .logo-accent {
       background: var(--grad);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .header-actions {
+    .header-btns {
       display: flex;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
     }
 
-    .btn-ghost {
-      background: #0f0f0f;
-      color: #fff;
+    .btn-outline {
+      background: #000000;
+      color: #ffffff;
       border: 1px solid var(--border);
       padding: 8px 16px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
     }
 
-    .btn-ghost:hover {
-      background: #1a1a1a;
+    .btn-outline:hover {
       border-color: var(--border-hover);
+      background: var(--surface-hover);
     }
 
-    .btn-primary {
+    .btn-grad {
       background: var(--grad);
-      color: #000;
+      color: #000000;
       border: none;
       padding: 9px 18px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(34, 211, 238, 0.25);
-      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
     }
 
-    .btn-primary:hover {
+    .btn-grad:hover {
+      opacity: 0.9;
       transform: translateY(-1px);
-      box-shadow: 0 6px 25px rgba(168, 85, 247, 0.35);
     }
 
-    /* MAIN CONTAINER */
+    /* MAIN */
     .container {
       max-width: 1060px;
       margin: 0 auto;
-      padding: 28px 18px 100px;
+      padding: 32px 18px 100px;
+      background: #000000;
     }
 
     /* HERO */
     .hero {
-      background: var(--bg-card);
+      background: #000000;
       border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 42px 24px;
+      border-radius: 24px;
+      padding: 44px 20px;
       text-align: center;
       margin-bottom: 28px;
-      position: relative;
-      overflow: hidden;
     }
 
-    .badge {
+    .status {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(34, 211, 238, 0.08);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      color: var(--cyan);
+      border: 1px solid var(--border);
+      background: #000000;
+      color: #ffffff;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.05em;
+      text-transform: uppercase;
       margin-bottom: 18px;
     }
 
-    .badge-dot {
+    .dot {
       width: 7px;
       height: 7px;
-      background: #10b981;
       border-radius: 50%;
+      background: #10b981;
       box-shadow: 0 0 8px #10b981;
     }
 
     .hero h1 {
-      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-size: clamp(2.1rem, 6vw, 3.2rem);
       font-weight: 800;
-      line-height
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 460px;
+      margin: 0 auto 26px;
+      line-height:
