@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#082b20"><title>PlayTroop Okey</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="game">
+<header><div class="logo"><b>PLAY<span>TROOP</span></b><small>OKEY MASASI</small></div><div class="room"><i></i> KLASİK OKEY <em>•</em> MASA 104</div><button id="help">?</button></header>
+<main>
+<section class="table-area"><div class="table"><div class="felt">
+<div class="player top"><div class="avatar">👩🏻</div><div><b>Elif</b><small id="n2">14 taş</small></div></div>
+<div class="player left"><div class="avatar">🧔🏻</div><div><b>Mert</b><small id="n1">14 taş</small></div></div>
+<div class="player right"><div class="avatar">👨🏽</div><div><b>Can</b><small id="n3">14 taş</small></div></div>
+<div class="middle">
+<div class="turn" id="turn">● SIRA SENDE</div>
+<div class="piles">
+<button class="pile-wrap" id="draw"><div class="back"><span>✦</span></div><small>TAŞ ÇEK</small></button>
+<div class="indicator-wrap"><small>GÖSTERGE</small><div id="indicator"></div><b id="okey">OKEY: —</b></div>
+<button class="pile-wrap" id="take"><div class="discard" id="discard">—</div><small>YERDEN AL</small></button>
+</div>
+<div class="status" id="status">Ortadan taş çek veya yerdeki taşı al.</div>
+</div>
+<div class="player you"><div class="avatar">🙂</div><div><b>Sen</b><small id="n0">14 taş</small></div><label id="youTurn">OYUNCU</label></div>
+</div></div></section>
+<section class="rack-area"><div class="rack-top"><div><small>PLAYTROOP • ISTAKA</small><b>TAŞLARIN <span id="total">(14)</span></b></div><div class="sorts"><button id="colorSort">RENK</button><button id="numSort">SAYI</button></div></div>
+<div class="rack-frame"><div id="rack" class="rack"></div></div>
+<div class="controls"><span id="hint">Taş çekerek başla.</span><div><button id="throw" disabled>TAŞ AT ↗</button><button id="finish" disabled>OKEY BİTİR</button></div></div></section>
+</main>
+<footer><span>PLAYTROOP</span> · KLASİK OKEY DENEYİMİ <button id="restart">YENİ OYUN ↻</button></footer>
+</div>
+<div class="overlay hidden" id="modal"><div class="dialog"><button class="x" id="close">×</button><h2>Okey nasıl oynanır?</h2><p>Sıranda ortadan taş çek veya son atılan taşı al. Sonra ıstakandan bir taş seçip at. Amaç 14 taşı geçerli perlere ayırmaktır. Aynı renkte ardışık en az üç taş veya farklı renklerde aynı sayıdan en az üç taş per oluşturur. Gösterge taşının aynı rengindeki bir sonraki sayı okeydir.</p><button id="ok">TAMAM</button></div></div>
+<script src="game.js"></script></body></html>
