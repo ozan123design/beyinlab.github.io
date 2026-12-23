@@ -4,60 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#070b16">
-  <meta name="description" content="PlayTroop'a katıl! Mini oyunlar, günlük görevler ve eğlenceli meydan okumalar seni bekliyor.">
-  <title>PlayTroop – Oyun zamanı!</title>
+  <meta name="description" content="PlayTroop: oyun, zihin ve rekabet için yeni nesil dijital oyun alanı.">
+  <title>PlayTroop — Oyun alanı</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=20261223-2">
-  <link rel="stylesheet" href="okey.css?v=20261223-2">
-  <link rel="stylesheet" href="auth.css?v=20261223-2">
-  <link rel="stylesheet" href="platform.css?v=20261223-2">
-  <link rel="stylesheet" href="redesign.css?v=20261223-2">
-  <link rel="stylesheet" href="monkey-theme.css?v=20261223-2">
-  <style>
-  .brain-new-card .brain-art{height:100%;min-height:150px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:52px;background:radial-gradient(circle at 50% 35%,#26395e,#0a1020 75%);position:relative;overflow:hidden}
-  .brain-new-card .brain-art:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff18;border-radius:14px;pointer-events:none}
-  .brain-new-card .brain-art span{font-size:26px;color:#fbbf24}.brain-new-card .mines-art i{font-style:normal;font-size:24px;color:#60a5fa}
-  .brain-new-card .lights-art{color:#facc15;text-shadow:0 0 24px #facc15}.brain-new-card .puzzle-art{display:grid;grid-template-columns:repeat(2,48px);gap:6px}.brain-new-card .puzzle-art span{background:#263c61;border:1px solid #6ea8ff;border-radius:8px;font-size:22px;padding:10px;text-align:center}.brain-new-card .simon-art{font-size:34px;gap:16px}
-  </style>
-  <link rel="stylesheet" href="fresh-design.css?v=20261223-4">
-  <link rel="stylesheet" href="gorilla-redesign.css?v=20261223-1">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="okey.css">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="platform.css">
+  <link rel="stylesheet" href="total-redesign.css?v=1">
 </head>
 
 <body>
 
 <header class="topbar">
   <a class="pt-brand-link" href="#" aria-label="PlayTroop Ana Sayfa">
-    <span class="pt-brand-monkey" aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <defs>
-          <linearGradient id="furG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4b3528"/>
-            <stop offset="100%" stop-color="#231610"/>
-          </linearGradient>
-          <radialGradient id="faceG" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#e7bfa0"/>
-            <stop offset="100%" stop-color="#b68362"/>
-          </radialGradient>
-        </defs>
-        <circle cx="11" cy="35" r="8" fill="#2c1c14"/>
-        <circle cx="11" cy="35" r="4.5" fill="#c59272"/>
-        <circle cx="53" cy="35" r="8" fill="#2c1c14"/>
-        <circle cx="53" cy="35" r="4.5" fill="#c59272"/>
-        <ellipse cx="32" cy="34" rx="21" ry="23" fill="url(#furG)"/>
-        <path d="M16 37c0-11 7-17 16-15 9-2 16 4 16 15 0 11-7 19-16 19s-16-8-16-19z" fill="url(#faceG)"/>
-        <ellipse cx="25" cy="31" rx="3.4" ry="4.2" fill="#17110e"/>
-        <ellipse cx="39" cy="31" rx="3.4" ry="4.2" fill="#17110e"/>
-        <circle cx="24" cy="29.5" r="1.2" fill="#fff"/>
-        <circle cx="38" cy="29.5" r="1.2" fill="#fff"/>
-        <ellipse cx="30" cy="38.5" rx="1.6" ry="1.2" fill="#3a2419"/>
-        <ellipse cx="34" cy="38.5" rx="1.6" ry="1.2" fill="#3a2419"/>
-        <path d="M23 45c5.5 4.2 12.5 4.2 18 0" fill="none" stroke="#3a2419" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-    </span>
+    <span class="pt-brand-symbol" aria-hidden="true">PT</span>
     <span class="pt-brand-meta">
       <strong>PLAYTROOP</strong>
     </span>
@@ -72,11 +37,11 @@
   <div class="top-actions">
     <div class="header-stats">
       <span>⭐ <b id="headerXp">0</b></span>
-      <span>🔥 <b id="headerStreak">0</b></span>
+      <span> <b id="headerStreak">0</b></span>
     </div>
-    <button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">🌙</button>
+    <button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">◐</button>
     <div id="authUserArea">
-      <button id="authOpenBtn" class="login-btn">Giriş yap <span>→</span></button>
+      <button id="authOpenBtn" class="login-btn">Giriş yap <span>↗</span></button>
     </div>
     <span id="authUserLabel" class="hidden"></span>
     <button id="authLogoutBtn" class="hidden">Çıkış</button>
@@ -85,101 +50,46 @@
 
 <main>
 
-  <section class="pt-welcome-hero pt-gorilla-hero" aria-label="PlayTroop karşılama">
-    <div class="pt-welcome-copy pt-gorilla-copy">
-      <span class="pt-welcome-kicker"><i></i> PLAYTROOP ARCADE CLUB</span>
-      <h1>OYUNUN <span>VAHŞİ</span><br> TARAFINA GEÇ.</h1>
-      <p>Reflekslerini konuştur, zekânı test et. Favori oyununu seç ve sahneye çık.</p>
-      <a class="pt-hero-cta" href="#oyunlar">OYUNLARI KEŞFET <b>↗</b></a>
-      <div class="pt-hero-meta"><span>✦ 11+ OYUN</span><span>● ÜCRETSİZ OYNA</span><span>⚡ ANINDA BAŞLA</span></div>
-    </div>
-    <div class="pt-monkey-trio pt-gorilla-trio" role="img" aria-label="Güneş gözlüklü üç karizmatik goril illüstrasyonu">
-      <svg viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="gFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#555a63"/><stop offset=".48" stop-color="#252a32"/><stop offset="1" stop-color="#101318"/></linearGradient>
-          <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#aeb3b8"/><stop offset="1" stop-color="#626a73"/></linearGradient>
-          <linearGradient id="gLens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343b49"/><stop offset="1" stop-color="#05070b"/></linearGradient>
-          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffcf5a"/><stop offset="1" stop-color="#ff6a28"/></linearGradient>
-          <filter id="gShadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="13" stdDeviation="9" flood-color="#000" flood-opacity=".65"/></filter>
-        </defs>
-        <circle cx="260" cy="158" r="140" fill="#ff8a24" opacity=".055"/>
-        <circle cx="260" cy="158" r="112" fill="none" stroke="#ff9a36" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="5 10"/>
-        <ellipse cx="260" cy="304" rx="218" ry="18" fill="#000" opacity=".55"/>
-        <g filter="url(#gShadow)" transform="translate(8 72) rotate(-8 100 120)">
-          <path d="M7 247Q0 180 25 145Q49 115 100 115Q153 115 177 151Q199 190 190 247Z" fill="#293c4e"/>
-          <path d="M26 183Q49 145 100 147Q151 145 173 183L188 247H10Z" fill="#34495d"/>
-          <circle cx="31" cy="76" r="32" fill="#242931"/><circle cx="169" cy="76" r="32" fill="#242931"/>
-          <circle cx="31" cy="76" r="17" fill="#737b83"/><circle cx="169" cy="76" r="17" fill="#737b83"/>
-          <ellipse cx="100" cy="91" rx="78" ry="88" fill="url(#gFur)"/>
-          <path d="M38 100Q34 63 65 49Q100 31 135 49Q166 65 162 102Q157 163 100 174Q43 163 38 100Z" fill="url(#gFace)"/>
-          <path d="M32 72Q55 46 91 58L99 94H35Z M103 94L111 58Q148 46 168 72L164 100H106Z" fill="url(#gLens)" stroke="#d7e0e8" stroke-width="5"/>
-          <path d="M94 75Q101 69 108 75" stroke="#12161c" stroke-width="9" fill="none"/>
-          <path d="M73 124Q100 143 127 124Q122 159 100 158Q78 157 73 124Z" fill="#30343a"/>
-          <ellipse cx="100" cy="116" rx="18" ry="12" fill="#444b52"/>
-          <path d="M76 153Q100 164 124 153" stroke="#171a20" stroke-width="5" fill="none" stroke-linecap="round"/>
-        </g>
-        <g filter="url(#gShadow)" transform="translate(151 8)">
-          <path d="M4 300Q-4 209 30 163Q62 124 109 124Q157 124 190 164Q222 209 211 300Z" fill="#9a4d2e"/>
-          <path d="M24 220Q47 164 109 166Q172 164 193 220L211 300H4Z" fill="#b65a32"/>
-          <circle cx="31" cy="91" r="37" fill="#242931"/><circle cx="187" cy="91" r="37" fill="#242931"/>
-          <circle cx="31" cy="91" r="20" fill="#7c8288"/><circle cx="187" cy="91" r="20" fill="#7c8288"/>
-          <ellipse cx="109" cy="105" rx="91" ry="101" fill="url(#gFur)"/>
-          <path d="M34 116Q32 70 69 55Q109 35 149 55Q187 73 184 117Q179 190 109 201Q39 190 34 116Z" fill="url(#gFace)"/>
-          <path d="M26 83Q55 48 99 64L108 106H30Z M112 106L121 64Q166 48 192 83L188 111H116Z" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="6"/>
-          <path d="M101 88Q109 80 117 88" stroke="#12161c" stroke-width="10" fill="none"/>
-          <path d="M70 145Q109 166 148 145Q141 187 109 187Q77 187 70 145Z" fill="#343940"/>
-          <ellipse cx="109" cy="132" rx="21" ry="14" fill="#414850"/>
-          <path d="M78 174Q109 190 140 174" stroke="#171a20" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <path d="M73 22Q109 0 145 22" stroke="#ffb34d" stroke-width="7" fill="none" stroke-linecap="round"/>
-        </g>
-        <g filter="url(#gShadow)" transform="translate(344 76) rotate(8 85 120)">
-          <path d="M3 244Q-3 181 22 146Q44 116 87 116Q132 116 154 150Q176 188 166 244Z" fill="#285b52"/>
-          <path d="M19 185Q42 148 87 148Q132 148 151 185L167 244H3Z" fill="#327267"/>
-          <circle cx="20" cy="77" r="30" fill="#242931"/><circle cx="154" cy="77" r="30" fill="#242931"/>
-          <circle cx="20" cy="77" r="16" fill="#777f86"/><circle cx="154" cy="77" r="16" fill="#777f86"/>
-          <ellipse cx="87" cy="91" rx="75" ry="86" fill="url(#gFur)"/>
-          <path d="M27 101Q25 64 56 49Q87 33 119 49Q151 65 148 102Q144 164 87 175Q31 164 27 101Z" fill="url(#gFace)"/>
-          <path d="M21 73Q48 45 80 59L87 95H24Z M91 95L98 59Q133 45 153 73L149 100H94Z" fill="url(#gLens)" stroke="#dce6ed" stroke-width="5"/>
-          <path d="M82 77Q87 72 93 77" stroke="#12161c" stroke-width="8" fill="none"/>
-          <path d="M60 126Q87 144 114 126Q108 161 87 161Q66 160 60 126Z" fill="#30353b"/>
-          <ellipse cx="87" cy="116" rx="17" ry="12" fill="#454c53"/>
-          <path d="M65 154Q87 165 109 154" stroke="#171a20" stroke-width="5" fill="none" stroke-linecap="round"/>
-        </g>
-        <path d="M42 56L62 36M457 47L478 27M30 230L48 230M475 222L495 222" stroke="#ff9b32" stroke-width="3" stroke-linecap="round" opacity=".65"/>
-      </svg>
-      <span class="pt-gorilla-tag">THE CREW IS HERE <b>✦</b></span>
-    </div>
-  </section>
+  <section class="pt-welcome-hero" aria-label="PlayTroop">
+  <div class="pt-welcome-copy">
+    <span class="pt-welcome-kicker">PLAYTROOP · DİJİTAL OYUN ALANI</span>
+    <h1>OYUNUNU SEÇ.<br><span>RİTMİNİ YAKALA.</span></h1>
+    <p>Kısa bir mola, yeni bir rekor ya da biraz zihinsel antrenman. Aradığın oyun burada.</p>
+    <a class="pt-hero-cta" href="#oyunlar">OYUNLARI KEŞFET <b>↗</b></a>
+    <div class="pt-hero-meta"><span>11+ SEÇENEK</span><span>ÜCRETSİZ OYNA</span><span>HEMEN BAŞLA</span></div>
+  </div>
+  <div class="pt-hero-art" aria-hidden="true"><div class="pt-orbit pt-orbit-one"></div><div class="pt-orbit pt-orbit-two"></div><div class="pt-hero-mark">PT</div><div class="pt-hero-caption">PLAY<br>WITHOUT<br>LIMITS</div><span class="pt-hero-line"></span></div>
+</section>
 
   <!-- OYUNLAR -->
   <section class="section games-section" id="oyunlar">
     <div class="section-heading pt-games-heading">
       <div>
-        <h2>Ne oynamak <em>istersin?</em></h2>
-        <p class="pt-games-subtitle">Önce kategorini seç, sana uygun oyunları hemen listeleyelim.</p>
+        <h2>SIRADAKİ HAMLE <em>SENİN.</em></h2>
+        <p class="pt-games-subtitle">Kategorini belirle, oyununu seç ve kaldığın yerden devam et.</p>
       </div>
       <input id="gameSearch" class="pt-search pt-games-search" type="search" placeholder="Oyun ara..." aria-label="Oyun ara">
     </div>
 
     <nav class="pt-category-deck" id="ptCategoryNav" aria-label="Oyun kategorileri">
       <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true">
-        <span class="pt-category-icon pt-icon-all">✦</span>
-        <span class="pt-category-copy"><strong>Tüm Oyunlar</strong><small>Hepsini keşfet</small></span>
+        <span class="pt-category-icon pt-icon-all"></span>
+        <span class="pt-category-copy"><strong>Tüm oyunlar</strong><small>Kütüphanenin tamamı</small></span>
         <span class="pt-category-count">11 oyun <b>→</b></span>
       </button>
       <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false">
         <span class="pt-category-icon pt-icon-brain">◎</span>
-        <span class="pt-category-copy"><strong>Zekâ Oyunları</strong><small>Akıl, hafıza ve mantık</small></span>
+        <span class="pt-category-copy"><strong>Zekâ ve mantık</strong><small>Düşün, çöz, ilerle</small></span>
         <span class="pt-category-count">8 oyun <b>→</b></span>
       </button>
       <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false">
         <span class="pt-category-icon pt-icon-board">▦</span>
-        <span class="pt-category-copy"><strong>Masa Oyunları</strong><small>Klasik rekabet</small></span>
+        <span class="pt-category-copy"><strong>Masa oyunları</strong><small>Klasik oyunlar</small></span>
         <span class="pt-category-count">2 oyun <b>→</b></span>
       </button>
       <button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false">
-        <span class="pt-category-icon pt-icon-arcade">⚡</span>
-        <span class="pt-category-copy"><strong>Arcade</strong><small>Hız ve refleks</small></span>
+        <span class="pt-category-icon pt-icon-arcade"></span>
+        <span class="pt-category-copy"><strong>Arcade</strong><small>Hızlı oyunlar</small></span>
         <span class="pt-category-count">1 oyun <b>→</b></span>
       </button>
     </nav>
@@ -236,7 +146,7 @@
             <g transform="translate(128,18)">
               <rect width="144" height="144" rx="12" fill="#7c583a"/>
               <path d="M0 0h36v36H0zm72 0h36v36H72zM36 36h36v36H36zm72 0h36v36h-36zM0 72h36v36H0zm72 0h36v36H72zM36 108h36v36H36zm72 0h36v36h-36z" fill="#efe2c8"/>
-              <text x="72" y="96" text-anchor="middle" font-size="68" fill="#0f172a" stroke="#fff" stroke-width="1.5">♚</text>
+              <text x="72" y="96" text-anchor="middle" font-size="68" fill="#0f172a" stroke="#fff" stroke-width="1.5"></text>
             </g>
           </svg>
         </div>
@@ -253,9 +163,9 @@
             <rect x="104" y="34" width="58" height="112" rx="11" fill="#4338ca" transform="rotate(-6 133 90)"/>
             <rect x="171" y="30" width="58" height="120" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
             <rect x="238" y="34" width="58" height="112" rx="11" fill="#701a75" transform="rotate(6 267 90)"/>
-            <text x="133" y="99" text-anchor="middle" font-size="28" fill="#fff">♠</text>
+            <text x="133" y="99" text-anchor="middle" font-size="28" fill="#fff"></text>
             <text x="200" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="#7dd3fc">?</text>
-            <text x="267" y="99" text-anchor="middle" font-size="28" fill="#fff">♦</text>
+            <text x="267" y="99" text-anchor="middle" font-size="28" fill="#fff"></text>
           </svg>
         </div>
         <span class="game-ribbon">HAFIZA</span>
@@ -291,7 +201,7 @@
             </g>
             <g transform="translate(174,24)">
               <rect width="52" height="82" rx="9" fill="#fef3c7" stroke="#fbbf24" stroke-width="2.2"/>
-              <text x="26" y="54" text-anchor="middle" font-size="26" font-weight="900" fill="#b45309">★</text>
+              <text x="26" y="54" text-anchor="middle" font-size="26" font-weight="900" fill="#b45309"></text>
             </g>
             <g transform="translate(262,38) rotate(7)">
               <rect width="46" height="72" rx="8" fill="#fef9ec"/>
@@ -310,17 +220,17 @@
 
 
       <a class="game-card brain-new-card" data-cat="zeka" data-name="mayın tarlası" href="zeka.html?game=mines">
-        <div class="game-art-box"><div class="brain-art mines-art">💣<span>✦</span><i>8</i></div></div>
+        <div class="game-art-box"><div class="brain-art mines-art"><span></span><i>8</i></div></div>
         <span class="game-ribbon">MANTIK</span><span class="game-card-title">Mayın Tarlası</span>
         <span class="game-card-desc">Mayınları bul, güvenli kareleri aç.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
       <a class="game-card brain-new-card" data-cat="zeka" data-name="nonogram resimli bulmaca" href="zeka.html?game=nonogram">
-        <div class="game-art-box"><div class="brain-art">🧩<span>▦</span></div></div>
+        <div class="game-art-box"><div class="brain-art"><span>▦</span></div></div>
         <span class="game-ribbon">GÖRSEL ZEKA</span><span class="game-card-title">Nonogram</span>
         <span class="game-card-desc">Sayı ipuçlarıyla gizli resmi çöz.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
       <a class="game-card brain-new-card" data-cat="zeka" data-name="ışıkları söndür lights out" href="zeka.html?game=lights">
-        <div class="game-art-box"><div class="brain-art lights-art">✦<span>● ●</span></div></div>
+        <div class="game-art-box"><div class="brain-art lights-art"><span>● ●</span></div></div>
         <span class="game-ribbon">STRATEJİ</span><span class="game-card-title">Işıkları Söndür</span>
         <span class="game-card-desc">Tüm ışıkları doğru hamlelerle kapat.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
@@ -330,7 +240,7 @@
         <span class="game-card-desc">Sayıları sıralamak için taşları kaydır.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
       <a class="game-card brain-new-card" data-cat="zeka" data-name="renkli hafıza simon" href="zeka.html?game=simon">
-        <div class="game-art-box"><div class="brain-art simon-art"><span>🟢</span><span>🔴</span><span>🟡</span><span>🔵</span></div></div>
+        <div class="game-art-box"><div class="brain-art simon-art"><span></span><span></span><span></span><span></span></div></div>
         <span class="game-ribbon">HAFIZA</span><span class="game-card-title">Renk Dizisi</span>
         <span class="game-card-desc">Işık sırasını hatırla ve tekrar et.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
@@ -360,7 +270,7 @@
   <section id="playSection" class="play-section hidden">
     <div class="play-top">
       <button id="backBtn" class="back-btn">← Oyunlara dön</button>
-      <span class="playing-label">🎮 ŞİMDİ OYNUYORSUN</span>
+      <span class="playing-label">ŞİMDİ OYNUYORSUN</span>
     </div>
     <div class="game-panel">
       <h2 id="gameTitle">Oyun</h2>
@@ -371,22 +281,22 @@
   <section class="daily-section" id="gunun-gorevi">
     <div class="daily-card">
       <div class="daily-text">
-        <span class="eyebrow">GÜNLÜK ÖDÜL 🎁</span>
-        <h2>Ödülünü <em>kap!</em></h2>
-        <p id="dailyMessage">Her gün uğra, serini devam ettir.</p>
-        <button id="claimDaily" class="daily-btn">Ödülümü al 🎁</button>
+        <span class="eyebrow">GÜNLÜK ÖDÜL </span>
+        <h2>Her gün yeni bir <em>başlangıç.</em></h2>
+        <p id="dailyMessage">Günlük girişini yap, ilerlemeni sürdür.</p>
+        <button id="claimDaily" class="daily-btn">Günlük ödülü al</button>
       </div>
       <div class="daily-art">
-        <span class="daily-gift">🎁</span>
+        <span class="daily-gift" aria-hidden="true"></span>
       </div>
     </div>
   </section>
 
   <section class="section profile-section" id="profil">
     <div class="profile-card">
-      <div class="profile-avatar">🦍</div>
+      <div class="profile-avatar"></div>
       <div class="profile-info">
-        <h3>Oyun maceran</h3>
+        <h3>Oyuncu profilin</h3>
         <div class="level-line">
           <b id="levelName">Yeni oyuncu</b>
           <span><b id="profileXp">0</b> XP</span>
@@ -400,9 +310,9 @@
         </div>
       </div>
       <div class="profile-achievements">
-        <div><span>🎮</span><b id="gamesPlayed">0</b><small>Oyun</small></div>
-        <div><span>📅</span><b id="daysPlayed">0</b><small>Gün</small></div>
-        <div><span>🔥</span><b id="bestStreak">0</b><small>Seri</small></div>
+        <div><span></span><b id="gamesPlayed">0</b><small>Oyun</small></div>
+        <div><span></span><b id="daysPlayed">0</b><small>Gün</small></div>
+        <div><span></span><b id="bestStreak">0</b><small>Seri</small></div>
       </div>
     </div>
   </section>
@@ -411,23 +321,23 @@
 
 <footer>
   <a class="brand footer-brand" href="#">
-    <span class="brand-monkey">🎮</span>
-    <span>play<span class="brand-color">troop</span></span>
+    <span class="footer-mark">PT</span>
+    <span>PLAYTROOP</span>
   </a>
   <span>© <b id="year"></b> PlayTroop</span>
 </footer>
 
 <nav class="mobile-nav">
-  <a href="#">🏠<small>Ana sayfa</small></a>
-  <a href="#oyunlar">🎮<small>Oyunlar</small></a>
-  <a href="#gunun-gorevi">🎁<small>Ödül</small></a>
-  <a href="#profil">🏆<small>Profil</small></a>
+  <a href="#"><span>01</span><small>Ana sayfa</small></a>
+  <a href="#oyunlar"><span>02</span><small>Oyunlar</small></a>
+  <a href="#gunun-gorevi"><span>03</span><small>Ödül</small></a>
+  <a href="#profil"><span>04</span><small>Profil</small></a>
 </nav>
 
 <div id="authModal" class="auth-modal hidden">
   <div class="auth-card">
     <button id="authCloseBtn" class="auth-close" aria-label="Kapat">×</button>
-    <div class="auth-mascot">🦍</div>
+    <div class="auth-mascot">PT</div>
     <h2>Oyuncu kulübüne katıl!</h2>
     <p>İlerlemeni kaydet, ödüllerini topla.</p>
     <div class="auth-tabs">
