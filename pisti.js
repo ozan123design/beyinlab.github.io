@@ -9,7 +9,14 @@ function render(){const own=game[mySide==='human'?'hand':'cpu'],opponent=game[my
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1500)}
 function startMatch(){matchHuman=0;matchCpu=0;round=1;target=Number($('targetScore').value)||101;startRound()}
 function startRound(){game=PistiRules.createGame(window.PistiOnline?.seed??(newSeed()+seedCounter++));turn='human';locked=false;game.last='İlk hamle sende';$('resultModal').classList.add('hidden');render()}
-function nextRound(){round++;startRound()}
+function nextRound(){
+ if(onlineMode){
+  locked=true;toast('Yeni el başlatılıyor…');
+  window.PistiOnline?.nextRound(newSeed(),round).catch(e=>{locked=false;toast('Yeni el başlatılamadı: '+e.message)});
+  return;
+ }
+ round++;startRound()
+}
 function play(index,who,remote=false){if(locked||turn!==who||(!remote&&onlineMode&&who!==mySide)||(!remote&&onlineMode&&!navigator.onLine))return;animatePlayed(index,who);const result=PistiRules.play(game,who,index),c=result.card;if(onlineMode&&!remote){locked=true;window.PistiOnline?.submitMove(c.id).then(()=>{locked=false;render()}).catch(e=>{toast('Online hamle gönderilemedi: '+e.message);$('onlineStatus').textContent='Hamle doğrulanamadı. Bağlantı kurulana kadar masa donduruldu.';});}let msg=(who==='human'?'Sen':'Rakip')+' '+fmt(c)+' attı';if(result.captured.length){animateCapture(who);msg+=' · '+(result.bonus?'Pişti! +'+result.bonus:'Kartları aldı');if(result.bonus){pistiBurst(result.bonus);toast((result.bonus===20?'VALE PİŞTİ!':'PİŞTİ!')+' +'+result.bonus+' puan')}}game.last=msg;if(sound)beep();if(PistiRules.isRoundReady(game)){if(game.deck.length){PistiRules.deal(game);toast('Yeni 4 kart dağıtıldı')}else{finishRound();return}}turn=who==='human'?'cpu':'human';render();if(turn==='cpu'&&!onlineMode)setTimeout(cpuMove,560)}
 function chooseBotMove(){const top=game.pile[game.pile.length-1],known=[...game.cpu,...game.pile,...game.taken.human,...game.taken.cpu],counts=PistiRules.rankCounts(known);let best=0,bestValue=-Infinity;game.cpu.forEach((card,i)=>{const captures=card.r==='J'||(top&&card.r===top.r),pisti=game.pile.length===1&&top&&card.r===top.r;const capturedPoints=captures?PistiRules.cardPoints([...game.pile,card]):0;const bonus=pisti?(card.r==='J'?20:10):0;const unseenSameRank=4-counts[card.r];const risk=game.pile.length===1&&!captures?unseenSameRank*2.8:0;const saveJack=card.r==='J'&&!captures&&game.deck.length>0?3.5:0;const value=(captures?8+capturedPoints+bonus:0)-risk-saveJack+(card.r==='2'&&card.s==='♣'?1:0)+(card.r==='10'&&card.s==='♦'?1.5:0);if(value>bestValue){bestValue=value;best=i}});return best}
 function cpuMove(){if(onlineMode||turn!=='cpu'||locked)return;play(chooseBotMove(),'cpu')}
@@ -26,6 +33,17 @@ $('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textConte
 $('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){toast('Tam ekran bu tarayıcıda kullanılamıyor')}});
 startMatch();
 window.addEventListener('pisti:online-ready',e=>{onlineMode=true;mySide=e.detail.side;game=PistiRules.createGame(Number(e.detail.seed));turn='human';locked=false;matchHuman=0;matchCpu=0;round=1;render();toast('Online masa hazır');});
+window.addEventListener('pisti:online-next-round',e=>{
+ if(!onlineMode)return;
+ round=Number(e.detail?.round)||round+1;
+ game=PistiRules.createGame(Number(e.detail?.seed));turn='human';locked=false;
+ game.last='Yeni el başladı';$('resultModal').classList.add('hidden');render();toast(round+'. el başladı');
+});
+window.addEventListener('pisti:reaction',e=>{
+ const emoji=e.detail?.emoji;if(!emoji)return;
+ const el=document.createElement('div');el.className='pisti-reaction-pop';el.textContent=emoji;
+ document.body.appendChild(el);el.animate([{transform:'translate(-50%,12px) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.25)',opacity:1,offset:.35},{transform:'translate(-50%,-70px) scale(1)',opacity:0}],{duration:1350,easing:'ease-out'}).onfinish=()=>el.remove();
+});
 window.addEventListener('pisti:remote-move',e=>{if(!onlineMode||!game)return;const side=e.detail.side,cardId=Number(e.detail.card_id),hand=game[side==='human'?'hand':'cpu'],index=hand.findIndex(card=>card.id===cardId);if(index<0||turn!==side)return;play(index,side,true);});
 window.addEventListener('pisti:timeout',()=>{if(onlineMode&&turn===mySide&&!locked){const hand=game[mySide==='human'?'hand':'cpu'];if(hand.length)play(0,mySide);}});
 window.addEventListener('offline',()=>{if(onlineMode){locked=true;toast('Bağlantı koptu. Masa donduruldu.');}});
