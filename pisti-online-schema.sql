@@ -13,6 +13,7 @@ create table if not exists public.pisti_rooms (
   updated_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
+alter table public.pisti_rooms add column if not exists round_no integer not null default 1;
 create index if not exists pisti_rooms_waiting_idx on public.pisti_rooms(status, created_at);
 alter table public.pisti_rooms enable row level security;
 
@@ -108,8 +109,31 @@ begin
   where id=p_room_id returning * into r;
   return r;
 end $$;
+create or replace function public.pisti_start_next_round(p_room_id uuid, p_seed bigint, p_expected_round integer)
+returns public.pisti_rooms
+language plpgsql security definer set search_path = public
+as $
+declare r public.pisti_rooms;
+begin
+  if auth.uid() is null then raise exception 'Giriş yapmalısın.'; end if;
+  select * into r from public.pisti_rooms where id=p_room_id for update;
+  if not found or r.status <> 'playing' then raise exception 'Oyun odası aktif değil.'; end if;
+  if auth.uid() not in (r.host_id,r.guest_id) then raise exception 'Bu odada oyuncu değilsin.'; end if;
+  -- İki oyuncu aynı anda "sonraki el"e basarsa ikinci istek mevcut yeni eli döndürür.
+  if r.round_no > p_expected_round then return r; end if;
+  if r.round_no <> p_expected_round or jsonb_array_length(r.moves) < 48 then
+    raise exception 'Bu el henüz tamamlanmadı.';
+  end if;
+  update public.pisti_rooms
+    set moves='[]'::jsonb, seed=p_seed, round_no=round_no+1,
+        current_turn=host_id, turn_deadline=now()+interval '25 seconds', updated_at=now()
+    where id=p_room_id returning * into r;
+  return r;
+end $;
+
 grant execute on function public.pisti_join_room(text) to authenticated;
 grant execute on function public.pisti_submit_move(uuid,integer,integer) to authenticated;
+grant execute on function public.pisti_start_next_round(uuid,bigint,integer) to authenticated;
 
 -- Prevent direct browser edits; room mutations go through checked RPCs.
 revoke update on public.pisti_rooms from authenticated;
@@ -142,11 +166,13 @@ begin
   return r;
 end $$;
 grant execute on function public.pisti_timeout_move(uuid) to authenticated;
+grant execute on function public.pisti_start_next_round(uuid,bigint,integer) to authenticated;
 
 -- RPCs are for signed-in players only; helper shuffle stays private to the definer functions.
 revoke all on function public.pisti_seeded_deck(bigint) from public;
 revoke all on function public.pisti_join_room(text) from public;
 revoke all on function public.pisti_submit_move(uuid,integer,integer) from public;
+revoke all on function public.pisti_start_next_round(uuid,bigint,integer) from public;
 revoke all on function public.pisti_timeout_move(uuid) from public;
 grant execute on function public.pisti_join_room(text) to authenticated;
 grant execute on function public.pisti_submit_move(uuid,integer,integer) to authenticated;
