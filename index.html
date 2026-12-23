@@ -16,6 +16,12 @@
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="platform.css">
   <link rel="stylesheet" href="redesign.css">
+  <style>
+  .brain-new-card .brain-art{height:100%;min-height:150px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:52px;background:radial-gradient(circle at 50% 35%,#26395e,#0a1020 75%);position:relative;overflow:hidden}
+  .brain-new-card .brain-art:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff18;border-radius:14px;pointer-events:none}
+  .brain-new-card .brain-art span{font-size:26px;color:#fbbf24}.brain-new-card .mines-art i{font-style:normal;font-size:24px;color:#60a5fa}
+  .brain-new-card .lights-art{color:#facc15;text-shadow:0 0 24px #facc15}.brain-new-card .puzzle-art{display:grid;grid-template-columns:repeat(2,48px);gap:6px}.brain-new-card .puzzle-art span{background:#263c61;border:1px solid #6ea8ff;border-radius:8px;font-size:22px;padding:10px;text-align:center}.brain-new-card .simon-art{font-size:34px;gap:16px}
+  </style>
 </head>
 
 <body>
@@ -265,50 +271,35 @@
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <button class="game-card game-2048" data-cat="zeka" data-name="2048" data-game="2048">
-        <div class="game-art-box">
-          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
-            <rect width="400" height="180" fill="#211813"/>
-            <rect x="98" y="42" width="96" height="96" rx="14" fill="#f59e0b"/>
-            <rect x="206" y="42" width="96" height="96" rx="14" fill="#ea580c"/>
-            <text x="146" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">1024</text>
-            <text x="254" y="100" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">2048</text>
-          </svg>
-        </div>
-        <span class="game-ribbon">SAYI</span>
-        <span class="game-card-title">2048</span>
-        <span class="game-card-desc">Sayıları birleştir, hedefe ulaş.</span>
-        <span class="game-play">Oyna <b>↗</b></span>
-      </button>
 
-      <a class="game-card game-duel" data-cat="duello" data-name="düello" href="duello.html">
-        <div class="game-art-box">
-          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
-            <rect width="400" height="180" fill="#24132b"/>
-            <circle cx="136" cy="90" r="44" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.5"/>
-            <circle cx="264" cy="90" r="44" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="2.5"/>
-            <text x="200" y="101" text-anchor="middle" font-size="30" font-weight="900" fill="#fde047">VS</text>
-          </svg>
-        </div>
-        <span class="game-ribbon">VS</span>
-        <span class="game-card-title">Düello</span>
-        <span class="game-card-desc">Arkadaşına meydan oku.</span>
-        <span class="game-play">Oyna <b>↗</b></span>
+
+
+
+      <a class="game-card brain-new-card" data-cat="zeka" data-name="mayın tarlası" href="zeka.html?game=mines">
+        <div class="game-art-box"><div class="brain-art mines-art">💣<span>✦</span><i>8</i></div></div>
+        <span class="game-ribbon">MANTIK</span><span class="game-card-title">Mayın Tarlası</span>
+        <span class="game-card-desc">Mayınları bul, güvenli kareleri aç.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-arcade" data-cat="arcade" data-name="arcade yılan refleks" href="oyunlar.html">
-        <div class="game-art-box">
-          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
-            <rect width="400" height="180" fill="#091b2b"/>
-            <polygon points="204,26 236,84 209,84 226,154 164,90 194,90" fill="#38bdf8"/>
-          </svg>
-        </div>
-        <span class="game-ribbon">ARCADE</span>
-        <span class="game-card-title">PlayTroop Arcade</span>
-        <span class="game-card-desc">Refleks ve Neon Yılan modları.</span>
-        <span class="game-play">Keşfet <b>↗</b></span>
+      <a class="game-card brain-new-card" data-cat="zeka" data-name="nonogram resimli bulmaca" href="zeka.html?game=nonogram">
+        <div class="game-art-box"><div class="brain-art">🧩<span>▦</span></div></div>
+        <span class="game-ribbon">GÖRSEL ZEKA</span><span class="game-card-title">Nonogram</span>
+        <span class="game-card-desc">Sayı ipuçlarıyla gizli resmi çöz.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-
+      <a class="game-card brain-new-card" data-cat="zeka" data-name="ışıkları söndür lights out" href="zeka.html?game=lights">
+        <div class="game-art-box"><div class="brain-art lights-art">✦<span>● ●</span></div></div>
+        <span class="game-ribbon">STRATEJİ</span><span class="game-card-title">Işıkları Söndür</span>
+        <span class="game-card-desc">Tüm ışıkları doğru hamlelerle kapat.</span><span class="game-play">Oyna <b>↗</b></span>
+      </a>
+      <a class="game-card brain-new-card" data-cat="zeka" data-name="15 puzzle sayı kaydırma" href="zeka.html?game=puzzle">
+        <div class="game-art-box"><div class="brain-art puzzle-art"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
+        <span class="game-ribbon">SAYI ZEKA</span><span class="game-card-title">15 Puzzle</span>
+        <span class="game-card-desc">Sayıları sıralamak için taşları kaydır.</span><span class="game-play">Oyna <b>↗</b></span>
+      </a>
+      <a class="game-card brain-new-card" data-cat="zeka" data-name="renkli hafıza simon" href="zeka.html?game=simon">
+        <div class="game-art-box"><div class="brain-art simon-art"><span>🟢</span><span>🔴</span><span>🟡</span><span>🔵</span></div></div>
+        <span class="game-ribbon">HAFIZA</span><span class="game-card-title">Renk Dizisi</span>
+        <span class="game-card-desc">Işık sırasını hatırla ve tekrar et.</span><span class="game-play">Oyna <b>↗</b></span>
+      </a>
     </div>
   </section>
 
@@ -430,11 +421,7 @@
 </script>
 
 <script src="app.js"></script>
-<script src="newgames.js"></script>
-<script src="moregames.js"></script>
-<script src="platform.js"></script>
 <script src="extras.js"></script>
-<script src="boardgames.js"></script>
 <script type="module" src="auth.js"></script>
 
 </body>
