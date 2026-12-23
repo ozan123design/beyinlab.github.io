@@ -188,3 +188,119 @@ footer{color:#aebbd8!important}
   .pt-cat-row{gap:5px}
   .pt-cat-btn{padding:6px 8px!important}
 }
+
+
+
+/* Category navigation — clear, connected and responsive */
+.pt-games-heading{
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:space-between!important;
+  gap:18px!important;
+  margin-bottom:18px!important;
+}
+.pt-games-heading>div{min-width:0}
+.pt-games-subtitle{
+  margin:7px 0 0!important;
+  color:#9eacc8!important;
+  font-size:13px!important;
+  line-height:1.5!important;
+}
+.pt-games-search{
+  width:min(270px,38vw)!important;
+  min-height:44px!important;
+  padding:0 15px!important;
+  border-radius:13px!important;
+  outline:none!important;
+}
+.pt-games-search:focus{
+  border-color:#65e7df!important;
+  box-shadow:0 0 0 3px rgba(57,230,220,.12)!important;
+}
+.pt-category-deck{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;
+  margin:0 0 25px!important;
+}
+.pt-category-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:13px!important;
+  min-width:0!important;
+  min-height:142px!important;
+  padding:16px!important;
+  overflow:hidden!important;
+  text-align:left!important;
+  border-radius:17px!important;
+  border:1px solid rgba(153,173,220,.16)!important;
+  background:linear-gradient(145deg,rgba(28,39,67,.96),rgba(17,25,45,.98))!important;
+  color:#f5f7ff!important;
+  cursor:pointer!important;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease!important;
+}
+.pt-category-card:after{
+  content:""!important;
+  position:absolute!important;
+  width:105px!important;height:105px!important;
+  right:-38px!important;top:-44px!important;
+  border-radius:50%!important;
+  background:var(--cat-glow,rgba(57,230,220,.14))!important;
+  filter:blur(2px)!important;
+  pointer-events:none!important;
+}
+.pt-category-card:hover{
+  transform:translateY(-3px)!important;
+  border-color:rgba(104,226,220,.52)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.2)!important;
+}
+.pt-category-card.is-selected{
+  border-color:rgba(89,230,220,.8)!important;
+  background:linear-gradient(145deg,rgba(35,68,83,.98),rgba(29,35,69,.98))!important;
+  box-shadow:inset 0 0 0 1px rgba(89,230,220,.18),0 9px 24px rgba(30,206,196,.09)!important;
+}
+.pt-category-icon{
+  display:grid!important;
+  place-items:center!important;
+  width:39px!important;height:39px!important;
+  border-radius:12px!important;
+  font-size:23px!important;font-weight:900!important;
+  color:#10172b!important;
+  background:linear-gradient(140deg,#63e9df,#9b8bff)!important;
+}
+.pt-icon-brain{background:linear-gradient(140deg,#b99aff,#f19bd1)!important}
+.pt-icon-board{background:linear-gradient(140deg,#ffd17d,#ff9c70)!important}
+.pt-icon-arcade{background:linear-gradient(140deg,#78d9ff,#6d9dff)!important}
+.pt-category-copy{display:flex!important;flex-direction:column!important;gap:4px!important}
+.pt-category-copy strong{
+  color:#f6f8ff!important;font-size:14px!important;font-weight:850!important;
+  letter-spacing:-.15px!important;
+}
+.pt-category-copy small{color:#aebbd6!important;font-size:11px!important;line-height:1.35!important}
+.pt-category-count{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;margin-top:auto!important;
+  padding-top:9px!important;border-top:1px solid rgba(190,205,238,.11)!important;
+  color:#9eacc9!important;font-size:11px!important;font-weight:750!important;
+}
+.pt-category-count b{color:#70e7df!important;font-size:17px!important;font-weight:700!important}
+#gameGrid>.game-card[hidden]{display:none!important}
+@media(max-width:760px){
+  .pt-category-deck{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:20px!important}
+  .pt-category-card{min-height:132px!important;padding:13px!important}
+}
+@media(max-width:520px){
+  .pt-games-heading{align-items:stretch!important;flex-direction:column!important;gap:13px!important}
+  .pt-games-search{width:100%!important;max-width:none!important;min-height:42px!important}
+  .pt-category-deck{gap:8px!important}
+  .pt-category-card{min-height:126px!important;padding:12px!important;gap:10px!important;border-radius:14px!important}
+  .pt-category-icon{width:34px!important;height:34px!important;border-radius:10px!important;font-size:20px!important}
+  .pt-category-copy strong{font-size:12px!important}
+  .pt-category-copy small{font-size:10px!important}
+  .pt-category-count{font-size:10px!important;padding-top:7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .pt-category-card{transition:none!important}
+}
