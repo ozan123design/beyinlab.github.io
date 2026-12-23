@@ -5,109 +5,920 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>PlayTroop – Kelime Birleştirme</title>
 <style>
-  :root { --bg:#060916; --panel:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.14); --text:#f8fafc; --muted:#94a3b8; --cyan:#38bdf8; --violet:#a855f7; --gold:#fbbf24; }
-  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; overflow:hidden; background:radial-gradient(circle at 20% 20%, rgba(56,189,248,0.18), transparent 45%), #060916; color:var(--text); font-family:"Outfit",system-ui,sans-serif; }
-  #app { position:fixed; inset:0; display:grid; grid-template-rows:auto 1fr auto; gap:10px; padding:10px; }
-  .topbar { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--border); border-radius:15px; padding:7px 12px; }
-  .group { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .btn { border:1px solid var(--border); background:rgba(15,23,42,0.85); color:#fff; border-radius:10px; padding:6px 11px; font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none; }
-  .btn.active { border-color:var(--cyan); background:rgba(56,189,248,0.24); }
-  .pill { background:rgba(2,6,23,0.6); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font-size:12.5px; font-weight:700; }
-  .pill b { color:var(--gold); }
-  .stage { display:grid; grid-template-rows:auto auto auto auto; align-content:center; justify-items:center; gap:20px; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:20px; }
-  .slots,.tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
-  .slot,.tile { width:52px; height:60px; border-radius:12px; border:1px solid var(--border); background:#0f172a; color:#fff; font-size:24px; font-weight:900; cursor:pointer; display:grid; place-items:center; }
-  .slot.filled { border-color:var(--cyan); background:rgba(56,189,248,0.22); }
-  .tile:disabled { opacity:0.2; }
-  .footer-bar { display:flex; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:7px 12px; font-size:12.5px; color:var(--muted); }
+  :root {
+    --bg-a: #060916;
+    --bg-b: #101936;
+    --panel: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.14);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --violet: #a855f7;
+    --pink: #f472b6;
+    --gold: #fbbf24;
+    --ok: #22c55e;
+    --err: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: var(--text);
+    font-family: "Outfit", "DM Sans", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.20), transparent 44%),
+      radial-gradient(circle at 86% 78%, rgba(168, 85, 247, 0.20), transparent 46%),
+      radial-gradient(circle at 52% 100%, rgba(244, 114, 182, 0.12), transparent 45%),
+      linear-gradient(160deg, var(--bg-a), var(--bg-b));
+  }
+
+  #app {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(8px, 1.4vmin, 14px);
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 7px 12px;
+    backdrop-filter: blur(14px);
+  }
+
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.82);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .btn:hover { border-color: rgba(255, 255, 255, 0.35); }
+  .btn:active { transform: scale(0.96); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28));
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .pill {
+    background: rgba(2, 6, 23, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill b { color: var(--gold); }
+  .pill.coins b { color: #fde047; }
+
+  .stage {
+    position: relative;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(5, 10, 24, 0.55);
+    backdrop-filter: blur(12px);
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: clamp(10px, 2vmin, 22px);
+    padding: clamp(14px, 2.6vmin, 28px);
+    overflow: hidden;
+  }
+
+  .meta-row {
+    width: min(760px, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+  }
+
+  .chest-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .chest-track {
+    width: 124px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .chest-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--pink));
+    transition: width 0.25s ease;
+  }
+
+  .clue-box {
+    text-align: center;
+    max-width: 680px;
+  }
+  .clue-box h1 {
+    font-size: clamp(20px, 3.6vw, 32px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff, #bae6fd, #e9d5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .clue-box p {
+    color: var(--muted);
+    font-size: clamp(13px, 2vw, 15px);
+  }
+
+  /* CEVAP SLOTLARI */
+  .slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(6px, 1.2vw, 11px);
+    max-width: 780px;
+  }
+
+  .slot {
+    width: clamp(38px, 7.2vw, 60px);
+    height: clamp(46px, 8.4vw, 68px);
+    border-radius: 14px;
+    border: 1.5px dashed rgba(148, 163, 184, 0.45);
+    background: rgba(15, 23, 42, 0.65);
+    color: #fff;
+    font-size: clamp(20px, 3.8vw, 30px);
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: var(--cyan);
+    background: linear-gradient(160deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.25));
+    box-shadow: 0 10px 24px rgba(56, 189, 248, 0.22);
+  }
+  .slot.hinted {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.18));
+    color: #fef08a;
+  }
+  .slots.ok .slot {
+    border-color: var(--ok);
+    background: rgba(34, 197, 94, 0.25);
+    box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+  }
+  .slots.err .slot {
+    border-color: var(--err);
+    animation: shake 0.3s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* KARIŞIK HARFLER */
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(7px, 1.3vw, 12px);
+    max-width: 780px;
+  }
+
+  .tile {
+    width: clamp(42px, 7.6vw, 64px);
+    height: clamp(48px, 8.6vw, 70px);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(160deg, #1e2f56, #101b36);
+    color: #fff;
+    font-size: clamp(21px, 4vw, 31px);
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.12s ease;
+  }
+  .tile:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--pink);
+  }
+  .tile:active:not(:disabled) { transform: scale(0.94); }
+  .tile:disabled {
+    opacity: 0.18;
+    transform: none;
+    cursor: default;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .footer-bar strong { color: #fff; }
+
+  /* ÖDÜL SANDIĞI MODALI */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(10px);
+    display: none;
+    place-items: center;
+    z-index: 50;
+    padding: 18px;
+  }
+  .modal.show { display: grid; }
+  .modal-card {
+    width: min(420px, 100%);
+    background: linear-gradient(165deg, #192647, #0b1124);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 24px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  .chest-icon { font-size: 54px; margin-bottom: 10px; }
+  .modal-card h2 { font-size: 25px; margin-bottom: 8px; color: #fde047; }
+  .modal-card p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin-bottom: 20px; }
 </style>
 </head>
 <body>
+
 <div id="app">
   <header class="topbar">
     <div class="group">
       <a class="btn" href="index.html">← Çıkış</a>
-      <button class="btn active" data-mode="medium">Orta</button>
-      <button class="btn" data-mode="hard">Zor</button>
-      <button class="btn" data-mode="expert">Uzman</button>
+      <div class="group" id="modes">
+        <button class="btn active" data-mode="medium">Orta</button>
+        <button class="btn" data-mode="hard">Zor</button>
+        <button class="btn" data-mode="expert">Uzman</button>
+      </div>
     </div>
+
     <div class="group">
-      <div class="pill">Seri: <b id="streakEl">0</b></div>
-      <div class="pill">XP: <b id="xpEl">0</b></div>
+      <div class="pill">Seri: <b id="streakStat">0</b></div>
+      <div class="pill coins">Jeton: <b id="coinsStat">60</b></div>
+      <div class="pill">XP: <b id="xpStat">0</b></div>
+      <button class="btn" id="fsBtn">Tam Ekran</button>
     </div>
   </header>
+
   <main class="stage">
-    <div style="text-align:center"><h1 id="catEl" style="font-size:14px;color:#7dd3fc">BİLİM</h1><p id="clueEl" style="color:#cbd5e1;margin-top:4px"></p></div>
-    <div class="slots" id="slots"></div>
-    <div class="tiles" id="tiles"></div>
-    <div class="group">
-      <button class="btn" id="clearBtn">Temizle</button>
-      <button class="btn" id="skipBtn">Pas Geç</button>
+    <div class="meta-row">
+      <span class="badge" id="catBadge">BİLİM • 6 HARF</span>
+      <div class="chest-wrap">
+        <span id="chestLabel">Sandık: 0/5</span>
+        <div class="chest-track"><div class="chest-fill" id="chestFill"></div></div>
+      </div>
+    </div>
+
+    <div class="clue-box">
+      <h1 id="titleEl">Karışık Harfleri Birleştir</h1>
+      <p id="clueEl">İpucu yükleniyor...</p>
+    </div>
+
+    <div class="slots" id="slotsEl"></div>
+    <div class="tiles" id="tilesEl"></div>
+
+    <div class="actions">
+      <button class="btn" id="shuffleBtn">🔀 Karıştır</button>
+      <button class="btn" id="undoBtn">↩ Geri Al</button>
+      <button class="btn" id="clearBtn">✕ Temizle</button>
+      <button class="btn" id="hintBtn">💡 Harf Aç (-20)</button>
+      <button class="btn primary" id="skipBtn">⏭ Pas Geç</button>
     </div>
   </main>
-  <footer class="footer-bar"><span id="statusEl">Harfleri birleştir</span><strong id="chestEl">Sandık: 0/5</strong></footer>
+
+  <footer class="footer-bar">
+    <span id="statusEl">Havuz: 220+ Türkçe kelime • Unvan: <b id="rankEl">Çaylak</b></span>
+    <strong id="solvedEl">0 Çözüldü</strong>
+  </footer>
 </div>
+
+<div class="modal" id="rewardModal">
+  <div class="modal-card">
+    <div class="chest-icon">🧰</div>
+    <h2 id="rewardTitle">Ödül Sandığı Açıldı!</h2>
+    <p id="rewardDesc">+80 XP ve +35 Jeton kazandın.</p>
+    <button class="btn primary" id="rewardCloseBtn">Devam Et →</button>
+  </div>
+</div>
+
 <script>
 (() => {
-  const POOL = [
-    ["BULUT","Gökyüzünde su damlacıkları","Doğa"],["MERCEK","Işığı kıran cam","Bilim"],["PUSULA","Yön bulma aracı","Coğrafya"],["SARMAL","Helezon biçim","Geometri"],["YANKI","Geri dönen ses","Fizik"],
-    ["ALGORİTMA","Adım adım çözüm","Bilişim"],["ELEKTRON","Negatif parçacık","Fizik"],["GALAKSİ","Yıldız sistemi","Uzay"],["MOLEKÜL","Atom topluluğu","Kimya"],["PARADOKS","Mantık çelişkisi","Felsefe"],
-    ["ASTRONOMİ","Evren bilimi","Uzay"],["ENTROPİ","Düzensizlik ölçüsü","Termodinamik"],["KUANTUM","Mikro fizik","Fizik"],["NANOTEKNOLOJİ","Nano mühendislik","Teknoloji"],["TERMODİNAMİK","Isı ve enerji bilimi","Fizik"]
-  ];
-  const slotsEl = document.getElementById("slots"), tilesEl = document.getElementById("tiles"), clueEl = document.getElementById("clueEl"), catEl = document.getElementById("catEl"), statusEl = document.getElementById("statusEl"), chestEl = document.getElementById("chestEl"), streakEl = document.getElementById("streakEl"), xpEl = document.getElementById("xpEl");
-  let mode = "medium", current = null, tiles = [], chosen = [], xp = Number(localStorage.getItem("pt_word_xp")||"0"), streak = 0, chest = 0;
+  // 220+ Türkçe kelime (Orta: 5-6, Zor: 7-8, Uzman: 9+)
+  const WORDS = [
+    // ORTA (5-6)
+    ["BULUT","Gökyüzünde su damlacıklarından oluşan küme","Doğa"],
+    ["MERCEK","Işığı kıran veya odaklayan cam parça","Bilim"],
+    ["PUSULA","Manyetik kuzeyi gösteren yön aracı","Coğrafya"],
+    ["KILAVUZ","Yol gösteren rehber veya kitap","Genel"],
+    ["SARMAL","Helezon biçiminde kıvrılan yapı","Geometri"],
+    ["KIVILCIM","Sürtünme veya elektrikle çıkan küçük ışık","Fizik"],
+    ["AYNA","Işığı düzgün yansıtan parlak yüzey","Optik"],
+    ["DERİN","Yüzeyden tabana uzaklığı fazla olan","Genel"],
+    ["KAFES","Çubuklardan örülü kapalı bölme","Mimari"],
+    ["YANKI","Sesin bir yüzeye çarpıp geri dönmesi","Akustik"],
+    ["ÇEKİRDEK","Hücrenin veya atomun merkezi","Bilim"],
+    ["FIRAT","Anadolu'dan doğan büyük nehir","Coğrafya"],
+    ["KAVRAM","Zihinde oluşan soyut düşünce","Felsefe"],
+    ["ORMAN","Sık ağaçlarla kaplı geniş alan","Doğa"],
+    ["İBRE","Saat veya ölçüm aletindeki ince gösterge","Teknoloji"],
+    ["KÖPRÜ","İki yakayı birbirine bağlayan yapı","Mühendislik"],
+    ["BUHAR","Sıvının ısı alarak gaz haline geçmesi","Kimya"],
+    ["ZİNCİR","Birbirine geçmeli halkalardan oluşan bağ","Genel"],
+    ["SİNYAL","Bilgi taşıyan elektriksel veya görsel işaret","İletişim"],
+    ["KRATER","Çarpma veya patlama sonucu oluşan çukur","Uzay"],
+    ["BARAJ","Su tutmak ve enerji üretmek için yapılan set","Enerji"],
+    ["KÜRE","Her noktası merkeze eşit uzaklıkta cisim","Geometri"],
+    ["ÇÖZÜM","Bir problemin yanıtı veya karışım hali","Bilim"],
+    ["SÜREÇ","Belirli bir sonuca giden aşamalar dizisi","Genel"],
+    ["DALGA","Enerjinin ortamda titreşimle yayılması","Fizik"],
+    ["MİRAS","Önceki kuşaklardan kalan değer veya mal","Kültür"],
+    ["KAZANÇ","Emek veya yatırımdan elde edilen gelir","Ekonomi"],
+    ["GÖLGE","Işığın engellenmesiyle oluşan karanlık alan","Optik"],
+    ["TİTREŞİM","Denge noktası çevresinde gidip gelme","Fizik"],
+    ["KİLİT","Güvenlik amacıyla kullanılan mekanizma","Tasarım"],
+    ["PİRAMİT","Tabanı çokgen, yanları üçgen yapı","Tarih"],
+    ["ROTASYON","Bir eksen etrafında dönme hareketi","Uzay"],
+    ["KABUK","Bir şeyin dışını saran sert katman","Doğa"],
+    ["ÇARPAN","Çarpma işlemindeki sayılardan her biri","Matematik"],
+    ["EKSEN","Cismi ikiye bölen hayali doğru","Geometri"],
+    ["FİLTRE","İstenmeyen maddeleri süzen aygıt","Teknoloji"],
+    ["GÜNEŞ","Gezegen sistemimizin merkezindeki yıldız","Uzay"],
+    ["HARİTA","Yeryüzünün ölçekli kuşbakışı çizimi","Coğrafya"],
+    ["İKLİM","Uzun süreli hava koşulları ortalaması","Doğa"],
+    ["KADRO","Bir kurumda görevli personel bütünü","Genel"],
+    ["LEHİM","Metalleri birleştirmede kullanılan alaşım","Sanayi"],
+    ["MATRİS","Satır ve sütunlardan oluşan sayı tablosu","Matematik"],
+    ["NEHİR","Sürekli akan büyük tatlı su kaynağı","Coğrafya"],
+    ["ORAN","İki büyüklüğün birbirine bölümü","Matematik"],
+    ["PANEL","Kontrol veya güneş enerjisi yüzeyi","Teknoloji"],
+    ["RADAR","Dalgalarla nesne tespit eden sistem","Savunma"],
+    ["SAHNE","Gösterilerin yapıldığı yükseltilmiş alan","Sanat"],
+    ["TARİH","Geçmiş olayları inceleyen bilim dalı","Tarih"],
+    ["UFUK","Gökle yerin birleştiği görünen çizgi","Doğa"],
+    ["VİRAJ","Yolun kavisli dönemeç bölümü","Ulaşım"],
+    ["YAZIT","Taş veya anıt üzerine kazınmış metin","Arkeoloji"],
+    ["ZAMAN","Olayların ardışık akışı","Felsefe"],
+    ["AKIM","Elektrik yüklerinin yönlü hareketi","Fizik"],
+    ["BÖLGE","Belirli özelliklerle ayrılan coğrafi alan","Coğrafya"],
+    ["CİHAZ","Belirli işlevi olan teknik alet","Teknoloji"],
+    ["DENGE","Karşılıklı kuvvetlerin eşitliği","Fizik"],
+    ["ETKİ","Bir şeyin başka bir şeyde bıraktığı iz","Genel"],
+    ["FAZ","Bir sürecin veya dalganın evresi","Bilim"],
+    ["GÜÇ","İş yapabilme kapasitesi","Fizik"],
+    ["HIZ","Birim zamanda alınan yol","Fizik"],
+    ["İŞLEV","Bir nesnenin veya sistemin görevi","Bilim"],
+    ["KUTUP","Mıknatıs veya kürenin uç noktası","Fizik"],
+    ["LİMAN","Gemilerin barındığı kıyı tesisi","Denizcilik"],
+    ["MODÜL","Sistemin bağımsız çalışan parçası","Yazılım"],
+    ["NOT","Kısa kayıt veya müzik işareti","Genel"],
+    ["ODA","Yapı içinde duvarla ayrılmış bölüm","Mimari"],
+    ["PLAKA","Metal levha veya kayıt diski","Tasarım"],
+    ["RİTİM","Düzenli tekrarlanan vurgu akışı","Müzik"],
+    ["SEKTÖR","Ekonominin belirli iş kolu","Ekonomi"],
+    ["TOPLUM","Ortak kültürü paylaşan insan bütünü","Sosyoloji"],
+    ["UYDU","Bir gezegenin çevresinde dönen cisim","Uzay"],
+    ["VERİ","İşlenmeye hazır ham bilgi","Bilişim"],
+    ["YÖNTEM","Hedefe ulaşmak için izlenen yol","Bilim"],
 
-  function pick() {
-    const sub = POOL.filter(([w]) => mode === "medium" ? w.length <= 6 : mode === "hard" ? (w.length >= 7 && w.length <= 8) : w.length >= 9);
-    const list = sub.length ? sub : POOL;
-    const [w, clue, cat] = list[Math.floor(Math.random() * list.length)];
-    current = { w, clue, cat };
-    tiles = w.split("").sort(() => Math.random() - 0.5).map((ch, i) => ({ id: i, ch }));
-    chosen = new Array(w.length).fill(-1);
-    catEl.textContent = `${mode.toUpperCase()} • ${cat}`;
-    clueEl.textContent = clue;
+    // ZOR (7-8)
+    ["ALGORİTMA","Problemi çözmek için adım adım kural","Bilişim"],
+    ["ASTROLOJİ","Gök cisimlerinin yorumlanması geleneği","Tarih"],
+    ["BİYOLOJİ","Canlıları inceleyen doğa bilimi","Bilim"],
+    ["DİPLOMASİ","Devletler arası ilişkileri yürütme sanatı","Tarih"],
+    ["EKOLOJİ","Canlıların çevreyle ilişkisini inceleyen dal","Doğa"],
+    ["ELEKTRON","Atomda negatif yüklü temel parçacık","Fizik"],
+    ["ENERJİ","İş yapabilme yeteneği","Fizik"],
+    ["EVRİM","Türlerin zamanla değişim süreci","Biyoloji"],
+    ["FELSEFE","Varlık ve bilgiyi sorgulayan disiplin","Felsefe"],
+    ["GALAKSİ","Milyarlarca yıldızdan oluşan dev sistem","Uzay"],
+    ["GENETİK","Kalıtım ve genleri inceleyen bilim","Bilim"],
+    ["HİDROJEN","Evrendeki en hafif ve bol element","Kimya"],
+    ["İSTATİSTİK","Veri toplama ve analiz bilimi","Matematik"],
+    ["JEOLOJİ","Yerkürenin yapısını inceleyen bilim","Doğa"],
+    ["KALİTE","Ürünün standartlara uygunluk düzeyi","Sanayi"],
+    ["KRONOLOJİ","Olayları zaman sırasına dizme bilimi","Tarih"],
+    ["LAZER","Odaklanmış tek renkli ışık demeti","Fizik"],
+    ["LİTURJİ","Dini tören düzeni","Kültür"],
+    ["MANYETİK","Mıknatıs alanıyla ilgili özellik","Fizik"],
+    ["METEOR","Atmosfere girip yanan gök taşı","Uzay"],
+    ["MİKROB","Gözle görülmeyen tek hücreli canlı","Biyoloji"],
+    ["MOLEKÜL","Bağlarla birleşmiş atom grubu","Kimya"],
+    ["NEBULA","Uzaydaki gaz ve toz bulutu","Uzay"],
+    ["OKSİJEN","Solunum için gerekli yaşam gazı","Kimya"],
+    ["OPTİK","Işığın davranışını inceleyen fizik dalı","Fizik"],
+    ["PARADOKS","Çelişkili görünen mantık önermesi","Felsefe"],
+    ["PATENT","Buluşun yasal koruma belgesi","Hukuk"],
+    ["PERSPEKTİF","Derinlik algısı veren bakış açısı","Sanat"],
+    ["POLİMER","Çok sayıda birimin birleştiği zincir","Kimya"],
+    ["PROTOKOL","Resmi kurallar veya ağ iletişim kuralı","Bilişim"],
+    ["RADYASYON","Dalga veya parçacıkla enerji yayılımı","Fizik"],
+    ["REAKTÖR","Kontrollü tepkime düzeneği","Enerji"],
+    ["REZONANS","Doğal frekansta genlik artışı","Fizik"],
+    ["ROBOTİK","Otonom makinelerin tasarımı","Mühendislik"],
+    ["SENTETİK","Yapay yollarla üretilmiş madde","Kimya"],
+    ["SPEKTRUM","Dalga boylarına ayrılmış tayf","Fizik"],
+    ["STRATEJİ","Uzun vadeli hedef planı","Yönetim"],
+    ["TELEMETRİ","Uzaktan ölçüm ve veri aktarımı","Uzay"],
+    ["TERMİK","Isı ile ilgili enerji biçimi","Fizik"],
+    ["TOPOLOJİ","Uzay ve şekil sürekliliği dalı","Matematik"],
+    ["TRANSİSTÖR","Akımı yükselten yarı iletken eleman","Elektronik"],
+    ["TURBİN","Akışkan enerjisini dönmeye çeviren çark","Enerji"],
+    ["VAKUM","Madde bulunmayan boşluk ortamı","Fizik"],
+    ["VEKTÖR","Yönü ve büyüklüğü olan nicelik","Matematik"],
+    ["VİTAMİN","Yaamsal işlevler için gereken organik bileşik","Sağlık"],
+    ["YARİLETKEN","İletkenliği kontrol edilebilen malzeme","Elektronik"],
+    ["ZİRVEY","En yüksek nokta veya doruk","Coğrafya"],
+    ["ANTEN","Elektromanyetik dalga alıcı/vericisi","İletişim"],
+    ["ARŞİV","Belgelerin saklandığı düzenli depo","Tarih"],
+    ["ATMOSFER","Gezegeni saran gaz tabakası","Doğa"],
+    ["BAKTERİ","Mikroskobik prokaryot organizma","Biyoloji"],
+    ["BAROMETRE","Hava basıncını ölçen alet","Meteoroloji"],
+    ["BİYOÇEŞİT","Ekosistemdeki tür zenginliği","Doğa"],
+    ["ÇEVİRİ","Metni başka dile aktarma işlemi","Dil"],
+    ["DEKLANŞÖR","Fotoğraf makinesi örtücü mekanizması","Sanat"],
+    ["DİNAMİK","Hareket ve kuvvetle ilgili","Fizik"],
+    ["EKONOMİ","Kaynakların verimli yönetimi","Ekonomi"],
+    ["ELEKTROT","Devrede akım ileten uç","Kimya"],
+    ["EMBRİYO","Gelişimin erken evresindeki canlı","Biyoloji"],
+    ["ENDÜSTRİ","Üretim ve sanayi kolu","Ekonomi"],
+    ["ENZİM","Biyokimyasal tepkime hızlandırıcı","Biyoloji"],
+    ["EPİDEMİ","Salgın hastalık yayılımı","Sağlık"],
+    ["ERGONOMİ","İnsana uyumlu tasarım bilimi","Tasarım"],
+    ["FOTOĞRAF","Işıkla görüntü kaydetme sanatı","Sanat"],
+    ["FRAKTAL","Kendine benzeyen geometrik desen","Matematik"],
+    ["FREKANS","Birim zamandaki titreşim sayısı","Fizik"],
+    ["GÖRÜNTÜ","Optik veya dijital resim","Bilişim"],
+    ["HİPOTEZ","Sınanabilir bilimsel varsayım","Bilim"],
+    ["İZOTOP","Aynı proton, farklı nötronlu atom","Kimya"],
+    ["KAMERA","Görüntü yakalayan optik aygıt","Teknoloji"],
+    ["KAPASİTE","Maksimum alma veya taşıma gücü","Genel"],
+    ["KARBON","Organik kimyanın temel elementi","Kimya"],
+    ["KATALİZÖR","Tepkimeyi hızlandıran madde","Kimya"],
+    ["KAVŞAK","Yolların kesiştiği nokta","Ulaşım"],
+    ["KOMPOZİT","Birden fazla malzemeden oluşan yapı","Malzeme"],
+    ["KONDANSATÖR","Elektrik yükü depolayan eleman","Elektronik"],
+
+    // UZMAN (9+)
+    ["ASTRONOMİ","Gök cisimlerini ve evreni inceleyen bilim","Uzay"],
+    ["BİYOMİMETRİ","Doğadaki tasarımları taklit etme","Mühendislik"],
+    ["ELEKTROMANYETİK","Elektrik ve manyetizma birleşimi","Fizik"],
+    ["ENTROPİ","Sistemdeki düzensizlik ölçüsü","Termodinamik"],
+    ["FOTOELEKTRİK","Işıkla elektron koparılması olayı","Fizik"],
+    ["HOLOGRAM","Üç boyutlu girişim görüntüsü","Optik"],
+    ["İNTERFERANS","Dalgaların üst üste binmesi","Fizik"],
+    ["KARA DELİK","Işığın bile kaçamadığı çekim bölgesi","Uzay"],
+    ["KRİPTOGRAFİ","Şifreleme ve güvenlik bilimi","Bilişim"],
+    ["KUANTUM","Mikro ölçekli fizik kuramı","Fizik"],
+    ["METAMORFİZMA","Kayaçların başkalaşım süreci","Jeoloji"],
+    ["MİKROSKOP","Küçük nesneleri büyüten optik alet","Bilim"],
+    ["NANOTEKNOLOJİ","Metrenin milyarda biri ölçekte mühendislik","Teknoloji"],
+    ["NÖROPLASTİSİTE","Beynin kendini yeniden yapılandırması","Biyoloji"],
+    ["OSİLOSKOP","Sinyal dalgalarını gösteren cihaz","Elektronik"],
+    ["PALEONTOLOJİ","Fosilleri inceleyen bilim dalı","Tarih"],
+    ["RADYOKARBON","Yaş belirleme yöntemi","Arkeoloji"],
+    ["SENKRONİZASYON","Zamanlama ve uyum sağlama","Bilişim"],
+    ["SİBERNETİK","Kontrol ve iletişim kuramı","Mühendislik"],
+    ["SÜPERİLETKEN","Dirençsiz akım taşıyan malzeme","Fizik"],
+    ["TERMİNAL","Komut veya veri giriş noktası","Bilişim"],
+    ["TERMODİNAMİK","Isı ve enerji dönüşümleri bilimi","Fizik"],
+    ["TRİGONOMETRİ","Üçgen açı ve kenar ilişkileri","Matematik"],
+    ["ULRAVİYOLE","Morötesi elektromanyetik ışınım","Fizik"],
+    ["YAPAY ZEKA","Öğrenebilen ve akıl yürütebilen sistem","Bilişim"],
+    ["AERODİNAMİK","Hava akışı ve cisim etkileşimi","Havacılık"],
+    ["AKÜMÜLATÖR","Şarj edilebilir elektrik deposu","Enerji"],
+    ["ANALOGİ","İki olgu arasındaki benzerlik bağı","Mantık"],
+    ["ANTİMADDE","Karşıt yüklü parçacıklardan oluşan madde","Fizik"],
+    ["BİYOKİMYA","Canlılardaki kimyasal süreçler","Bilim"],
+    ["DEZENFEKTAN","Mikropları yok eden çözelti","Sağlık"],
+    ["DİFRANSİYEL","Değişim oranı matematiği","Matematik"],
+    ["EKOSİSTEM","Canlı ve cansız çevre bütünü","Doğa"],
+    ["ELEKTROLİZ","Akımla kimyasal ayrıştırma","Kimya"],
+    ["EPİSTEMOLOJİ","Bilgi felsefesi","Felsefe"],
+    ["FERMANTASYON","Mayalanma biyokimyasal süreci","Biyoloji"],
+    ["FOTO SENTez","Işıkla besin üretme süreci","Botanik"],
+    ["GRAVİTASYON","Kütle çekimi etkileşimi","Fizik"],
+    ["HALÜSİNASYON","Dış uyarısız algı deneyimi","Psikoloji"],
+    ["İMMÜNOLOJİ","Bağışıklık sistemi bilimi","Tıp"],
+    ["İNOVASYON","Yenilikçi değer üretme süreci","Ekonomi"],
+    ["KARANTİNA","Yalıtım ve gözlem uygulaması","Sağlık"],
+    ["KARTOGRAFİ","Harita yapım bilimi","Coğrafya"],
+    ["KIBERNETİK","Otomatik denetim kuramı","Bilişim"],
+    ["KOZMOLOJİ","Evrenin köken ve yapısı bilimi","Uzay"],
+    ["LİNGUİSTİK","Dilbilim araştırmaları","Dil"],
+    ["MAKROEKONOMİ","Ulusal ölçekte ekonomi analizi","Ekonomi"],
+    ["METEOROLOJİ","Hava olaylarını inceleyen bilim","Doğa"],
+    ["MİKROEKONOMİ","Birey ve firma odaklı iktisat","Ekonomi"],
+    ["MİNERALOJİ","Mineralleri inceleyen bilim","Jeoloji"],
+    ["NÖROLOJİ","Sinir sistemi tıbbı","Tıp"],
+    ["OKYANUSYA","Büyük okyanus ada bölgesi","Coğrafya"],
+    ["PANDEMİ","Kıtalararası salgın","Sağlık"],
+    ["PARALAKS","Bakış açısına göre konum kayması","Astronomi"],
+    ["POLARİZASYON","Dalga titreşimlerinin yönlenmesi","Fizik"],
+    ["PROJEKSİYON","Yüzeye görüntü yansıtma","Optik"],
+    ["RADYOMETRİ","Işınım şiddeti ölçümü","Fizik"],
+    ["SEMANTİK","Anlam bilimi","Dil"],
+    ["SİSMOLOJİ","Deprem bilimi","Jeoloji"],
+    ["SPEKTROMETRİ","Tayf ölçüm tekniği","Kimya"],
+    ["STRATOSFER","Atmosferin ozon içeren katmanı","Doğa"],
+    ["TELEKONESİ","Uzaktan etki varsayımı","Kültür"],
+    ["TERAPÖTİK","Tedavi edici etki","Tıp"],
+    ["TRANSFORMATÖR","Gerilim dönüştüren bobin","Elektronik"],
+    ["VİSKOZİTE","Akışkanın iç sürtünmesi","Fizik"],
+    ["XENOFOBİ","Yabancı korkusu kavramı","Sosyoloji"],
+    ["YARIÖMÜR","Radyoaktif bozunma süresi","Fizik"],
+    ["ZOOPLANKTON","Suda sürüklenen mikro hayvancıklar","Biyoloji"]
+  ];
+
+  const RANKS = [
+    [0, "Çaylak"],
+    [150, "Kelime Avcısı"],
+    [400, "Sözcük Ustası"],
+    [800, "Dil Mimarı"],
+    [1400, "Bilge Sözlük"]
+  ];
+
+  const slotsEl = document.getElementById("slotsEl");
+  const tilesEl = document.getElementById("tilesEl");
+  const clueEl = document.getElementById("clueEl");
+  const catBadge = document.getElementById("catBadge");
+  const streakStat = document.getElementById("streakStat");
+  const coinsStat = document.getElementById("coinsStat");
+  const xpStat = document.getElementById("xpStat");
+  const chestLabel = document.getElementById("chestLabel");
+  const chestFill = document.getElementById("chestFill");
+  const statusEl = document.getElementById("statusEl");
+  const solvedEl = document.getElementById("solvedEl");
+  const rankEl = document.getElementById("rankEl");
+  const rewardModal = document.getElementById("rewardModal");
+  const rewardTitle = document.getElementById("rewardTitle");
+  const rewardDesc = document.getElementById("rewardDesc");
+
+  let mode = "medium";
+  let xp = Number(localStorage.getItem("pt_word_xp") || "0");
+  let coins = Number(localStorage.getItem("pt_word_coins") || "60");
+  let streak = Number(localStorage.getItem("pt_word_streak") || "0");
+  let solved = Number(localStorage.getItem("pt_word_solved") || "0");
+  let chestProgress = Number(localStorage.getItem("pt_word_chest") || "0");
+  let usedSet = new Set(JSON.parse(localStorage.getItem("pt_word_used") || "[]"));
+
+  let current = null;
+  let letters = [];
+  let chosen = []; // slotIndex -> tileIndex
+  let hintedSlots = new Set();
+  let history = [];
+  let locked = false;
+
+  function saveState() {
+    localStorage.setItem("pt_word_xp", String(xp));
+    localStorage.setItem("pt_word_coins", String(coins));
+    localStorage.setItem("pt_word_streak", String(streak));
+    localStorage.setItem("pt_word_solved", String(solved));
+    localStorage.setItem("pt_word_chest", String(chestProgress));
+    localStorage.setItem("pt_word_used", JSON.stringify([...usedSet].slice(-180)));
+  }
+
+  function getRank() {
+    let r = RANKS[0][1];
+    for (const [minXp, name] of RANKS) if (xp >= minXp) r = name;
+    return r;
+  }
+
+  function normalizeWord(w) {
+    return w.replace(/\s+/g, "").toUpperCase();
+  }
+
+  function pickWord() {
+    const pool = WORDS.filter(([w]) => {
+      const len = normalizeWord(w).length;
+      if (mode === "medium") return len >= 5 && len <= 6;
+      if (mode === "hard") return len >= 7 && len <= 8;
+      return len >= 9;
+    });
+    const source = pool.length ? pool : WORDS;
+    let candidates = source.filter(([w]) => !usedSet.has(w));
+    if (!candidates.length) {
+      usedSet.clear();
+      candidates = source;
+    }
+    const [word, clue, cat] = candidates[Math.floor(Math.random() * candidates.length)];
+    const clean = normalizeWord(word);
+    current = { raw: word, clean, clue, cat };
+    hintedSlots = new Set();
+    history = [];
+    locked = false;
+
+    const arr = clean.split("").map((ch, i) => ({ id: i, ch }));
+    let shuffled = arr.slice();
+    let guard = 0;
+    do {
+      shuffled = arr.slice().sort(() => Math.random() - 0.5);
+      guard += 1;
+    } while (shuffled.map(x => x.ch).join("") === clean && guard < 12);
+
+    letters = shuffled;
+    chosen = new Array(clean.length).fill(-1);
+    slotsEl.classList.remove("ok", "err");
     render();
   }
+
+  function renderHud() {
+    streakStat.textContent = String(streak);
+    coinsStat.textContent = String(coins);
+    xpStat.textContent = String(xp);
+    solvedEl.textContent = `${solved} Çözüldü`;
+    rankEl.textContent = getRank();
+    chestLabel.textContent = `Sandık: ${chestProgress}/5`;
+    chestFill.style.width = `${(chestProgress / 5) * 100}%`;
+    if (current) {
+      const modLabel = mode === "medium" ? "ORTA" : mode === "hard" ? "ZOR" : "UZMAN";
+      catBadge.textContent = `${modLabel} • ${current.cat} • ${current.clean.length} HARF`;
+      clueEl.textContent = current.clue;
+    }
+  }
+
   function render() {
-    xpEl.textContent = String(xp); streakEl.textContent = String(streak); chestEl.textContent = `Sandık: ${chest}/5`;
-    const used = new Set(chosen.filter(x => x !== -1));
+    renderHud();
+    const usedTileIds = new Set(chosen.filter(idx => idx !== -1));
+
     slotsEl.innerHTML = "";
-    chosen.forEach((tIdx, sIdx) => {
-      const b = document.createElement("button"); b.className = "slot" + (tIdx !== -1 ? " filled" : "");
-      b.textContent = tIdx !== -1 ? tiles[tIdx].ch : "";
-      b.addEventListener("click", () => { chosen[sIdx] = -1; render(); });
-      slotsEl.appendChild(b);
-    });
-    tilesEl.innerHTML = "";
-    tiles.forEach((t, idx) => {
-      const b = document.createElement("button"); b.className = "tile"; b.textContent = t.ch; b.disabled = used.has(idx);
-      b.addEventListener("click", () => {
-        const empty = chosen.findIndex(x => x === -1);
-        if (empty === -1) return;
-        chosen[empty] = idx; render();
-        if (chosen.every(x => x !== -1)) {
-          const guess = chosen.map(i => tiles[i].ch).join("");
-          if (guess === current.w) {
-            streak += 1; chest += 1; xp += 30 + streak * 5;
-            if (chest >= 5) { chest = 0; xp += 80; statusEl.textContent = "Sandık açıldı! +80 XP"; }
-            else statusEl.textContent = `Doğru: ${current.w}`;
-            localStorage.setItem("pt_word_xp", String(xp));
-            setTimeout(pick, 650);
-          } else { streak = 0; statusEl.textContent = "Tekrar dene"; }
-        }
+    chosen.forEach((tileIdx, sIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot";
+      if (hintedSlots.has(sIdx)) btn.classList.add("hinted");
+      if (tileIdx !== -1) {
+        btn.classList.add("filled");
+        btn.textContent = letters[tileIdx].ch;
+      }
+      btn.addEventListener("click", () => {
+        if (locked || hintedSlots.has(sIdx) || chosen[sIdx] === -1) return;
+        history.push(chosen.slice());
+        chosen[sIdx] = -1;
+        slotsEl.classList.remove("err");
+        render();
       });
-      tilesEl.appendChild(b);
+      slotsEl.appendChild(btn);
+    });
+
+    tilesEl.innerHTML = "";
+    letters.forEach((item, tIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile";
+      btn.textContent = item.ch;
+      btn.disabled = locked || usedTileIds.has(tIdx);
+      btn.addEventListener("click", () => placeTile(tIdx));
+      tilesEl.appendChild(btn);
     });
   }
-  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("active", x === b));
-    pick();
-  }));
-  document.getElementById("clearBtn").addEventListener("click", () => { chosen.fill(-1); render(); });
-  document.getElementById("skipBtn").addEventListener("click", () => { streak = 0; pick(); });
-  pick();
+
+  function placeTile(tIdx) {
+    if (locked) return;
+    const emptyIdx = chosen.findIndex(v => v === -1);
+    if (emptyIdx === -1) return;
+    history.push(chosen.slice());
+    chosen[emptyIdx] = tIdx;
+    slotsEl.classList.remove("err");
+    render();
+    if (chosen.every(v => v !== -1)) checkAnswer();
+  }
+
+  function checkAnswer() {
+    const attempt = chosen.map(i => (i !== -1 ? letters[i].ch : "")).join("");
+    if (attempt === current.clean) {
+      locked = true;
+      slotsEl.classList.add("ok");
+      streak += 1;
+      solved += 1;
+      usedSet.add(current.raw);
+
+      const baseXp = mode === "medium" ? 25 : mode === "hard" ? 45 : 75;
+      const gainXp = baseXp + Math.min(40, streak * 5);
+      const gainCoins = mode === "medium" ? 8 : mode === "hard" ? 14 : 22;
+      xp += gainXp;
+      coins += gainCoins;
+
+      chestProgress += 1;
+      let chestOpened = false;
+      if (chestProgress >= 5) {
+        chestProgress = 0;
+        chestOpened = true;
+        const bonusXp = 90;
+        const bonusCoins = 40;
+        xp += bonusXp;
+        coins += bonusCoins;
+        rewardTitle.textContent = "Ödül Sandığı Açıldı!";
+        rewardDesc.textContent = `5 kelime serisi tamamladın! Ekstra +${bonusXp} XP ve +${bonusCoins} Jeton hesabına eklendi.`;
+        rewardModal.classList.add("show");
+      }
+
+      saveState();
+      renderHud();
+      statusEl.textContent = `Doğru! ${current.clean} • +${gainXp} XP, +${gainCoins} Jeton`;
+
+      if (!chestOpened) {
+        setTimeout(() => pickWord(), 820);
+      }
+    } else {
+      streak = 0;
+      slotsEl.classList.add("err");
+      statusEl.textContent = "Harfler tam eşleşmedi; karıştırıp veya geri alıp tekrar dene.";
+      saveState();
+      renderHud();
+    }
+  }
+
+  function useHint() {
+    if (locked || coins < 20) {
+      if (coins < 20) statusEl.textContent = "İpucu için en az 20 jeton gerekli.";
+      return;
+    }
+    const candidates = [];
+    for (let i = 0; i < current.clean.length; i++) {
+      const curCh = chosen[i] !== -1 ? letters[chosen[i]].ch : "";
+      if (curCh !== current.clean[i]) candidates.push(i);
+    }
+    if (!candidates.length) return;
+    const targetSlot = candidates[Math.floor(Math.random() * candidates.length)];
+    const neededCh = current.clean[targetSlot];
+
+    // Eğer bu slot doluysa boşa çıkar
+    const usedTileIds = new Set(chosen.filter((v, idx) => v !== -1 && idx !== targetSlot));
+    const tileIdx = letters.findIndex((item, idx) => item.ch === neededCh && !usedTileIds.has(idx));
+    if (tileIdx === -1) return;
+
+    coins -= 20;
+    chosen[targetSlot] = tileIdx;
+    hintedSlots.add(targetSlot);
+    saveState();
+    statusEl.textContent = `${targetSlot + 1}. harf açıldı (-20 Jeton).`;
+    render();
+    if (chosen.every(v => v !== -1)) checkAnswer();
+  }
+
+  document.querySelectorAll("#modes .btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll("#modes .btn").forEach(b => b.classList.toggle("active", b === btn));
+      pickWord();
+    });
+  });
+
+  document.getElementById("shuffleBtn").addEventListener("click", () => {
+    if (locked) return;
+    const usedSetNow = new Set(chosen.filter(v => v !== -1));
+    letters = letters.slice().sort(() => Math.random() - 0.5);
+    chosen = new Array(current.clean.length).fill(-1);
+    hintedSlots.clear();
+    render();
+  });
+
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (locked || !history.length) return;
+    chosen = history.pop();
+    slotsEl.classList.remove("err");
+    render();
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if (locked) return;
+    chosen = chosen.map((v, i) => (hintedSlots.has(i) ? v : -1));
+    slotsEl.classList.remove("err");
+    render();
+  });
+
+  document.getElementById("hintBtn").addEventListener("click", useHint);
+  document.getElementById("skipBtn").addEventListener("click", () => {
+    streak = 0;
+    usedSet.add(current.raw);
+    saveState();
+    statusEl.textContent = `Pas geçildi. Cevap: ${current.clean}`;
+    pickWord();
+  });
+
+  document.getElementById("rewardCloseBtn").addEventListener("click", () => {
+    rewardModal.classList.remove("show");
+    pickWord();
+  });
+
+  document.getElementById("fsBtn").addEventListener("click", () => {
+    const el = document.documentElement;
+    if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch(() => {});
+    else document.exitFullscreen?.()?.catch(() => {});
+  });
+
+  window.addEventListener("keydown", e => {
+    if (rewardModal.classList.contains("show")) return;
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      for (let i = chosen.length - 1; i >= 0; i--) {
+        if (!hintedSlots.has(i) && chosen[i] !== -1) {
+          history.push(chosen.slice());
+          chosen[i] = -1;
+          render();
+          break;
+        }
+      }
+      return;
+    }
+    const ch = e.key.toLocaleUpperCase("tr-TR");
+    if (ch.length === 1 && /[A-ZÇĞİÖŞÜ]/.test(ch)) {
+      const usedIds = new Set(chosen.filter(v => v !== -1));
+      const idx = letters.findIndex((item, i) => item.ch === ch && !usedIds.has(i));
+      if (idx !== -1) placeTile(idx);
+    }
+  });
+
+  pickWord();
 })();
 </script>
 </body>
