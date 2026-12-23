@@ -5,530 +5,355 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>PlayTroop – Hafıza Kartları</title>
 <style>
-  :root {
-    --bg-a: #0a1022;
-    --bg-b: #131f3d;
-    --card-surface: rgba(255, 255, 255, 0.06);
-    --card-border: rgba(255, 255, 255, 0.14);
-    --accent: #38bdf8;
-    --accent-2: #a855f7;
-    --ok: #22c55e;
-    --gold: #fbbf24;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --cols: 3;
-    --gap: clamp(6px, 1.1vmin, 14px);
-  }
+:root{--bg-a:#090d1b;--bg-b:#111b32;--surface:rgba(255,255,255,.055);--border:rgba(255,255,255,.12);--accent:#38bdf8;--accent2:#a855f7;--ok:#22c55e;--gold:#fbbf24;--text:#f8fafc;--muted:#9aa9c0;--cols:3;--gap:clamp(3px,.8vmin,9px)}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;background:radial-gradient(circle at 18% 12%,rgba(56,189,248,.15),transparent 42%),radial-gradient(circle at 85% 82%,rgba(168,85,247,.14),transparent 44%),linear-gradient(155deg,var(--bg-a),var(--bg-b));color:var(--text);font-family:Outfit,"DM Sans",system-ui,sans-serif}
+body{overflow-x:hidden}
+#screen{width:100%;min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(5px,1vmin,10px);padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body.focus-mode{overflow:hidden;overscroll-behavior:none}
+body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100dvh;min-height:0;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:clamp(3px,1vw,10px);flex-wrap:nowrap;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:5px 7px;backdrop-filter:blur(14px)}
+.topbar-left,.stats{display:flex;align-items:center;gap:clamp(3px,.8vw,8px);min-width:0;flex-wrap:nowrap}
+.btn{appearance:none;border:1px solid var(--border);background:rgba(15,23,42,.82);color:var(--text);border-radius:9px;padding:6px clamp(6px,1.5vw,11px);font-size:clamp(10px,2.7vw,12px);font-weight:800;white-space:nowrap;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px}
+.btn:active{transform:scale(.96)}.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.stats{font-size:clamp(9px,2.5vw,12px);font-weight:800;font-variant-numeric:tabular-nums}
+.stat-pill{background:rgba(2,6,23,.52);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:5px clamp(4px,1vw,8px);white-space:nowrap}
+.stat-pill b{color:var(--gold)}
+#fsBtn{background:linear-gradient(135deg,#0e7490,#6d28d9);border-color:transparent}
+.mode-strip{display:flex;align-items:center;justify-content:center;gap:5px;min-height:29px}
+.lvl-btn{padding:5px clamp(9px,2.5vw,15px);border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.045);color:var(--muted);font-size:11px;font-weight:900;cursor:pointer}
+.lvl-btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:#fff}
+.board-wrap{min-height:0;min-width:0;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+.board{width:min(100%,var(--board-max,100%));height:auto;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--cols),minmax(0,1fr));gap:var(--gap)}
+.card{position:relative;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1/1;background:transparent;border:0;padding:0;perspective:1100px;cursor:pointer;touch-action:manipulation;isolation:isolate;--shine-x:50%;--shine-y:30%;--tone:#38bdf8}
+.card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.85,.25,1.22);will-change:transform}
+.card.flipped .card-inner,.card.matched .card-inner,.card.anchor .card-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:clamp(4px,1.1vmin,13px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.front{background:radial-gradient(circle at var(--shine-x) var(--shine-y),rgba(125,211,252,.28),transparent 48%),linear-gradient(145deg,rgba(34,55,91,.88),rgba(7,13,29,.96));border:1px solid rgba(210,235,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 22px rgba(0,0,0,.28),0 5px 14px rgba(0,0,0,.25);backdrop-filter:blur(9px)}
+.front:before{content:"";position:absolute;inset:4px;border-radius:inherit;border:1px solid rgba(255,255,255,.07);background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 35%,rgba(255,255,255,.025));pointer-events:none}
+.front:after{content:"✧";font-size:clamp(11px,2.8vmin,25px);color:rgba(220,241,255,.7);text-shadow:0 0 12px rgba(125,211,252,.65)}
+.back{transform:rotateY(180deg);padding:11%;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.95),transparent 48%),linear-gradient(155deg,#f8fbff,#dbe6f4);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -5px 12px rgba(15,23,42,.12),0 5px 13px rgba(0,0,0,.25)}
+.back:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);border-radius:inherit;pointer-events:none}
+.back svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(15,23,42,.24))}
+.category-0{--tone:#fb7185}.category-1{--tone:#f59e0b}.category-2{--tone:#34d399}.category-3{--tone:#38bdf8}.category-4{--tone:#a78bfa}.category-5{--tone:#f472b6}
+.category-0 .back{background:linear-gradient(150deg,#fff1f2,#fecdd3)}.category-1 .back{background:linear-gradient(150deg,#fffbeb,#fde68a)}.category-2 .back{background:linear-gradient(150deg,#ecfdf5,#a7f3d0)}.category-3 .back{background:linear-gradient(150deg,#eff6ff,#bfdbfe)}.category-4 .back{background:linear-gradient(150deg,#f5f3ff,#ddd6fe)}.category-5 .back{background:linear-gradient(150deg,#fdf2f8,#fbcfe8)}
+.card.matched .back{border-color:#22c55e;box-shadow:inset 0 0 16px rgba(34,197,94,.2),0 0 0 2px rgba(34,197,94,.42),0 0 18px rgba(34,197,94,.22)}
+.card.match-pop{animation:match-pop .42s cubic-bezier(.2,1.4,.4,1)}
+@keyframes match-pop{0%{scale:1}45%{scale:1.12}100%{scale:1}}
+.card.anchor{--tone:#fbbf24}
+.card.anchor .back{background:radial-gradient(circle at 50% 45%,#fff8d6,#fbbf24 145%);border:1px solid #fff0a6;box-shadow:inset 0 0 20px rgba(255,255,255,.75),0 0 10px rgba(251,191,36,.65),0 0 28px rgba(245,158,11,.48)}
+.card.anchor .back:after{content:"BONUS";position:absolute;bottom:8%;font-size:clamp(6px,1.1vmin,10px);font-weight:1000;letter-spacing:.16em;color:#854d0e;text-shadow:0 1px rgba(255,255,255,.7)}
+.card.anchor .back svg{filter:drop-shadow(0 0 8px rgba(255,255,255,.9))}
+.card.anchor .card-inner{animation:golden-glow 2.2s ease-in-out infinite}
+@keyframes golden-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(251,191,36,.3))}50%{filter:drop-shadow(0 0 10px rgba(251,191,36,.85))}}
+.card.wrong .back{border-color:#fb7185;box-shadow:inset 0 0 16px rgba(239,68,68,.25),0 0 0 2px rgba(239,68,68,.65),0 0 16px rgba(239,68,68,.35)}
+.card.wrong .card-inner{animation:shake .38s ease}
+@keyframes shake{0%,100%{translate:0 0}20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}
+.confetti-piece{position:fixed;z-index:120;width:6px;height:9px;border-radius:2px;pointer-events:none;animation:confetti-burst .72s ease-out forwards}
+@keyframes confetti-burst{0%{opacity:1;translate:0 0;rotate:0deg;scale:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--rot);scale:.35}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.card-inner{transition:none}.confetti-piece{display:none}}
+.footer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px;padding:4px 9px;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:9px;font-size:clamp(9px,2.5vw,11px);color:var(--muted);line-height:1.2}
+.footer-bar #statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.footer-bar strong{color:#fff;white-space:nowrap;font-size:11px}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.8);backdrop-filter:blur(8px);display:none;place-items:center;z-index:100;padding:16px}
+.modal.show{display:grid}.modal-card{width:min(420px,100%);background:linear-gradient(165deg,#17233f,#0c1324);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.modal-card h2{font-size:24px;margin-bottom:8px}.modal-card p{color:var(--muted);margin-bottom:18px;line-height:1.5}.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:370px){.topbar{padding:4px}.btn{padding:5px 5px;font-size:10px;min-height:28px}.stats{gap:3px}.stat-pill{padding:4px 4px}.topbar-left{gap:3px}}
+@media(orientation:landscape) and (max-height:500px){#screen{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}.topbar{padding:3px 6px}.btn{min-height:25px;padding-top:3px;padding-bottom:3px}.mode-strip{min-height:24px}.lvl-btn{padding-top:3px;padding-bottom:3px}.footer-bar{min-height:22px;padding:2px 8px}}
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+#levelIntro{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:rgba(2,6,23,.78);backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+#levelIntro.show{opacity:1;visibility:visible}
+.intro-card{width:min(390px,100%);padding:28px 22px;border:1px solid rgba(125,211,252,.32);border-radius:22px;text-align:center;background:linear-gradient(145deg,rgba(24,42,75,.98),rgba(9,15,31,.98));box-shadow:0 25px 80px rgba(0,0,0,.55),0 0 38px rgba(56,189,248,.12);animation:intro-rise .35s cubic-bezier(.2,.9,.25,1.2)}
+.intro-kicker{font-size:10px;font-weight:1000;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase}
+.intro-card h2{font-size:clamp(25px,7vw,34px);margin:9px 0 6px}
+.intro-grid{font-size:17px;font-weight:900;color:#fbbf24;margin-bottom:7px}
+.intro-target{font-size:12px;color:#b7c6dc}
+.intro-count{margin:18px auto 0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(125,211,252,.35);color:#7dd3fc;font-weight:1000;background:rgba(56,189,248,.1)}
+@keyframes intro-rise{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.win-stars{font-size:30px;letter-spacing:5px;color:#fbbf24;margin:2px 0 12px;text-shadow:0 0 18px rgba(251,191,36,.3)}
+.win-records{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:-5px 0 16px}
+.win-records span{font-size:11px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;color:#dbeafe;background:rgba(255,255,255,.05)}
+#nextLvlBtn:disabled{opacity:.45;cursor:not-allowed}
 
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.18), transparent 42%),
-      radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.18), transparent 45%),
-      linear-gradient(160deg, var(--bg-a), var(--bg-b));
-    color: var(--text);
-    font-family: "Outfit", "DM Sans", system-ui, -apple-system, sans-serif;
-  }
 
-  #screen {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: clamp(8px, 1.4vmin, 16px);
-    padding:
-      max(10px, env(safe-area-inset-top))
-      max(12px, env(safe-area-inset-right))
-      max(12px, env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
-  }
+/* Final polish: touch, focus and keyboard accessibility */
+html,body,#screen,.topbar,.mode-strip,.footer-bar,.modal,.intro-card{ -webkit-user-select:none;user-select:none; }
+button,a{touch-action:manipulation;-webkit-touch-callout:none}
+button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+.card:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;z-index:2}
+#soundBtn[aria-pressed="false"]{opacity:.68}
+@media(hover:none){.card{touch-action:manipulation}}
 
-  /* ÜST BAR */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    background: var(--card-surface);
-    border: 1px solid var(--card-border);
-    border-radius: 16px;
-    padding: 8px 12px;
-    backdrop-filter: blur(12px);
-  }
-
-  .brand-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .btn {
-    appearance: none;
-    border: 1px solid var(--card-border);
-    background: rgba(15, 23, 42, 0.78);
-    color: var(--text);
-    border-radius: 11px;
-    padding: 7px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn:hover { border-color: rgba(255, 255, 255, 0.35); }
-  .btn:active { transform: scale(0.96); }
-  .btn.primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border-color: transparent;
-    color: #fff;
-  }
-
-  .levels {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .lvl-btn {
-    padding: 6px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--card-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .lvl-btn.active {
-    background: rgba(56, 189, 248, 0.2);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .stats {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .stat-pill {
-    background: rgba(2, 6, 23, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 6px 10px;
-  }
-  .stat-pill b { color: var(--gold); }
-
-  /* OYUN SAHNESİ */
-  .board-wrap {
-    min-height: 0;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-  }
-
-  .board {
-    width: min(100%, calc(var(--board-max) * 1px));
-    height: min(100%, calc(var(--board-max) * 1px));
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--gap);
-  }
-
-  .card {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    background: transparent;
-    border: 0;
-    padding: 0;
-    perspective: 900px;
-    cursor: pointer;
-  }
-
-  .card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
-    transform-style: preserve-3d;
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .card.flipped .card-inner,
-  .card.matched .card-inner,
-  .card.anchor .card-inner {
-    transform: rotateY(180deg);
-  }
-
-  .face {
-    position: absolute;
-    inset: 0;
-    border-radius: clamp(8px, 1.5vmin, 16px);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
-
-  .front {
-    background:
-      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), transparent 55%),
-      linear-gradient(155deg, #1e2d4f, #0d1528);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  }
-  .front::after {
-    content: "✦";
-    font-size: clamp(14px, 3vmin, 28px);
-    color: rgba(226, 232, 240, 0.55);
-  }
-
-  .back {
-    transform: rotateY(180deg);
-    background: linear-gradient(160deg, #f8fafc, #e2e8f0);
-    border: 1.5px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    padding: 12%;
-  }
-
-  .back svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));
-  }
-
-  .card.matched .back {
-    background: linear-gradient(160deg, #dcfce7, #bbf7d0);
-    border-color: var(--ok);
-    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45);
-  }
-
-  .card.anchor .back {
-    background: linear-gradient(160deg, #fef3c7, #fde68a);
-    border-color: var(--gold);
-  }
-
-  .card.wrong .card-inner {
-    animation: shake 0.28s ease;
-  }
-  @keyframes shake {
-    0%, 100% { transform: rotateY(180deg) translateX(0); }
-    30% { transform: rotateY(180deg) translateX(-5px); }
-    70% { transform: rotateY(180deg) translateX(5px); }
-  }
-
-  /* ALT DURUM */
-  .footer-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--card-surface);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 8px 14px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .footer-bar strong { color: #fff; }
-
-  /* SEÇİLEMEZ / MODAL */
-  .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.78);
-    backdrop-filter: blur(8px);
-    display: none;
-    place-items: center;
-    z-index: 50;
-    padding: 18px;
-  }
-  .modal.show { display: grid; }
-  .modal-card {
-    width: min(420px, 100%);
-    background: linear-gradient(165deg, #17233f, #0c1324);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 22px;
-    padding: 26px;
-    text-align: center;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  }
-  .modal-card h2 { font-size: 26px; margin-bottom: 8px; }
-  .modal-card p { color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
-  .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
 <div id="screen">
-  <header class="topbar">
-    <div class="brand-left">
-      <a class="btn" href="index.html">← Çıkış</a>
-      <div class="levels" id="levels">
-        <button class="lvl-btn active" data-lvl="0">3×3</button>
-        <button class="lvl-btn" data-lvl="1">4×4</button>
-        <button class="lvl-btn" data-lvl="2">5×5</button>
-        <button class="lvl-btn" data-lvl="3">8×8</button>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat-pill">Eş: <b id="pairsStat">0/0</b></div>
-      <div class="stat-pill">Hamle: <b id="movesStat">0</b></div>
-      <div class="stat-pill">Süre: <b id="timeStat">0s</b></div>
-      <button class="btn" id="restartBtn">Yenile</button>
-      <button class="btn" id="fsBtn">Tam Ekran</button>
-    </div>
-  </header>
-
-  <main class="board-wrap" id="boardWrap">
-    <div class="board" id="board"></div>
-  </main>
-
-  <footer class="footer-bar">
-    <span id="statusText">Seviye 1 (3×3): Tüm çiftleri bul, sıradaki seviyeye geç.</span>
-    <strong id="xpGain">+0 XP</strong>
-  </footer>
+<header class="topbar">
+  <div class="topbar-left"><a class="btn" href="index.html" aria-label="Oyundan çık">← Çıkış</a></div>
+  <div class="stats">
+    <div class="stat-pill">Eş <b id="pairsStat">0/0</b></div>
+    <div class="stat-pill">Hamle <b id="movesStat">0</b></div>
+    <div class="stat-pill">Süre <b id="timeStat">0s</b></div>
+    <button class="btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sesleri kapat">♫ Ses Açık</button>
+    <button class="btn" id="restartBtn" type="button">↻ Yenile</button>
+    <button class="btn" id="fsBtn" type="button" aria-pressed="false">⛶ Tam Ekran</button>
+  </div>
+</header>
+<nav class="mode-strip" id="levels" aria-label="Izgara boyutu">
+  <span style="font-size:10px;font-weight:900;color:var(--muted);margin-right:3px">SERBEST MOD</span>
+  <button class="lvl-btn active" data-lvl="0" type="button">3×3</button>
+  <button class="lvl-btn" data-lvl="1" type="button">4×4</button>
+  <button class="lvl-btn" data-lvl="2" type="button">5×5</button>
+  <button class="lvl-btn" data-lvl="3" type="button">8×8</button>
+</nav>
+<main class="board-wrap" id="boardWrap"><div class="board" id="board"></div></main>
+<footer class="footer-bar"><span id="statusText">Tüm çiftleri bul.</span><strong id="xpGain">Toplam: 0 XP</strong></footer>
 </div>
-
 <div class="modal" id="winModal">
-  <div class="modal-card">
-    <h2 id="winTitle">Seviye Tamamlandı!</h2>
-    <p id="winDesc">Harika hafıza.</p>
-    <div class="modal-actions">
-      <button class="btn primary" id="nextLvlBtn">Sonraki Seviye →</button>
-      <button class="btn" id="replayBtn">Tekrar Oyna</button>
-    </div>
+  <div class="modal-card"><h2 id="winTitle">Seviye Tamamlandı!</h2><div class="win-stars" id="winStars">★★★</div><p id="winDesc">Harika hafıza.</p><div class="win-records" id="winRecords"></div>
+    <div class="modal-actions"><button class="btn primary" id="nextLvlBtn" type="button">Sonraki Seviye →</button><button class="btn" id="replayBtn" type="button">Tekrar Oyna</button></div>
   </div>
 </div>
+<div id="levelIntro" aria-live="polite"><div class="intro-card"><div class="intro-kicker">PLAYTROOP • HAFIZA</div><h2 id="introTitle">Seviye 1</h2><div class="intro-grid" id="introGrid">3×3 Izgara</div><div class="intro-target" id="introTarget">Hedef süre: 25 saniye</div><div class="intro-count">GO</div></div></div>
 
 <script>
 (() => {
-  const LEVELS = [
-    { size: 3, pairs: 4, hasAnchor: true,  xp: 25,  label: "3×3" },
-    { size: 4, pairs: 8, hasAnchor: false, xp: 45,  label: "4×4" },
-    { size: 5, pairs: 12, hasAnchor: true, xp: 75,  label: "5×5" },
-    { size: 8, pairs: 32, hasAnchor: false, xp: 150, label: "8×8" }
+  const STORAGE = { xp:"pt_mem_xp", highest:"pt_mem_highest", best:"pt_mem_best_time" };
+  const PALETTE = ["#ef4444","#f97316","#eab308","#22c55e","#10b981","#06b6d4","#3b82f6","#6366f1","#8b5cf6","#ec4899","#f43f5e","#14b8a6","#84cc16","#d946ef","#0ea5e9","#f59e0b","#dc2626","#ea580c","#ca8a04","#16a34a","#059669","#0891b2","#2563eb","#4f46e5","#7c3aed","#db2777","#e11d48","#0d9488","#65a30d","#c026d3","#0284c7","#d97706"];
+  const CATEGORY_COLORS = ["#fb7185","#f59e0b","#34d399","#38bdf8","#a78bfa","#f472b6"];
+  function progressionConfig(level) {
+    if (level <= 2) return {size:3,pairs:4,hasAnchor:true,xp:24,label:"3×3"};
+    if (level <= 4) return {size:4,pairs:8,hasAnchor:false,xp:38,label:"4×4"};
+    if (level <= 6) return {size:5,pairs:12,hasAnchor:true,xp:55,label:"5×5"};
+    if (level <= 8) return {size:6,pairs:18,hasAnchor:false,xp:78,label:"6×6"};
+    return {size:8,pairs:32,hasAnchor:false,xp:120,label:"8×8"};
+  }
+  const FREE_LEVELS = [
+    {size:3,pairs:4,hasAnchor:true,xp:24,label:"3×3"},
+    {size:4,pairs:8,hasAnchor:false,xp:38,label:"4×4"},
+    {size:5,pairs:12,hasAnchor:true,xp:55,label:"5×5"},
+    {size:8,pairs:32,hasAnchor:false,xp:120,label:"8×8"}
   ];
-
-  const PALETTE = [
-    "#ef4444", "#f97316", "#eab308", "#22c55e", "#10b981", "#06b6d4", "#3b82f6", "#6366f1",
-    "#8b5cf6", "#ec4899", "#f43f5e", "#14b8a6", "#84cc16", "#d946ef", "#0ea5e9", "#f59e0b",
-    "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#059669", "#0891b2", "#2563eb", "#4f46e5",
-    "#7c3aed", "#db2777", "#e11d48", "#0d9488", "#65a30d", "#c026d3", "#0284c7", "#d97706"
-  ];
-
+  function targetSeconds(cfg) {
+    return ({3:35,4:75,5:125,6:190,8:360})[cfg.size] || 360;
+  }
   function makeSvg(index) {
-    const color = PALETTE[index % PALETTE.length];
-    const shape = index % 8;
-    const shapes = [
-      `<circle cx="50" cy="50" r="30" fill="${color}"/><circle cx="50" cy="50" r="11" fill="#ffffff"/>`,
-      `<rect x="22" y="22" width="56" height="56" rx="14" fill="${color}"/><circle cx="50" cy="50" r="12" fill="#ffffff"/>`,
-      `<polygon points="50,16 84,80 16,80" fill="${color}"/><circle cx="50" cy="58" r="9" fill="#ffffff"/>`,
-      `<polygon points="50,14 61,38 87,38 66,54 74,80 50,65 26,80 34,54 13,38 39,38" fill="${color}"/>`,
-      `<polygon points="50,16 82,50 50,84 18,50" fill="${color}"/><circle cx="50" cy="50" r="10" fill="#ffffff"/>`,
-      `<polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="${color}"/><rect x="38" y="38" width="24" height="24" rx="5" fill="#ffffff"/>`,
-      `<path d="M50 82 C20 62 16 34 34 24 C44 18 50 28 50 32 C50 28 56 18 66 24 C84 34 80 62 50 82 Z" fill="${color}"/>`,
-      `<circle cx="36" cy="50" r="18" fill="${color}"/><circle cx="64" cy="50" r="18" fill="${color}" opacity="0.82"/>`
+    const color=CATEGORY_COLORS[Math.floor(index/6)%CATEGORY_COLORS.length], shape=index%8;
+    const shapes=[
+      '<circle cx="50" cy="50" r="31" fill="url(#g)"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#fff"/>',
+      '<rect x="19" y="19" width="62" height="62" rx="18" fill="url(#g)"/><path d="M34 51l11 11 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<path d="M50 13L88 82H12Z" fill="url(#g)"/><path d="M50 36v22m0 9v1" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+      '<path d="M50 10l12 27 29 2-22 19 7 29-26-16-26 16 7-29L9 39l29-2z" fill="url(#g)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>',
+      '<path d="M50 12l38 38-38 38-38-38z" fill="url(#g)"/><circle cx="50" cy="50" r="13" fill="none" stroke="#fff" stroke-width="6"/>',
+      '<path d="M50 12l34 19v38L50 88 16 69V31z" fill="url(#g)"/><path d="M34 50h32M50 34v32" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+      '<path d="M50 83C18 62 13 38 29 25c12-10 21 0 21 8 0-8 9-18 21-8 16 13 11 37-21 58z" fill="url(#g)"/><path d="M34 49l11 11 22-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+      '<circle cx="36" cy="50" r="23" fill="url(#g)"/><circle cx="64" cy="50" r="23" fill="url(#g)" opacity=".8"/><path d="M34 50h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
     ];
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${shapes[shape]}</svg>`;
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity=".72"/></linearGradient></defs><circle cx="50" cy="50" r="43" fill="'+color+'" opacity=".12"/><circle cx="50" cy="50" r="39" fill="none" stroke="'+color+'" stroke-opacity=".28" stroke-width="2"/>'+shapes[shape]+'</svg>';
   }
-
-  const screen = document.getElementById("screen");
-  const boardWrap = document.getElementById("boardWrap");
-  const board = document.getElementById("board");
-  const pairsStat = document.getElementById("pairsStat");
-  const movesStat = document.getElementById("movesStat");
-  const timeStat = document.getElementById("timeStat");
-  const statusText = document.getElementById("statusText");
-  const xpGain = document.getElementById("xpGain");
-  const winModal = document.getElementById("winModal");
-  const winTitle = document.getElementById("winTitle");
-  const winDesc = document.getElementById("winDesc");
-  const nextLvlBtn = document.getElementById("nextLvlBtn");
-
-  let lvlIndex = 0;
-  let first = null;
-  let lock = false;
-  let moves = 0;
-  let matchedPairs = 0;
-  let totalPairs = 0;
-  let seconds = 0;
-  let timerId = null;
-  let totalXp = Number(localStorage.getItem("pt_mem_xp") || "0");
-
-  function shuffle(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
+  function makeBonusSvg() {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bonusGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7bf"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M50 5l10 27 29-9-16 25 22 18-30 1-15 28-11-28-30-1 22-18L15 23l29 9z" fill="url(#bonusGold)" stroke="#fff4bd" stroke-width="3"/><path d="M55 24L39 53h13l-7 23 22-34H54z" fill="#fff" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/></svg>';
   }
-
-  function resizeBoard() {
-    const lvl = LEVELS[lvlIndex];
-    const rect = boardWrap.getBoundingClientRect();
-    const maxPx = Math.max(180, Math.floor(Math.min(rect.width, rect.height)));
-    board.style.setProperty("--cols", lvl.size);
-    board.style.setProperty("--board-max", maxPx);
+  function burstConfetti(cards) {
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    cards.forEach(card=>{
+      const r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      for(let i=0;i<9;i++){
+        const bit=document.createElement("i");bit.className="confetti-piece";
+        const a=Math.PI*2*i/9+Math.random()*.35,d=24+Math.random()*40;
+        bit.style.left=cx+"px";bit.style.top=cy+"px";
+        bit.style.background=CATEGORY_COLORS[Math.floor(Math.random()*CATEGORY_COLORS.length)];
+        bit.style.setProperty("--dx",Math.cos(a)*d+"px");bit.style.setProperty("--dy",Math.sin(a)*d+"px");
+        bit.style.setProperty("--rot",(Math.random()*500-250)+"deg");document.body.appendChild(bit);
+        setTimeout(()=>bit.remove(),800);
+      }
+    });
   }
-
-  function startLevel(idx) {
-    lvlIndex = idx;
-    const lvl = LEVELS[lvlIndex];
-    clearInterval(timerId);
-    winModal.classList.remove("show");
-
-    document.querySelectorAll(".lvl-btn").forEach((b, i) => b.classList.toggle("active", i === lvlIndex));
-
-    first = null;
-    lock = false;
-    moves = 0;
-    matchedPairs = 0;
-    totalPairs = lvl.pairs;
-    seconds = 0;
-
-    pairsStat.textContent = `0/${totalPairs}`;
-    movesStat.textContent = "0";
-    timeStat.textContent = "0s";
-    xpGain.textContent = `Toplam: ${totalXp} XP`;
-    statusText.innerHTML = `Seviye ${lvlIndex + 1} (<strong>${lvl.label}</strong>): ${
-      lvl.hasAnchor ? "Ortadaki altın kart bonus; diğer çiftleri eşleştir." : "Tüm çiftleri bul."
-    }`;
-
-    const deck = [];
-    for (let i = 0; i < lvl.pairs; i++) {
-      deck.push({ key: i, anchor: false });
-      deck.push({ key: i, anchor: false });
-    }
+  const screen=document.getElementById("screen"),boardWrap=document.getElementById("boardWrap"),board=document.getElementById("board");
+  const pairsStat=document.getElementById("pairsStat"),movesStat=document.getElementById("movesStat"),timeStat=document.getElementById("timeStat");
+  const statusText=document.getElementById("statusText"),xpGain=document.getElementById("xpGain"),winModal=document.getElementById("winModal");
+  const winTitle=document.getElementById("winTitle"),winDesc=document.getElementById("winDesc"),winStars=document.getElementById("winStars");
+  const winRecords=document.getElementById("winRecords"),nextLvlBtn=document.getElementById("nextLvlBtn");
+  const levelIntro=document.getElementById("levelIntro");
+  let progressionLevel=Math.max(1,Number(localStorage.getItem(STORAGE.highest)||"1"));
+  let totalXp=Number(localStorage.getItem(STORAGE.xp)||"0");
+  let bestTime=Number(localStorage.getItem(STORAGE.best)||"0");
+  let mode="progression",lvlIndex=progressionLevel,cfg=null,first=null,lock=false,moves=0,matchedPairs=0,totalPairs=0,seconds=0,timerId=null,introTimer=null;
+  let combo=0,levelXp=0,levelRunning=false,levelFinished=false;
+  let soundEnabled=localStorage.getItem("pt_mem_sound")!=="off",audioCtx=null;
+  const soundBtn=document.getElementById("soundBtn");
+  function syncSoundButton(){soundBtn.textContent=soundEnabled?"♫ Ses Açık":"♫ Ses Kapalı";soundBtn.setAttribute("aria-pressed",String(soundEnabled));soundBtn.setAttribute("aria-label",soundEnabled?"Sesleri kapat":"Sesleri aç");}
+  function tone(freq,duration=.11,wave="sine",gain=.045,delay=0){
+    if(!soundEnabled)return;
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+      if(!audioCtx)audioCtx=new Ctx();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=wave;o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.02);
+    }catch(e){}
+  }
+  function playSound(kind){
+    if(!soundEnabled)return;
+    if(kind==="flip")tone(520,.065,"sine",.025);
+    else if(kind==="match"){tone(660,.12,"sine",.04);tone(880,.16,"sine",.035,.085);}
+    else if(kind==="error"){tone(210,.13,"triangle",.035);tone(155,.16,"triangle",.025,.09);}
+    else if(kind==="level"){tone(523,.18,"sine",.04);tone(659,.18,"sine",.04,.11);tone(784,.24,"sine",.045,.22);}
+  }
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function updateXp(){xpGain.textContent="Toplam: "+totalXp+" XP";}
+  function resizeBoard(){
+    const r=boardWrap.getBoundingClientRect(),gap=Math.max(2,Math.min(9,Math.min(r.width,r.height)*.008));
+    board.style.setProperty("--cols",cfg.size);board.style.setProperty("--gap",gap+"px");
+    board.style.setProperty("--board-max",Math.max(0,Math.floor(Math.min(r.width,r.height)))+"px");
+  }
+  function updateStats(){
+    pairsStat.textContent=matchedPairs+"/"+totalPairs;movesStat.textContent=String(moves);
+    timeStat.textContent=seconds+"s";updateXp();
+  }
+  function showIntro(level,c) {
+    document.getElementById("introTitle").textContent=mode==="free"?"Serbest Mod":"Seviye "+level;
+    document.getElementById("introGrid").textContent=c.label+" Izgara"+(c.hasAnchor?" • Bonus Kart":"");
+    document.getElementById("introTarget").textContent="Hedef süre: "+targetSeconds(c)+" saniye";
+    levelIntro.classList.add("show");
+    clearTimeout(introTimer);
+    introTimer=setTimeout(()=>{
+      levelIntro.classList.remove("show");
+      if(!levelFinished && mode==="progression" || !levelFinished && mode==="free"){
+        levelRunning=true;
+        timerId=setInterval(()=>{seconds++;timeStat.textContent=seconds+"s";},1000);
+      }
+    },1500);
+  }
+  function startLevel(level,selectedMode="progression",freeIndex=0) {
+    clearInterval(timerId);clearTimeout(introTimer);levelRunning=false;levelFinished=false;
+    mode=selectedMode;lvlIndex=level;
+    cfg=mode==="free"?FREE_LEVELS[freeIndex]:progressionConfig(level);
+    winModal.classList.remove("show");levelIntro.classList.remove("show");
+    document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.classList.toggle("active",mode==="free"&&i===freeIndex));
+    first=null;lock=false;moves=0;matchedPairs=0;totalPairs=cfg.pairs;seconds=0;combo=0;levelXp=0;
+    pairsStat.textContent="0/"+totalPairs;movesStat.textContent="0";timeStat.textContent="0s";updateXp();
+    statusText.textContent=(mode==="free"?"Serbest Mod • ":"Seviye "+level+" • ")+cfg.label+" — tüm çiftleri bul.";
+    const deck=[];
+    for(let i=0;i<cfg.pairs;i++){deck.push({key:i,anchor:false},{key:i,anchor:false});}
     shuffle(deck);
-
-    const totalCells = lvl.size * lvl.size;
-    if (lvl.hasAnchor) {
-      const mid = Math.floor(totalCells / 2);
-      deck.splice(mid, 0, { key: 99, anchor: true });
-    }
-
-    board.innerHTML = "";
-    resizeBoard();
-
-    deck.forEach(item => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "card" + (item.anchor ? " anchor" : "");
-      btn.dataset.key = String(item.key);
-      btn.innerHTML = `
-        <span class="card-inner">
-          <span class="face front"></span>
-          <span class="face back">${makeSvg(item.key)}</span>
-        </span>
-      `;
-      if (!item.anchor) {
-        btn.addEventListener("click", () => onCardClick(btn));
+    if(cfg.hasAnchor)deck.splice(Math.floor(cfg.size*cfg.size/2),0,{key:99,anchor:true});
+    board.innerHTML="";resizeBoard();
+    deck.forEach(item=>{
+      const btn=document.createElement("button");btn.type="button";
+      btn.className="card category-"+(item.key%6)+(item.anchor?" anchor":"");btn.dataset.key=String(item.key);btn.setAttribute("aria-label",item.anchor?"Bonus kart":"Kapalı hafıza kartı");btn.setAttribute("aria-pressed","false");
+      btn.innerHTML='<span class="card-inner"><span class="face front"></span><span class="face back">'+(item.anchor?makeBonusSvg():makeSvg(item.key))+'</span></span>';
+      if(!item.anchor){
+        btn.addEventListener("click",()=>onCardClick(btn));
+        btn.addEventListener("pointermove",e=>{const r=btn.getBoundingClientRect();btn.style.setProperty("--shine-x",((e.clientX-r.left)/r.width*100)+"%");btn.style.setProperty("--shine-y",((e.clientY-r.top)/r.height*100)+"%");},{passive:true});
       }
       board.appendChild(btn);
     });
-
-    timerId = setInterval(() => {
-      seconds += 1;
-      timeStat.textContent = `${seconds}s`;
-    }, 1000);
+    showIntro(level,cfg);
   }
-
-  function onCardClick(btn) {
-    if (lock || btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
-    btn.classList.add("flipped");
-
-    if (!first) {
-      first = btn;
+  function getComboMultiplier(streak){if(streak>=4)return 3;if(streak===3)return 2;if(streak===2)return 1.5;return 1;}
+  function onCardClick(btn){
+    if(!levelRunning||lock||btn.classList.contains("flipped")||btn.classList.contains("matched"))return;
+    btn.classList.add("flipped");btn.setAttribute("aria-pressed","true");btn.setAttribute("aria-label","Açık kart");playSound("flip");
+    if(!first){first=btn;return;}
+    moves++;movesStat.textContent=String(moves);
+    if(first.dataset.key===btn.dataset.key){
+      const pair=[first,btn];pair.forEach(c=>c.classList.add("matched","match-pop"));burstConfetti(pair);
+      setTimeout(()=>pair.forEach(c=>c.classList.remove("match-pop")),460);
+      first=null;matchedPairs++;combo++;
+      const multiplier=getComboMultiplier(combo),matchEarned=Math.round(5*multiplier);
+      levelXp+=matchEarned;totalXp+=matchEarned;localStorage.setItem(STORAGE.xp,String(totalXp));
+      pairsStat.textContent=matchedPairs+"/"+totalPairs;
+      statusText.textContent="Kombo x"+multiplier+"! +"+matchEarned+" XP";playSound("match");
+      updateXp();
+      if(matchedPairs===totalPairs)finishLevel();
+    }else{
+      combo=0;lock=true;const prev=first;first=null;prev.classList.add("wrong");btn.classList.add("wrong");playSound("error");
+      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");prev.setAttribute("aria-pressed","false");btn.setAttribute("aria-pressed","false");prev.setAttribute("aria-label","Kapalı hafıza kartı");btn.setAttribute("aria-label","Kapalı hafıza kartı");lock=false;},620);
+    }
+  }
+  function finishLevel(){
+    levelFinished=true;levelRunning=false;clearInterval(timerId);
+    const target=targetSeconds(cfg),ratio=seconds/target;
+    const stars=ratio<=.75&&moves<=totalPairs*1.65?3:ratio<=1.25&&moves<=totalPairs*2.4?2:1;
+    const timeBonus=Math.max(0,Math.round((target-seconds)*.35));
+    const completionXp=cfg.xp+timeBonus;
+    levelXp+=completionXp;totalXp+=completionXp;localStorage.setItem(STORAGE.xp,String(totalXp));
+    if(mode==="progression"){
+      progressionLevel=Math.max(progressionLevel,lvlIndex+1);
+      localStorage.setItem(STORAGE.highest,String(progressionLevel));
+    }
+    if(!bestTime||seconds<bestTime){bestTime=seconds;localStorage.setItem(STORAGE.best,String(bestTime));}
+    winStars.textContent="★".repeat(stars)+"☆".repeat(3-stars);
+    winTitle.textContent=mode==="progression"?"Seviye "+lvlIndex+" Tamamlandı!":"Serbest Mod Tamamlandı!";
+    winDesc.textContent=moves+" hamlede, "+seconds+" saniyede bitirdin. "+stars+" yıldız kazandın.";
+    winRecords.innerHTML="<span>+ "+completionXp+" XP (süre bonusu dahil)</span><span>Kombo XP: "+(levelXp-completionXp)+"</span><span>Rekor: "+bestTime+" sn</span>";
+    const hasNext=mode==="progression";
+    nextLvlBtn.style.display=hasNext?"inline-flex":"none";
+    nextLvlBtn.textContent="Sonraki Seviye →";
+    statusText.textContent="Seviye tamamlandı • "+stars+" yıldız";
+    updateXp();playSound("level");winModal.classList.add("show");
+  }
+  let focusMode=false,nativeFullscreenWasActive=false;
+  const fsBtn=document.getElementById("fsBtn");
+  function syncFocusUi(){
+    document.body.classList.toggle("focus-mode",focusMode);
+    fsBtn.setAttribute("aria-pressed",String(focusMode));
+    fsBtn.textContent=focusMode?"⛶ Odak Modu":"⛶ Tam Ekran";
+    document.body.style.overflow=focusMode?"hidden":"";
+    document.body.style.position=focusMode?"fixed":"";
+    document.body.style.width=focusMode?"100%":"";
+    requestAnimationFrame(()=>{resizeBoard();if(boardWrap)boardWrap.getBoundingClientRect();});
+  }
+  async function enterFocusMode(requestNative=true){focusMode=true;syncFocusUi();if(!requestNative||document.fullscreenElement)return;const target=screen,request=target.requestFullscreen||target.webkitRequestFullscreen;if(!request)return;try{await request.call(target);nativeFullscreenWasActive=true;}catch(e){nativeFullscreenWasActive=false;}}
+  async function exitFocusMode(){focusMode=false;syncFocusUi();if(document.fullscreenElement){try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}}nativeFullscreenWasActive=false;}
+  document.addEventListener("fullscreenchange",()=>{
+    if(document.fullscreenElement){focusMode=true;nativeFullscreenWasActive=true;syncFocusUi();}
+    else if(nativeFullscreenWasActive){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}
+    else {focusMode=false;syncFocusUi();}
+  });
+  document.addEventListener("webkitfullscreenchange",()=>{
+    if(!document.webkitFullscreenElement){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}
+  });
+  soundBtn.addEventListener("click",()=>{
+    soundEnabled=!soundEnabled;localStorage.setItem("pt_mem_sound",soundEnabled?"on":"off");syncSoundButton();
+    if(soundEnabled)playSound("flip");
+  });
+  function allGridCards(){return Array.from(board.querySelectorAll(".card"));}
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      if(focusMode&&!document.fullscreenElement&&!document.webkitFullscreenElement){focusMode=false;syncFocusUi();}
       return;
     }
-
-    moves += 1;
-    movesStat.textContent = String(moves);
-
-    if (first.dataset.key === btn.dataset.key) {
-      first.classList.add("matched");
-      btn.classList.add("matched");
-      first = null;
-      matchedPairs += 1;
-      pairsStat.textContent = `${matchedPairs}/${totalPairs}`;
-
-      if (matchedPairs === totalPairs) {
-        clearInterval(timerId);
-        const earned = LEVELS[lvlIndex].xp;
-        totalXp += earned;
-        localStorage.setItem("pt_mem_xp", String(totalXp));
-        xpGain.textContent = `+${earned} XP (Toplam: ${totalXp})`;
-
-        const hasNext = lvlIndex < LEVELS.length - 1;
-        nextLvlBtn.style.display = hasNext ? "inline-flex" : "none";
-        winTitle.textContent = hasNext ? `${LEVELS[lvlIndex].label} Tamamlandı!` : "Tüm Seviyeler Bitti!";
-        winDesc.textContent = `${moves} hamlede, ${seconds} saniyede bitirdin. +${earned} XP kazandın.`;
-        winModal.classList.add("show");
-      }
-    } else {
-      lock = true;
-      const prev = first;
-      first = null;
-      prev.classList.add("wrong");
-      btn.classList.add("wrong");
-      setTimeout(() => {
-        prev.classList.remove("flipped", "wrong");
-        btn.classList.remove("flipped", "wrong");
-        lock = false;
-      }, 620);
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+    if(winModal.classList.contains("show")||levelIntro.classList.contains("show"))return;
+    const cards=allGridCards();if(!cards.length||!cfg)return;
+    const active=document.activeElement,index=Math.max(0,cards.indexOf(active));
+    const col=index%cfg.size,row=Math.floor(index/cfg.size);let next=index;
+    if(e.key==="ArrowLeft")next=row*cfg.size+Math.max(0,col-1);
+    if(e.key==="ArrowRight")next=row*cfg.size+Math.min(cfg.size-1,col+1);
+    if(e.key==="ArrowUp")next=Math.max(0,row-1)*cfg.size+col;
+    if(e.key==="ArrowDown")next=Math.min(cfg.size-1,row+1)*cfg.size+col;
+    const step=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key==="ArrowUp"?-cfg.size:cfg.size;
+    while(cards[next]&&cards[next].classList.contains("anchor")&&next!==index){
+      const candidate=next+step;if(candidate<0||candidate>=cards.length)break;next=candidate;
     }
-  }
-
-  function tryFullscreen() {
-    const el = document.documentElement;
-    if (!document.fullscreenElement) {
-      (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch(() => {});
-    } else {
-      document.exitFullscreen?.()?.catch(() => {});
-    }
-  }
-
-  document.querySelectorAll(".lvl-btn").forEach(btn => {
-    btn.addEventListener("click", () => startLevel(Number(btn.dataset.lvl)));
+    if(cards[next]&&!cards[next].classList.contains("anchor")){e.preventDefault();cards[next].focus();}
   });
-  document.getElementById("restartBtn").addEventListener("click", () => startLevel(lvlIndex));
-  document.getElementById("replayBtn").addEventListener("click", () => startLevel(lvlIndex));
-  nextLvlBtn.addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, lvlIndex + 1)));
-  document.getElementById("fsBtn").addEventListener("click", tryFullscreen);
-
-  window.addEventListener("resize", resizeBoard);
-
-  // Oyuna girince tam ekran denemesi (tarayıcı izin verirse anında tam ekran açılır)
-  tryFullscreen();
-  startLevel(0);
+  document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.addEventListener("click",()=>startLevel(i+1,"free",i)));
+  document.getElementById("restartBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
+  document.getElementById("replayBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
+  nextLvlBtn.addEventListener("click",()=>startLevel(lvlIndex+1,"progression"));
+  fsBtn.addEventListener("click",()=>focusMode?exitFocusMode():enterFocusMode(true));
+  window.addEventListener("resize",resizeBoard);window.addEventListener("orientationchange",()=>setTimeout(resizeBoard,120));
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeBoard);
+  syncSoundButton();
+  startLevel(progressionLevel,"progression");
+  // Focus mode is entered only after an explicit tap, avoiding an unsolicited
+  // fullscreen request and keeping normal page scroll/layout intact on load.
 })();
 </script>
 </body>
