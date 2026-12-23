@@ -1,103 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070910">
-  <meta name="description" content="PlayTroop: oyun, zihin ve rekabet için yeni nesil dijital oyun alanı.">
-  <title>PlayTroop — Oyun alanı</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="okey.css">
-  <link rel="stylesheet" href="auth.css">
-  <link rel="stylesheet" href="platform.css">
-  <link rel="stylesheet" href="total-redesign.css?v=3">
-  <link rel="stylesheet" href="neo-brutalist.css?v=1">
-  <link rel="stylesheet" href="cyber-esports.css?v=1">
-  <link rel="stylesheet" href="playtroop-app.css?v=1">
-  <link rel="stylesheet" href="purple-neon-redesign.css?v=2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10091d">
+<meta name="description" content="PlayTroop — oyununu seç, kendi rekorunu kır.">
+<title>PlayTroop — Oyun Dünyan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="okey.css"><link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="playtroop-reborn.css?v=1">
 </head>
-
 <body>
-
 <header class="topbar">
-  <a class="pt-brand-link" href="#" aria-label="PlayTroop Ana Sayfa">
-    
-    <span class="pt-brand-meta">
-      <strong>PLAYTROOP</strong>
-    </span>
-  </a>
-
-  <nav class="desktop-nav">
-    <a href="#oyunlar">Oyunlar</a>
-    <a href="#gunun-gorevi">Ödül</a>
-    <a href="#profil">Profil</a>
-  </nav>
-
-  <div class="top-actions">
-    <div class="header-stats">
-      <span>⭐ <b id="headerXp">0</b></span>
-      <span> <b id="headerStreak">0</b></span>
-    </div>
-    <button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">◐</button>
-    <div id="authUserArea">
-      <button id="authOpenBtn" class="login-btn">Giriş yap <span>↗</span></button>
-    </div>
-    <span id="authUserLabel" class="hidden"></span>
-    <button id="authLogoutBtn" class="hidden">Çıkış</button>
-  </div>
+<a class="pt-brand-link" href="#" aria-label="PlayTroop ana sayfa"><span class="brand-mark">P</span><span class="pt-brand-meta"><strong>PLAYTROOP</strong><small>OYUN DÜNYAN</small></span></a>
+<nav class="desktop-nav"><a href="#oyunlar">Oyunlar</a><a href="#gunun-gorevi">Günün ödülü</a><a href="#turnuvalar">Turnuvalar</a><a href="#profil">Profil</a></nav>
+<div class="top-actions"><div class="header-stats"><span>✦ <b id="headerXp">0</b> XP</span><span>🔥 <b id="headerStreak">0</b></span></div><button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">◐</button><div id="authUserArea"><button id="authOpenBtn" class="login-btn">Giriş yap ↗</button></div><span id="authUserLabel" class="hidden"></span><button id="authLogoutBtn" class="hidden">Çıkış</button></div>
 </header>
-
 <main>
-
-  <section class="pt-welcome-hero" aria-label="PlayTroop">
-  <div class="pt-welcome-copy">
-    <span class="pt-welcome-kicker">PLAYTROOP · DİJİTAL OYUN ALANI</span>
-    <h1>OYUNUNU SEÇ.<br><span>RİTMİNİ YAKALA.</span></h1>
-    <p>Kısa bir mola, yeni bir rekor ya da biraz zihinsel antrenman. Aradığın oyun burada.</p>
-    <a class="pt-hero-cta" href="#oyunlar">OYUNLARI KEŞFET <b>↗</b></a>
-    <div class="pt-hero-meta"><span>12 OYUN</span><span>ÜCRETSİZ OYNA</span><span>HEMEN BAŞLA</span></div>
-  </div>
-</section>
-
-  <!-- OYUNLAR -->
-  <section class="section games-section" id="oyunlar">
-    <div class="section-heading pt-games-heading">
-      <div>
-        <h2>POPÜLER OYUNLAR <em> / PLAY</em></h2>
-        <p class="pt-games-subtitle">Modunu seç. Arenaya gir. Rekorunu kır.</p>
-      </div>
-      <input id="gameSearch" class="pt-search pt-games-search" type="search" placeholder="Oyun ara..." aria-label="Oyun ara">
-    </div>
-
-    <nav class="pt-category-deck" id="ptCategoryNav" aria-label="Oyun kategorileri">
-      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true"><span class="pt-category-icon">✦</span><span class="pt-category-copy"><strong>HEPSİ</strong></span></button>
-      <button class="pt-category-card" data-cat="kelime" type="button" aria-pressed="false"><span class="pt-category-icon">Aa</span><span class="pt-category-copy"><strong>KELİME</strong></span></button>
-      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false"><span class="pt-category-icon">♟</span><span class="pt-category-copy"><strong>MASA</strong></span></button>
-      <button class="pt-category-card" data-cat="hafiza" type="button" aria-pressed="false"><span class="pt-category-icon">▣</span><span class="pt-category-copy"><strong>KARTLAR</strong></span></button>
-      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false"><span class="pt-category-icon">⌘</span><span class="pt-category-copy"><strong>BULMACA</strong></span></button>
-    </nav>
-
-    <div class="game-grid" id="gameGrid">
-      <a class="game-card game-batak coming-soon" data-cat="masa" data-name="batak" href="#oyunlar" aria-disabled="true" tabindex="-1">
+<section class="hero" aria-label="PlayTroop"><div class="hero-glow"></div><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> OYUN MODUNU AÇ</div><h1>Bugün hangi<br><span>dünyaya</span> dalıyorsun?</h1><p>Zekanla yarış, rekorunu kır, kısa bir mola ver. Favori oyunun bir dokunuş uzağında.</p><a class="hero-button" href="#oyunlar">OYUNLARI KEŞFET <span>↘</span></a><div class="hero-facts"><span><b>14</b> OYUN</span><i></i><span><b>ÜCRETSİZ</b> OYNA</span><i></i><span><b>HEMEN</b> BAŞLA</span></div></div><div class="hero-orb"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core">PT<span>✦</span></div><div class="orb-chip chip-a">PLAY</div><div class="orb-chip chip-b">LEVEL UP</div></div></section>
+<section class="games-section" id="oyunlar"><div class="section-top"><div><div class="eyebrow">KÜTÜPHANE / 01</div><h2>Oyun <span>alanı.</span></h2><p>Modunu seç. Oyuna gir. Eğlenceye başla.</p></div><label class="search-wrap"><span>⌕</span><input id="gameSearch" type="search" placeholder="Oyun ara..." aria-label="Oyun ara"></label></div>
+<nav class="category-strip" id="ptCategoryNav" aria-label="Oyun kategorileri">
+<button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true"><span>✦</span><b>Hepsi</b></button>
+<button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false"><span>▣</span><b>Arcade</b></button>
+<button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false"><span>⌘</span><b>Zeka</b></button>
+<button class="pt-category-card" data-cat="kelime" type="button" aria-pressed="false"><span>Aa</span><b>Kelime</b></button>
+<button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false"><span>♟</span><b>Masa</b></button>
+<button class="pt-category-card" data-cat="hafiza" type="button" aria-pressed="false"><span>▤</span><b>Hafıza</b></button>
+</nav>
+<div class="game-grid" id="gameGrid"><a class="game-card game-batak coming-soon" data-cat="masa" data-name="batak" href="#oyunlar" aria-disabled="true" tabindex="-1">
         <div class="game-art-box"><div class="cyber-game-art batak-art"><span>♠</span><b>♣</b><i>♥</i><em>♦</em></div></div>
         <span class="game-ribbon">MASA · KART</span><span class="game-card-title">Batak</span>
         <span class="game-card-desc">Kozunu seç, masanın hakimi ol.</span>
         <span class="game-live-status">● 120K+ CANLI</span><span class="game-play">ÇOK YAKINDA</span>
       </a>
-      <a class="game-card game-pisti coming-soon" data-cat="masa" data-name="pişti" href="#oyunlar" aria-disabled="true" tabindex="-1">
+<a class="game-card game-pisti coming-soon" data-cat="masa" data-name="pişti" href="#oyunlar" aria-disabled="true" tabindex="-1">
         <div class="game-art-box"><div class="cyber-game-art pisti-art"><span>♠</span><b>7</b><i>J</i></div></div>
         <span class="game-ribbon">MASA · KART</span><span class="game-card-title">Pişti</span>
         <span class="game-card-desc">Doğru anda kartı kap, puanları topla.</span>
         <span class="game-live-status tournament-live">● TURNUVA AKTİF</span><span class="game-play">ÇOK YAKINDA</span>
       </a>
-
-
-      <a class="game-card game-brick" data-cat="arcade" data-name="tuğla kırıcı neon" href="tugla.html">
+<a class="game-card game-brick" data-cat="arcade" data-name="tuğla kırıcı neon" href="tugla.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#0d162e"/>
@@ -117,8 +59,7 @@
         <span class="game-card-desc">Kombo ve güçlendirmeli neon arcade.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-word" data-cat="kelime" data-name="kelime bul" href="kelime.html">
+<a class="game-card game-word" data-cat="kelime" data-name="kelime bul" href="kelime.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#131933"/>
@@ -140,8 +81,7 @@
         <span class="game-live-status">● 120K+ CANLI</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-board" data-cat="masa" data-name="satranç" href="satranc.html">
+<a class="game-card game-board" data-cat="masa" data-name="satranç" href="satranc.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#231914"/>
@@ -158,8 +98,7 @@
         <span class="game-live-status tournament-live">● TURNUVA AKTİF</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-memory" data-cat="hafiza" data-name="hafıza kartları" href="hafiza.html">
+<a class="game-card game-memory" data-cat="hafiza" data-name="hafıza kartları" href="hafiza.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#231f4d"/>
@@ -176,8 +115,7 @@
         <span class="game-card-desc">4×4, 6×6 ve 8×8 eşleştirme.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-sudoku" data-cat="zeka" data-name="sudoku" href="sudoku.html">
+<a class="game-card game-sudoku" data-cat="zeka" data-name="sudoku" href="sudoku.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#0b2036"/>
@@ -193,8 +131,7 @@
         <span class="game-card-desc">Not modlu ve ipuçlu 9×9 tahta.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-      <a class="game-card game-okey" data-cat="masa" data-name="okey" href="okey/index.html">
+<a class="game-card game-okey" data-cat="masa" data-name="okey" href="okey/index.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#053b2d"/>
@@ -217,37 +154,32 @@
         <span class="game-card-desc">Istakanı kur ve perlerini diz.</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
-
-
-
-
-
-      <a class="game-card brain-new-card" data-cat="zeka" data-name="mayın tarlası" href="zeka.html?game=mines">
+<a class="game-card brain-new-card" data-cat="zeka" data-name="mayın tarlası" href="zeka.html?game=mines">
         <div class="game-art-box"><div class="brain-art mines-art"><span></span><i>8</i></div></div>
         <span class="game-ribbon">MANTIK</span><span class="game-card-title">Mayın Tarlası</span>
         <span class="game-card-desc">Mayınları bul, güvenli kareleri aç.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card brain-new-card" data-cat="zeka" data-name="nonogram resimli bulmaca" href="zeka.html?game=nonogram">
+<a class="game-card brain-new-card" data-cat="zeka" data-name="nonogram resimli bulmaca" href="zeka.html?game=nonogram">
         <div class="game-art-box"><div class="brain-art"><span>▦</span></div></div>
         <span class="game-ribbon">GÖRSEL ZEKA</span><span class="game-card-title">Nonogram</span>
         <span class="game-card-desc">Sayı ipuçlarıyla gizli resmi çöz.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card brain-new-card" data-cat="zeka" data-name="ışıkları söndür lights out" href="zeka.html?game=lights">
+<a class="game-card brain-new-card" data-cat="zeka" data-name="ışıkları söndür lights out" href="zeka.html?game=lights">
         <div class="game-art-box"><div class="brain-art lights-art"><span>● ●</span></div></div>
         <span class="game-ribbon">STRATEJİ</span><span class="game-card-title">Işıkları Söndür</span>
         <span class="game-card-desc">Tüm ışıkları doğru hamlelerle kapat.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card brain-new-card" data-cat="zeka" data-name="15 puzzle sayı kaydırma" href="zeka.html?game=puzzle">
+<a class="game-card brain-new-card" data-cat="zeka" data-name="15 puzzle sayı kaydırma" href="zeka.html?game=puzzle">
         <div class="game-art-box"><div class="brain-art puzzle-art"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
         <span class="game-ribbon">SAYI ZEKA</span><span class="game-card-title">15 Puzzle</span>
         <span class="game-card-desc">Sayıları sıralamak için taşları kaydır.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card brain-new-card" data-cat="hafiza" data-name="renkli hafıza simon" href="zeka.html?game=simon">
+<a class="game-card brain-new-card" data-cat="hafiza" data-name="renkli hafıza simon" href="zeka.html?game=simon">
         <div class="game-art-box"><div class="brain-art simon-art"><span></span><span></span><span></span><span></span></div></div>
         <span class="game-ribbon">HAFIZA</span><span class="game-card-title">Renk Dizisi</span>
         <span class="game-card-desc">Işık sırasını hatırla ve tekrar et.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card" data-cat="arcade" data-name="jungle quest platform macera" href="jungle-quest.html">
+<a class="game-card" data-cat="arcade" data-name="jungle quest platform macera" href="jungle-quest.html">
         <div class="game-art-box" style="background:linear-gradient(145deg,#174c61,#1d6b55)">
           <svg viewBox="0 0 400 180" role="img" aria-label="Jungle Quest orman platform oyunu">
             <defs><linearGradient id="jqsky" x2="0" y2="1"><stop stop-color="#62d8ef"/><stop offset="1" stop-color="#c7f4c9"/></linearGradient></defs>
@@ -265,11 +197,7 @@
         <span class="game-card-title">Jungle Quest</span>
         <span class="game-card-desc">Altınları topla, düşmanları aş ve orman macerasını tamamla.</span>
         <span class="game-play">Maceraya başla <b>↗</b></span>
-      </a>
-
-    </div>
-  </section>
-
+      </a></div></section>
   <section id="playSection" class="play-section hidden">
     <div class="play-top">
       <button id="backBtn" class="back-btn">← Oyunlara dön</button>
@@ -280,6 +208,7 @@
       <div id="gamePanel"></div>
     </div>
   </section>
+
 
   <section class="cyber-tournament" id="turnuvalar"><div class="cyber-tournament-inner"><span class="cyber-tournament-kicker">PLAYTROOP COMPETITIVE</span><h2>ARENA <em>YAKINDA</em></h2><p>Turnuva modu ve sıralamalı mücadeleler çok yakında.</p><span class="cyber-tournament-status">● SİSTEM HAZIRLANIYOR</span></div></section>
 
@@ -323,21 +252,8 @@
   </section>
 
 </main>
-
-<footer>
-  <a class="brand footer-brand" href="#">
-    <span>PLAYTROOP</span>
-  </a>
-  <span>© <b id="year"></b> PlayTroop</span>
-</footer>
-
-<nav class="mobile-nav cyber-bottom-nav" aria-label="Alt menü">
-  <a href="#" class="is-active"><span>⌂</span><small>Ana Sayfa</small></a>
-  <a href="#oyunlar"><span>▦</span><small>Oyunlar</small></a>
-  <a href="#turnuvalar"><span>♜</span><small>Turnuvalar</small></a>
-  <a href="#profil"><span>◉</span><small>Profil</small></a>
-</nav>
-
+<footer><a class="footer-brand" href="#">PLAYTROOP <span>✦</span></a><span>© <b id="year"></b> PlayTroop. Oyun senin.</span></footer>
+<nav class="mobile-nav cyber-bottom-nav" aria-label="Alt menü"><a href="#" class="is-active"><span>⌂</span><small>Ana Sayfa</small></a><a href="#oyunlar"><span>▦</span><small>Oyunlar</small></a><a href="#turnuvalar"><span>♜</span><small>Turnuva</small></a><a href="#profil"><span>◉</span><small>Profil</small></a></nav>
 <div id="authModal" class="auth-modal hidden">
   <div class="auth-card">
     <button id="authCloseBtn" class="auth-close" aria-label="Kapat">×</button>
@@ -359,45 +275,8 @@
     <p id="authMessage" role="status"></p>
   </div>
 </div>
-
 <script>
-(() => {
-  const search = document.getElementById("gameSearch");
-  const categoryNav = document.getElementById("ptCategoryNav");
-  const gamesSection = document.getElementById("oyunlar");
-  const cards = [...document.querySelectorAll("#gameGrid .game-card")];
-  let activeCat = "all";
-
-  function applyFilter() {
-    const q = (search?.value || "").trim().toLocaleLowerCase("tr-TR");
-    for (const card of cards) {
-      const catOk = activeCat === "all" || card.dataset.cat === activeCat;
-      const haystack = ((card.dataset.name || "") + " " + card.textContent).toLocaleLowerCase("tr-TR");
-      card.hidden = !(catOk && (!q || haystack.includes(q)));
-    }
-  }
-
-  categoryNav?.addEventListener("click", (event) => {
-    const button = event.target.closest(".pt-category-card");
-    if (!button) return;
-    activeCat = button.dataset.cat;
-    categoryNav.querySelectorAll(".pt-category-card").forEach(item => {
-      const selected = item === button;
-      item.classList.toggle("is-selected", selected);
-      item.setAttribute("aria-pressed", String(selected));
-    });
-    applyFilter();
-    gamesSection?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  search?.addEventListener("input", applyFilter);
-  applyFilter();
-})();
+(()=>{const search=document.getElementById("gameSearch"),nav=document.getElementById("ptCategoryNav"),section=document.getElementById("oyunlar"),cards=[...document.querySelectorAll("#gameGrid .game-card")];let cat="all";function filter(){const q=(search?.value||"").trim().toLocaleLowerCase("tr-TR");cards.forEach(card=>{const ok=cat==="all"||card.dataset.cat===cat;const hay=((card.dataset.name||"")+" "+card.textContent).toLocaleLowerCase("tr-TR");card.hidden=!(ok&&(!q||hay.includes(q)))})}nav?.addEventListener("click",e=>{const b=e.target.closest(".pt-category-card");if(!b)return;cat=b.dataset.cat;nav.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("is-selected",on);x.setAttribute("aria-pressed",String(on))});filter();section.scrollIntoView({behavior:"smooth",block:"start"})});search?.addEventListener("input",filter);filter();document.getElementById("year").textContent=new Date().getFullYear()})();
 </script>
-
-<script src="app.js"></script>
-<script src="extras.js"></script>
-<script type="module" src="auth.js"></script>
-
-</body>
-</html>
+<script src="app.js"></script><script src="extras.js"></script><script type="module" src="auth.js"></script>
+</body></html>
