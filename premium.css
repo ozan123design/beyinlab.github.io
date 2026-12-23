@@ -101,3 +101,6 @@ body.light .pt-premium-hero p,body.light .pt-category-heading p{color:#566477!im
 body.light .game-card,body.light .pt-spot-item,body.light .daily-card,body.light .profile-card{background:#fff!important;color:#172033!important;border-color:rgba(20,35,55,.12)!important}
 body.light .game-card-title{color:#172033!important}body.light .game-card-desc{color:#5e6b7b!important}
 body.light .pt-filter{background:#fff!important;color:#526074!important}
+
+/* Keep the single, newer category/search toolbar; older duplicate is hidden. */
+.platform-tools{display:none!important}
