@@ -9,6 +9,10 @@ const supabase = createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
+// OAuth dönüş adresi daima gerçek PlayTroop GitHub Pages alan adı olmalı.
+// Aksi halde Supabase eski Site URL'ye (ozan123design.github.io) dönebilir.
+const PLAYTROOP_REDIRECT_URL = 'https://playtroop.github.io/';
+
 const $ = id => document.getElementById(id);
 
 let mode = 'login';
@@ -28,9 +32,7 @@ const userLabel = $('authUserLabel');
 
 function showMessage(message, error = false) {
   const el = $('authMessage');
-
   if (!el) return;
-
   el.textContent = message;
   el.style.color = error ? '#ff7777' : '#54d69a';
 }
@@ -47,56 +49,34 @@ function closeModal() {
 
 function setMode(value) {
   mode = value;
-
   loginTab?.classList.toggle('active', mode === 'login');
   registerTab?.classList.toggle('active', mode === 'register');
 
   if (submitBtn) {
-    submitBtn.textContent =
-      mode === 'login' ? 'Giriş Yap' : 'Hesap Oluştur';
+    submitBtn.textContent = mode === 'login' ? 'Giriş Yap' : 'Hesap Oluştur';
   }
 
   showMessage('');
-
-  if (passwordInput) {
-    passwordInput.value = '';
-  }
+  if (passwordInput) passwordInput.value = '';
 }
 
-// GİRİŞ PENCERESİNİ AÇ
 openBtn?.addEventListener('click', () => {
   setMode('login');
   openModal();
 });
 
-// GİRİŞ PENCERESİNİ KAPAT
 closeBtn?.addEventListener('click', closeModal);
-
-// PENCERENİN DIŞINA TIKLAYINCA KAPAT
 modal?.addEventListener('click', event => {
-  if (event.target === modal) {
-    closeModal();
-  }
+  if (event.target === modal) closeModal();
 });
 
-// ESC TUŞUYLA KAPAT
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && modal) {
-    closeModal();
-  }
+  if (event.key === 'Escape' && modal) closeModal();
 });
 
-// GİRİŞ SEKMESİ
-loginTab?.addEventListener('click', () => {
-  setMode('login');
-});
+loginTab?.addEventListener('click', () => setMode('login'));
+registerTab?.addEventListener('click', () => setMode('register'));
 
-// KAYIT SEKMESİ
-registerTab?.addEventListener('click', () => {
-  setMode('register');
-});
-
-// E-POSTA VE ŞİFRE İLE GİRİŞ / KAYIT
 form?.addEventListener('submit', async event => {
   event.preventDefault();
 
@@ -122,35 +102,25 @@ form?.addEventListener('submit', async event => {
     if (mode === 'register') {
       result = await supabase.auth.signUp({
         email,
-        password
+        password,
+        options: {
+          emailRedirectTo: PLAYTROOP_REDIRECT_URL
+        }
       });
     } else {
-      result = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      result = await supabase.auth.signInWithPassword({ email, password });
     }
 
-    if (result.error) {
-      throw result.error;
-    }
+    if (result.error) throw result.error;
 
     if (mode === 'register' && !result.data.session) {
-      showMessage(
-        'Kayıt oluşturuldu. E-posta adresine gelen doğrulama bağlantısını kontrol et.'
-      );
+      showMessage('Kayıt oluşturuldu. E-posta adresine gelen doğrulama bağlantısını kontrol et.');
       return;
     }
 
     form.reset();
     closeModal();
-
-    showMessage(
-      mode === 'login'
-        ? 'Giriş başarılı!'
-        : 'Hesabın başarıyla oluşturuldu!'
-    );
-
+    showMessage(mode === 'login' ? 'Giriş başarılı!' : 'Hesabın başarıyla oluşturuldu!');
   } catch (error) {
     showMessage(error.message || 'Bir hata oluştu.', true);
   } finally {
@@ -158,7 +128,6 @@ form?.addEventListener('submit', async event => {
   }
 });
 
-// GOOGLE İLE GİRİŞ
 googleBtn?.addEventListener('click', async () => {
   googleBtn.disabled = true;
   showMessage('Google girişine yönlendiriliyorsun...');
@@ -167,31 +136,22 @@ googleBtn?.addEventListener('click', async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + window.location.pathname
+        redirectTo: PLAYTROOP_REDIRECT_URL
       }
     });
 
-    if (error) {
-      throw error;
-    }
-
+    if (error) throw error;
   } catch (error) {
     showMessage(error.message || 'Google girişi başarısız.', true);
     googleBtn.disabled = false;
   }
 });
 
-// OTURUMU KAPAT
 logoutBtn?.addEventListener('click', async () => {
   logoutBtn.disabled = true;
-
   try {
     const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      throw error;
-    }
-
+    if (error) throw error;
   } catch (error) {
     showMessage(error.message || 'Çıkış yapılamadı.', true);
   } finally {
@@ -199,51 +159,29 @@ logoutBtn?.addEventListener('click', async () => {
   }
 });
 
-// KULLANICI BİLGİLERİNİ GÜNCELLE
 function updateUser(user) {
-  if (openBtn) {
-    openBtn.classList.toggle('hidden', !!user);
-  }
+  if (openBtn) openBtn.classList.toggle('hidden', !!user);
 
   if (userLabel) {
     userLabel.classList.toggle('hidden', !user);
-
-    if (user) {
-      userLabel.textContent =
-        user.user_metadata?.full_name || user.email;
-    }
+    if (user) userLabel.textContent = user.user_metadata?.full_name || user.email;
   }
 
-  if (logoutBtn) {
-    logoutBtn.classList.toggle('hidden', !user);
-  }
-
-  if (user) {
-    closeModal();
-  }
+  if (logoutBtn) logoutBtn.classList.toggle('hidden', !user);
+  if (user) closeModal();
 }
 
-// OTURUM DEĞİŞİKLİKLERİNİ TAKİP ET
 supabase.auth.onAuthStateChange((_event, session) => {
   updateUser(session?.user || null);
 });
 
-// SAYFA AÇILDIĞINDA MEVCUT OTURUMU KONTROL ET
 async function checkSession() {
   try {
     const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-      throw error;
-    }
-
+    if (error) throw error;
     updateUser(data.session?.user || null);
-
   } catch (error) {
-    showMessage(
-      error.message || 'Oturum bilgileri alınamadı.',
-      true
-    );
+    showMessage(error.message || 'Oturum bilgileri alınamadı.', true);
   }
 }
 
