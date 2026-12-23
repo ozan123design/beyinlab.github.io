@@ -108,7 +108,7 @@ class TileAssets{
   tile(ctx,tile,x,y,w,h,selected){
     const r=Math.max(5,w*.105);ctx.save();
     if(tile.goldOkey&&!this.lowQuality){ctx.shadowColor="rgba(255,198,54,.95)";ctx.shadowBlur=18;ctx.shadowOffsetY=0;ctx.fillStyle="rgba(255,208,74,.18)";this.roundRect(ctx,x-3,y-3,w+6,h+6,r+3);ctx.fill()}
-    ctx.shadowColor=selected?"rgba(255,207,92,.72)":"rgba(0,0,0,.48)";ctx.shadowBlur=selected?20:9;ctx.shadowOffsetY=selected?8:5;
+    ctx.shadowColor=selected?"rgba(255,207,92,.72)":"rgba(0,0,0,.48)";ctx.shadowBlur=this.lowQuality?(selected?7:2):(selected?20:9);ctx.shadowOffsetY=this.lowQuality?(selected?3:1):(selected?8:5);
     const grad=ctx.createLinearGradient(x,y,x+w,y+h);grad.addColorStop(0,"#fffef8");grad.addColorStop(.48,"#f5efdf");grad.addColorStop(1,"#d2c4a8");
     ctx.fillStyle=grad;this.roundRect(ctx,x,y,w,h,r);ctx.fill();
     ctx.shadowColor="transparent";ctx.lineWidth=Math.max(1,w*.025);ctx.strokeStyle=selected?"#ffd76e":"rgba(107,89,59,.58)";ctx.stroke();
@@ -309,7 +309,7 @@ class ExitModal{
   constructor(){this.el=document.getElementById("exitModal");document.getElementById("exitBtn").addEventListener("click",()=>this.open());document.getElementById("stayBtn").addEventListener("click",()=>this.close());document.getElementById("confirmExitBtn").addEventListener("click",()=>this.exit());this.el.addEventListener("click",e=>{if(e.target===this.el)this.close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&this.el.classList.contains("open"))this.close()})}
   open(){this.el.classList.add("open");this.el.setAttribute("aria-hidden","false")}
   close(){this.el.classList.remove("open");this.el.setAttribute("aria-hidden","true")}
-  exit(){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"OKEY_EXIT"},"*")}catch(e){}try{if(typeof window.onOkeyExit==="function")window.onOkeyExit()}catch(e){}if(!window.parent||window.parent===window){try{window.location.href="../index.html"}catch(e){}}}
+  exit(){try{window.parent.postMessage({type:"OKEY_EXIT"},"*")}catch(e){}try{if(typeof window.onOkeyExit==="function")window.onOkeyExit()}catch(e){}if(!window.parent||window.parent===window){try{window.location.href="../index.html"}catch(e){}}}
 }
 class OkeyApp{
   constructor(){
