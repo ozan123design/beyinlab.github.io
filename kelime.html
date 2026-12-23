@@ -326,14 +326,46 @@
   .chest-icon { font-size: 54px; margin-bottom: 10px; }
   .modal-card h2 { font-size: 25px; margin-bottom: 8px; color: #fde047; }
   .modal-card p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin-bottom: 20px; }
+
+:root{--bg-a:#070b16;--bg-b:#101a31;--panel:rgba(13,22,42,.82);--border:rgba(148,163,184,.18);--cyan:#42d7ff;--violet:#8b7cff;--pink:#ff6cae;--gold:#ffd166}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(56,189,248,.16),transparent 55%),radial-gradient(circle at 100% 100%,rgba(124,58,237,.14),transparent 42%),#070b16}
+#app{gap:clamp(8px,1.4vh,14px);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));grid-template-rows:auto minmax(0,1fr) auto}
+.topbar,.footer-bar{background:linear-gradient(145deg,rgba(17,27,49,.94),rgba(9,15,29,.94));border:1px solid rgba(148,163,184,.17);box-shadow:0 12px 32px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
+.topbar{border-radius:18px;padding:10px 13px;gap:10px}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:max-content;margin-right:4px}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#22d3ee,#8b5cf6);color:#07111f;font-weight:1000;font-size:15px;letter-spacing:-1px;box-shadow:0 7px 22px rgba(34,211,238,.2)}
+.brand-copy{display:grid;gap:2px}.brand-copy strong{font-size:12px;letter-spacing:.13em;color:#f8fafc}.brand-copy small{font-size:9px;letter-spacing:.18em;color:#8292ad;font-weight:800}
+.group{gap:7px}.btn{min-height:38px;padding:8px 12px;border-radius:12px;background:rgba(22,34,58,.92);border-color:rgba(148,163,184,.2);font-size:12px;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.btn:focus-visible,.slot:focus-visible,.tile:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.btn.active{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(139,92,246,.24));border-color:rgba(66,215,255,.75);box-shadow:0 5px 18px rgba(34,211,238,.1)}
+.btn.primary{background:linear-gradient(135deg,#06b6d4,#7457e8);box-shadow:0 8px 22px rgba(6,182,212,.2)}
+.pill{padding:8px 11px;border-radius:12px;background:rgba(3,8,20,.72);border-color:rgba(148,163,184,.14);font-size:12px}
+.stage{border-radius:24px;border:1px solid rgba(125,145,185,.18);background:radial-gradient(ellipse at 50% 0%,rgba(30,64,110,.22),transparent 58%),linear-gradient(160deg,rgba(12,20,39,.96),rgba(6,11,23,.98));box-shadow:0 24px 65px rgba(0,0,0,.36),inset 0 0 55px rgba(56,189,248,.035);gap:clamp(12px,2.2vmin,22px);padding:clamp(14px,3vmin,30px);overflow-y:auto;overscroll-behavior:contain;align-content:center}
+.meta-row{width:min(820px,100%)}
+.badge{padding:7px 12px;border-radius:999px;background:rgba(34,211,238,.1);border-color:rgba(66,215,255,.28);color:#b8efff;font-size:10px;letter-spacing:.1em}
+.chest-track{height:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.06)}
+.clue-box h1{font-size:clamp(24px,4.4vw,38px);letter-spacing:-.045em;margin-bottom:8px}.clue-box p{color:#b6c3d8;line-height:1.55}
+.slots,.tiles{width:min(820px,100%);gap:clamp(6px,1.2vw,11px)}
+.slot{width:clamp(35px,6.8vw,58px);height:clamp(44px,8vw,66px);border-radius:13px;border:1.5px dashed rgba(148,163,184,.38);background:linear-gradient(160deg,rgba(21,34,59,.92),rgba(10,18,35,.96));font-size:clamp(19px,3.6vw,29px)}
+.slot.filled{border-color:rgba(66,215,255,.82);background:linear-gradient(160deg,rgba(34,211,238,.2),rgba(99,102,241,.2));box-shadow:0 8px 22px rgba(34,211,238,.12)}
+.tile{width:clamp(39px,7.2vw,62px);height:clamp(46px,8.4vw,68px);border-radius:14px;border:1px solid rgba(164,185,225,.24);background:linear-gradient(155deg,#263b64,#14213d);box-shadow:0 10px 22px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14);font-size:clamp(20px,3.8vw,30px)}
+.tile:disabled{opacity:.22}
+.actions{gap:9px}.actions .btn{min-height:42px}
+.footer-bar{border-radius:15px;padding:10px 14px;min-height:42px;line-height:1.5}
+.modal{background:rgba(2,6,18,.84);backdrop-filter:blur(16px)}
+.modal-card{background:linear-gradient(155deg,#1a2a4c,#0a1224 72%);border:1px solid rgba(251,191,36,.35);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+@media(max-width:760px){.topbar{align-items:stretch}.brand-lockup{width:100%;padding:2px 2px 7px;border-bottom:1px solid rgba(148,163,184,.12)}.topbar>.group{width:100%;justify-content:space-between}.topbar>.group:first-of-type{justify-content:flex-start}.topbar>.group:last-child{justify-content:flex-end}.btn{min-height:36px;padding:7px 9px;font-size:11px}.pill{padding:7px 9px;font-size:11px}.stage{justify-items:center;align-content:start}.footer-bar{font-size:11px}.slots,.tiles{max-width:100%}}
+@media(max-width:390px){.brand-copy strong{font-size:11px}.topbar{padding:8px}.topbar>.group{gap:5px}.btn{padding:7px;font-size:10px}.pill{padding:7px;font-size:10px}.stage{padding:12px;gap:12px}.actions .btn{font-size:10px;padding:7px 8px}}
+
 </style>
 </head>
 <body>
 
 <div id="app">
   <header class="topbar">
+    <div class="brand-lockup"><span class="brand-mark">PT</span><span class="brand-copy"><strong>WORD HUNT</strong><small>PLAYTROOP PUZZLE</small></span></div>
     <div class="group">
-      <a class="btn" href="index.html">← Çıkış</a>
+      <a class="btn" href="index.html">← Ana Menü</a>
       <div class="group" id="modes">
         <button class="btn active" data-mode="medium">Orta</button>
         <button class="btn" data-mode="hard">Zor</button>
@@ -359,7 +391,7 @@
     </div>
 
     <div class="clue-box">
-      <h1 id="titleEl">Karışık Harfleri Birleştir</h1>
+      <h1 id="titleEl">Kelimeyi keşfet</h1>
       <p id="clueEl">İpucu yükleniyor...</p>
     </div>
 
@@ -376,7 +408,7 @@
   </main>
 
   <footer class="footer-bar">
-    <span id="statusEl">Havuz: 220+ Türkçe kelime • Unvan: <b id="rankEl">Çaylak</b></span>
+    <span id="statusEl">Türkçe kelime arşivi • Unvan: <b id="rankEl">Çaylak</b></span>
     <strong id="solvedEl">0 Çözüldü</strong>
   </footer>
 </div>
@@ -490,7 +522,7 @@
     ["LİTURJİ","Dini tören düzeni","Kültür"],
     ["MANYETİK","Mıknatıs alanıyla ilgili özellik","Fizik"],
     ["METEOR","Atmosfere girip yanan gök taşı","Uzay"],
-    ["MİKROB","Gözle görülmeyen tek hücreli canlı","Biyoloji"],
+    ["MİKROP","Gözle görülmeyen mikroskobik canlı","Biyoloji"],
     ["MOLEKÜL","Bağlarla birleşmiş atom grubu","Kimya"],
     ["NEBULA","Uzaydaki gaz ve toz bulutu","Uzay"],
     ["OKSİJEN","Solunum için gerekli yaşam gazı","Kimya"],
@@ -514,9 +546,9 @@
     ["TURBİN","Akışkan enerjisini dönmeye çeviren çark","Enerji"],
     ["VAKUM","Madde bulunmayan boşluk ortamı","Fizik"],
     ["VEKTÖR","Yönü ve büyüklüğü olan nicelik","Matematik"],
-    ["VİTAMİN","Yaamsal işlevler için gereken organik bileşik","Sağlık"],
-    ["YARİLETKEN","İletkenliği kontrol edilebilen malzeme","Elektronik"],
-    ["ZİRVEY","En yüksek nokta veya doruk","Coğrafya"],
+    ["VİTAMİN","Yaşamsal işlevler için gereken organik bileşik","Sağlık"],
+    ["YARIİLETKEN","İletkenliği kontrol edilebilen malzeme","Elektronik"],
+    ["ZİRVE","En yüksek nokta veya doruk","Coğrafya"],
     ["ANTEN","Elektromanyetik dalga alıcı/vericisi","İletişim"],
     ["ARŞİV","Belgelerin saklandığı düzenli depo","Tarih"],
     ["ATMOSFER","Gezegeni saran gaz tabakası","Doğa"],
@@ -571,11 +603,11 @@
     ["TERMİNAL","Komut veya veri giriş noktası","Bilişim"],
     ["TERMODİNAMİK","Isı ve enerji dönüşümleri bilimi","Fizik"],
     ["TRİGONOMETRİ","Üçgen açı ve kenar ilişkileri","Matematik"],
-    ["ULRAVİYOLE","Morötesi elektromanyetik ışınım","Fizik"],
+    ["ULTRAVİYOLE","Morötesi elektromanyetik ışınım","Fizik"],
     ["YAPAY ZEKA","Öğrenebilen ve akıl yürütebilen sistem","Bilişim"],
     ["AERODİNAMİK","Hava akışı ve cisim etkileşimi","Havacılık"],
     ["AKÜMÜLATÖR","Şarj edilebilir elektrik deposu","Enerji"],
-    ["ANALOGİ","İki olgu arasındaki benzerlik bağı","Mantık"],
+    ["ANALOJİ","İki olgu arasındaki benzerlik bağı","Mantık"],
     ["ANTİMADDE","Karşıt yüklü parçacıklardan oluşan madde","Fizik"],
     ["BİYOKİMYA","Canlılardaki kimyasal süreçler","Bilim"],
     ["DEZENFEKTAN","Mikropları yok eden çözelti","Sağlık"],
@@ -584,7 +616,7 @@
     ["ELEKTROLİZ","Akımla kimyasal ayrıştırma","Kimya"],
     ["EPİSTEMOLOJİ","Bilgi felsefesi","Felsefe"],
     ["FERMANTASYON","Mayalanma biyokimyasal süreci","Biyoloji"],
-    ["FOTO SENTez","Işıkla besin üretme süreci","Botanik"],
+    ["FOTOSENTEZ","Işıkla besin üretme süreci","Botanik"],
     ["GRAVİTASYON","Kütle çekimi etkileşimi","Fizik"],
     ["HALÜSİNASYON","Dış uyarısız algı deneyimi","Psikoloji"],
     ["İMMÜNOLOJİ","Bağışıklık sistemi bilimi","Tıp"],
@@ -609,7 +641,7 @@
     ["SİSMOLOJİ","Deprem bilimi","Jeoloji"],
     ["SPEKTROMETRİ","Tayf ölçüm tekniği","Kimya"],
     ["STRATOSFER","Atmosferin ozon içeren katmanı","Doğa"],
-    ["TELEKONESİ","Uzaktan etki varsayımı","Kültür"],
+    ["TELEKİNEZİ","Uzaktan etki varsayımı","Kültür"],
     ["TERAPÖTİK","Tedavi edici etki","Tıp"],
     ["TRANSFORMATÖR","Gerilim dönüştüren bobin","Elektronik"],
     ["VİSKOZİTE","Akışkanın iç sürtünmesi","Fizik"],
@@ -648,7 +680,8 @@
   let streak = Number(localStorage.getItem("pt_word_streak") || "0");
   let solved = Number(localStorage.getItem("pt_word_solved") || "0");
   let chestProgress = Number(localStorage.getItem("pt_word_chest") || "0");
-  let usedSet = new Set(JSON.parse(localStorage.getItem("pt_word_used") || "[]"));
+  let usedSet = new Set();
+  try { const savedWords = JSON.parse(localStorage.getItem("pt_word_used") || "[]"); if (Array.isArray(savedWords)) usedSet = new Set(savedWords.filter(v => typeof v === "string")); } catch (_) { usedSet = new Set(); }
 
   let current = null;
   let letters = [];
@@ -673,7 +706,15 @@
   }
 
   function normalizeWord(w) {
-    return w.replace(/\s+/g, "").toUpperCase();
+    return w.replace(/\s+/g, "").toLocaleUpperCase("tr-TR");
+  }
+
+  function shuffleArray(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
   }
 
   function pickWord() {
@@ -697,13 +738,8 @@
     locked = false;
 
     const arr = clean.split("").map((ch, i) => ({ id: i, ch }));
-    let shuffled = arr.slice();
-    let guard = 0;
-    do {
-      shuffled = arr.slice().sort(() => Math.random() - 0.5);
-      guard += 1;
-    } while (shuffled.map(x => x.ch).join("") === clean && guard < 12);
-
+    const shuffled = shuffleArray(arr.slice());
+    if (shuffled.map(x => x.ch).join("") === clean && shuffled.length > 1) shuffled.push(shuffled.shift());
     letters = shuffled;
     chosen = new Array(clean.length).fill(-1);
     slotsEl.classList.remove("ok", "err");
@@ -855,10 +891,16 @@
 
   document.getElementById("shuffleBtn").addEventListener("click", () => {
     if (locked) return;
-    const usedSetNow = new Set(chosen.filter(v => v !== -1));
-    letters = letters.slice().sort(() => Math.random() - 0.5);
+    const fixedTiles = new Map();
+    for (const slotIndex of hintedSlots) {
+      if (chosen[slotIndex] !== -1) fixedTiles.set(slotIndex, letters[chosen[slotIndex]]);
+    }
+    const fixedObjects = new Set(fixedTiles.values());
+    const remainingTiles = letters.filter(item => !fixedObjects.has(item));
+    shuffleArray(remainingTiles);
+    letters = [...fixedTiles.values(), ...remainingTiles];
     chosen = new Array(current.clean.length).fill(-1);
-    hintedSlots.clear();
+    for (const [slotIndex, tile] of fixedTiles) chosen[slotIndex] = letters.indexOf(tile);
     render();
   });
 
