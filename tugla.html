@@ -632,6 +632,7 @@ function startGame(levelIndex, practice) {
   gameModal.classList.remove("open");
   levelModal.classList.remove("open");
   gameState = "ready";
+  launchBall();
 }
 
 function launchBall() {
@@ -666,6 +667,7 @@ function setKey(key, pressed) {
   if (normalized === "arrowright" || normalized === "d") keys.right = pressed;
 }
 
+canvas.addEventListener("contextmenu", event => event.preventDefault());
 canvas.addEventListener("pointerdown", event => {
   if (gameModal.classList.contains("open") || levelModal.classList.contains("open") || exitModal.classList.contains("open")) return;
   pointerActive = true;
@@ -940,6 +942,7 @@ function advanceAfterClear() {
   }
   resetLevel(currentLevel + 1, false);
   gameState = "ready";
+  launchBall();
 }
 
 function finishGame(won) {
