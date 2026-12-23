@@ -84,6 +84,7 @@ main { width:100% !important; max-width:430px !important; margin:0 auto !importa
 .hero { display:none !important; }
 .games-section {
   width:100% !important; margin:0 !important; padding:0 0 28px !important;
+  display:flex !important; flex-direction:column !important;
   background:transparent !important;
 }
 .section-top { display:contents !important; }
