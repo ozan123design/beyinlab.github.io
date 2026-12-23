@@ -564,3 +564,33 @@ footer:not(.bottom-nav) {
     padding-right: 10px !important;
   }
 }
+
+
+/* HARD OVERRIDE: force the actual home game list into two columns */
+html body main#mainContent section#oyunlar.games-section div#gameGrid.game-grid,
+html body #oyunlar #gameGrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html body main#mainContent section#oyunlar.games-section div#gameGrid.game-grid > a.game-card,
+html body #oyunlar #gameGrid > .game-card {
+  display: flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  float: none !important;
+  clear: none !important;
+  grid-column: auto !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 700px) {
+  html body main#mainContent section#oyunlar.games-section div#gameGrid.game-grid,
+  html body #oyunlar #gameGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
