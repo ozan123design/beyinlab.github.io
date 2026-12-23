@@ -178,14 +178,37 @@
     margin-bottom: 18px;
   }
   .card-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+:root{--bg-a:#070b16;--bg-b:#101a31;--panel:rgba(13,22,42,.82);--border:rgba(148,163,184,.18);--cyan:#42d7ff;--pink:#ff5ca8;--gold:#ffd166}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(56,189,248,.17),transparent 55%),radial-gradient(circle at 100% 100%,rgba(124,58,237,.12),transparent 42%),#070b16}
+#app{gap:clamp(8px,1.4vh,14px);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.topbar,.footer-bar{background:linear-gradient(145deg,rgba(17,27,49,.94),rgba(9,15,29,.94));border:1px solid rgba(148,163,184,.17);box-shadow:0 12px 32px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
+.topbar{border-radius:18px;padding:10px 13px;gap:10px}
+.brand-lockup{display:flex;align-items:center;gap:10px;min-width:max-content;margin-right:4px}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#22d3ee,#6366f1);color:#07111f;font-weight:1000;font-size:15px;letter-spacing:-1px;box-shadow:0 7px 22px rgba(34,211,238,.22)}
+.brand-copy{display:grid;gap:2px}.brand-copy strong{font-size:12px;letter-spacing:.13em;color:#f8fafc}.brand-copy small{font-size:9px;letter-spacing:.18em;color:#8292ad;font-weight:800}
+.group{gap:7px}.btn,select.lvl-select{min-height:38px;padding:8px 12px;border-radius:12px;background:rgba(22,34,58,.92);border-color:rgba(148,163,184,.2);font-size:12px;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.btn:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:linear-gradient(135deg,#06b6d4,#6366f1);box-shadow:0 8px 22px rgba(6,182,212,.2)}
+.pill{padding:8px 11px;border-radius:12px;background:rgba(3,8,20,.72);border-color:rgba(148,163,184,.14);font-size:12px}
+.stage-wrap{border-radius:22px;border:1px solid rgba(56,189,248,.25);background:radial-gradient(ellipse at 50% 0%,rgba(30,64,110,.22),transparent 55%),#050a15;box-shadow:0 24px 65px rgba(0,0,0,.38),inset 0 0 55px rgba(56,189,248,.045)}
+.footer-bar{border-radius:15px;padding:10px 14px;min-height:42px}
+.overlay{background:rgba(2,6,18,.82);backdrop-filter:blur(16px)}
+.card{width:min(440px,100%);padding:clamp(24px,5vw,36px);border-radius:26px;background:linear-gradient(155deg,#172744,#0a1224 72%);border:1px solid rgba(125,211,252,.25);box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 55px rgba(56,189,248,.08)}
+.card h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.04em}.card p{font-size:14px;line-height:1.7;color:#b2c0d5}
+.card-actions .btn{min-width:145px;justify-content:center;min-height:44px}
+@media(max-width:760px){.topbar{align-items:stretch}.brand-lockup{width:100%;padding:2px 2px 7px;border-bottom:1px solid rgba(148,163,184,.12)}.topbar>.group{width:100%;justify-content:space-between}.topbar>.group:first-of-type{justify-content:flex-start}.topbar>.group:last-child{justify-content:flex-end}.btn,select.lvl-select{min-height:36px;padding:7px 9px;font-size:11px}.pill{padding:7px 9px;font-size:11px}.footer-bar{font-size:11px}.stage-wrap{border-radius:17px}}
+@media(max-width:390px){.brand-copy strong{font-size:11px}.topbar{padding:8px}.topbar>.group{gap:5px}.btn,select.lvl-select{padding:7px;font-size:10px}.pill{padding:7px;font-size:10px}}
+
 </style>
 </head>
 <body>
 
 <div id="app">
   <header class="topbar">
+    <div class="brand-lockup"><span class="brand-mark">PT</span><span class="brand-copy"><strong>BRICK BREAKER</strong><small>PLAYTROOP ARCADE</small></span></div>
     <div class="group">
-      <a class="btn" href="index.html">← Çıkış</a>
+      <a class="btn" href="index.html">← Ana Menü</a>
       <select id="lvlSelect" class="lvl-select" aria-label="Seviye seç"></select>
       <div class="pill">Skor: <b id="scoreStat">0</b></div>
       <div class="pill">Kombo: <b id="comboStat">x1</b></div>
@@ -204,7 +227,7 @@
     <div class="overlay show" id="overlay">
       <div class="card">
         <h2 id="ovTitle">NEON TUĞLA KIRICI</h2>
-        <p id="ovDesc">20 seviye, güçlendirmeler ve kombo sistemi. Parmağınla veya ok tuşlarıyla raketi yönet!</p>
+        <p id="ovDesc">20 özel bölüm, güçlendirmeler ve kombo sistemi. Parmağını sürükleyerek raketi yönet, tüm tuğlaları parçala ve rekorunu yükselt.</p>
         <div class="card-actions">
           <button class="btn primary" id="ovBtn">Oyuna Başla</button>
           <button class="btn" id="ovRetryBtn" style="display:none">Bu Bölümü Tekrarla</button>
@@ -214,7 +237,7 @@
   </main>
 
   <footer class="footer-bar">
-    <span id="hintText">Başlamak için ekrana dokun veya Boşluk tuşuna bas.</span>
+    <span id="hintText">Kontrol: Parmağını sürükle • Başlamak için dokun</span>
     <strong id="xpStat">0 XP</strong>
   </footer>
 </div>
@@ -806,6 +829,7 @@
 
   canvas.addEventListener("pointermove", e => movePaddleTo(e.clientX));
   canvas.addEventListener("pointerdown", e => {
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     movePaddleTo(e.clientX);
     if (state === "ready") launchBall();
   });
