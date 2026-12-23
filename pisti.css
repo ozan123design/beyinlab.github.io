@@ -60,3 +60,78 @@ body{background:radial-gradient(ellipse at 50% 46%,#235b48 0,#153b32 42%,#0b1d1b
 .progress-strip>span{padding:5px 8px;border-radius:8px;background:#ffffff0a}
 body.theme-midnight .table-area{background:radial-gradient(ellipse at center,#263b68,#101827 70%)!important}
 body.theme-ruby .table-area{background:radial-gradient(ellipse at center,#713b48,#291b2b 70%)!important}
+
+
+/* Layout refinement: larger felt table, compact lobby, readable capture counters */
+.game-shell{max-width:1180px}
+.table-area{flex:1 1 auto;min-height:0;margin:5px 0 6px;padding:5px 7px}
+.table-center{flex:1 1 auto;max-height:none;grid-template-columns:minmax(52px,.62fr) minmax(145px,1.55fr) minmax(76px,.82fr);gap:5px}
+.deck-stack{width:62px;height:86px}
+.deck-stack .playing-card{width:58px;height:81px}
+.pile{height:clamp(112px,19vh,168px);min-width:0;width:100%}
+.pile .playing-card{width:clamp(62px,8vw,82px);height:clamp(88px,11vw,114px)}
+.capture-piles{width:100%;gap:12px;justify-self:stretch;align-self:center}
+.capture-piles div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 5px;padding:7px 6px;border:1px solid #ffffff18;border-radius:9px;background:#061b1644;min-width:0}
+.capture-piles small{font-size:clamp(7px,1vw,9px);line-height:1.2;letter-spacing:.35px;white-space:normal;overflow-wrap:anywhere}
+.capture-piles b{font-size:15px;justify-self:end}
+.online-panel{flex:none;width:100%;margin:3px auto 5px;padding:8px 12px;border-radius:13px;box-shadow:0 5px 16px #0002}
+.online-heading{margin-bottom:6px;gap:5px}
+.online-heading b{font-size:12px}
+.online-heading span{font-size:9px}
+.progress-strip{gap:6px;margin:0 0 6px;font-size:9px}
+.progress-strip label{gap:4px}
+.progress-strip select{padding:3px 5px}
+.progress-strip>span{padding:3px 6px}
+.online-lobby{gap:6px}
+.online-primary,.online-secondary{padding:8px 10px;font-size:10px}
+.join-room{min-width:150px}
+.join-room input{padding:7px 8px;font-size:10px}
+.online-status{margin:5px 0 0;min-height:12px;font-size:9px}
+.online-room{gap:6px}
+.online-room strong{font-size:15px}
+.online-room .online-secondary{padding:6px 8px}
+.player-hand-area{min-height:118px;gap:6px}
+@media(min-width:700px){
+ .table-center{grid-template-columns:minmax(76px,.7fr) minmax(220px,1.5fr) minmax(110px,.8fr);gap:12px}
+ .pile{height:clamp(145px,23vh,190px)}
+ .pile .playing-card{width:82px;height:114px}
+ .capture-piles{max-width:150px}
+ .capture-piles div{padding:9px}
+}
+@media(max-width:520px){
+ .game-shell{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+ .table-area{border-radius:19px;padding:4px}
+ .table-center{grid-template-columns:minmax(45px,.55fr) minmax(130px,1.55fr) minmax(68px,.78fr);gap:3px}
+ .capture-piles{gap:7px}
+ .capture-piles div{grid-template-columns:1fr auto;padding:6px 4px;gap:3px}
+ .capture-piles small{font-size:7px;letter-spacing:0}
+ .capture-piles b{font-size:13px}
+ .online-panel{padding:7px 8px}
+ .online-heading{flex-direction:row;align-items:center}
+ .online-heading span{max-width:55%;text-align:right}
+ .progress-strip{gap:5px}
+ .progress-strip>span{font-size:8px}
+ .online-lobby{gap:5px}
+ .online-primary,.online-secondary{padding:7px 8px;font-size:9px}
+}
+@media(max-height:700px){
+ .table-area{margin:3px 0 4px}
+ .opponent-hand{height:55px}
+ .player-hand-area{min-height:102px}
+ .table-center{min-height:0}
+ .pile{height:clamp(92px,16vh,130px)}
+ .pile .playing-card{width:clamp(53px,7vw,68px);height:clamp(75px,9vw,94px)}
+ .online-panel{padding:6px 9px;margin:2px 0 3px}
+ .online-heading{margin-bottom:4px}
+ .progress-strip{margin-bottom:4px}
+ .online-status{margin-top:3px}
+ .bottom-hud{height:35px}
+}
+@media(max-width:380px){
+ .table-center{grid-template-columns:42px minmax(120px,1fr) 64px}
+ .deck-stack{transform:scale(.82)}
+ .capture-piles small{font-size:6.5px}
+ .capture-piles b{font-size:12px}
+ .online-heading b{font-size:11px}
+ .online-heading span{font-size:8px}
+}
