@@ -179,3 +179,19 @@ body.light .section-heading h2{color:#101726!important}
  .daily-section,.profile-section{padding-left:11px!important;padding-right:11px!important}
 }
 @media(prefers-reduced-motion:reduce){#gameGrid>.game-card{transition:none!important}}
+
+/* Ordering + tournament destination */
+#gameGrid>.game-card{order:10!important}
+#gameGrid>.game-word{order:1!important}
+#gameGrid>.game-board{order:2!important}
+#gameGrid>.game-batak{order:3!important}
+#gameGrid>.game-pisti{order:4!important}
+#gameGrid>.game-brick,#gameGrid>.game-memory,#gameGrid>.game-sudoku,#gameGrid>.game-okey,#gameGrid>.brain-new-card{order:5!important}
+.cyber-tournament{width:min(1160px,calc(100% - 24px));margin:12px auto 22px;padding:0 18px}
+.cyber-tournament-inner{padding:18px 20px;border:1px solid rgba(168,85,247,.45);border-radius:13px;background:linear-gradient(110deg,rgba(48,25,82,.45),rgba(12,29,43,.78));box-shadow:inset 0 0 20px rgba(168,85,247,.08),0 8px 24px rgba(0,0,0,.22)}
+.cyber-tournament-kicker{font-size:9px;font-weight:1000;letter-spacing:2px;color:var(--cy-purple)}
+.cyber-tournament h2{font:1000 22px Outfit,sans-serif;letter-spacing:1px;color:#f5f8ff;margin:6px 0}
+.cyber-tournament h2 em{font-style:normal;color:var(--cy-cyan);text-shadow:0 0 12px rgba(32,231,245,.4)}
+.cyber-tournament p{font-size:11px;color:#9eacc2;margin:0 0 10px}
+.cyber-tournament-status{font-size:8px;letter-spacing:1px;color:var(--cy-lime);font-weight:900}
+@media(max-width:760px){.cyber-tournament{padding:0 11px}.cyber-tournament-inner{padding:15px}}
