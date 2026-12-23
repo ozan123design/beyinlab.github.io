@@ -139,3 +139,12 @@ begin
   return r;
 end $$;
 grant execute on function public.pisti_timeout_move(uuid) to authenticated;
+
+-- RPCs are for signed-in players only; helper shuffle stays private to the definer functions.
+revoke all on function public.pisti_seeded_deck(bigint) from public;
+revoke all on function public.pisti_join_room(text) from public;
+revoke all on function public.pisti_submit_move(uuid,integer,integer) from public;
+revoke all on function public.pisti_timeout_move(uuid) from public;
+grant execute on function public.pisti_join_room(text) to authenticated;
+grant execute on function public.pisti_submit_move(uuid,integer,integer) to authenticated;
+grant execute on function public.pisti_timeout_move(uuid) to authenticated;
