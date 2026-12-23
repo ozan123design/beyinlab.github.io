@@ -60,6 +60,21 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 .modal-card h2{font-size:24px;margin-bottom:8px}.modal-card p{color:var(--muted);margin-bottom:18px;line-height:1.5}.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(max-width:370px){.topbar{padding:4px}.btn{padding:5px 5px;font-size:10px;min-height:28px}.stats{gap:3px}.stat-pill{padding:4px 4px}.topbar-left{gap:3px}}
 @media(orientation:landscape) and (max-height:500px){#screen{gap:4px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}.topbar{padding:3px 6px}.btn{min-height:25px;padding-top:3px;padding-bottom:3px}.mode-strip{min-height:24px}.lvl-btn{padding-top:3px;padding-bottom:3px}.footer-bar{min-height:22px;padding:2px 8px}}
+
+#levelIntro{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:rgba(2,6,23,.78);backdrop-filter:blur(13px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+#levelIntro.show{opacity:1;visibility:visible}
+.intro-card{width:min(390px,100%);padding:28px 22px;border:1px solid rgba(125,211,252,.32);border-radius:22px;text-align:center;background:linear-gradient(145deg,rgba(24,42,75,.98),rgba(9,15,31,.98));box-shadow:0 25px 80px rgba(0,0,0,.55),0 0 38px rgba(56,189,248,.12);animation:intro-rise .35s cubic-bezier(.2,.9,.25,1.2)}
+.intro-kicker{font-size:10px;font-weight:1000;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase}
+.intro-card h2{font-size:clamp(25px,7vw,34px);margin:9px 0 6px}
+.intro-grid{font-size:17px;font-weight:900;color:#fbbf24;margin-bottom:7px}
+.intro-target{font-size:12px;color:#b7c6dc}
+.intro-count{margin:18px auto 0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(125,211,252,.35);color:#7dd3fc;font-weight:1000;background:rgba(56,189,248,.1)}
+@keyframes intro-rise{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.win-stars{font-size:30px;letter-spacing:5px;color:#fbbf24;margin:2px 0 12px;text-shadow:0 0 18px rgba(251,191,36,.3)}
+.win-records{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:-5px 0 16px}
+.win-records span{font-size:11px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;color:#dbeafe;background:rgba(255,255,255,.05)}
+#nextLvlBtn:disabled{opacity:.45;cursor:not-allowed}
+
 </style>
 </head>
 <body>
@@ -76,6 +91,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
   </div>
 </header>
 <nav class="mode-strip" id="levels" aria-label="Izgara boyutu">
+  <span style="font-size:10px;font-weight:900;color:var(--muted);margin-right:3px">SERBEST MOD</span>
   <button class="lvl-btn active" data-lvl="0" type="button">3×3</button>
   <button class="lvl-btn" data-lvl="1" type="button">4×4</button>
   <button class="lvl-btn" data-lvl="2" type="button">5×5</button>
@@ -85,290 +101,184 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 <footer class="footer-bar"><span id="statusText">Tüm çiftleri bul.</span><strong id="xpGain">Toplam: 0 XP</strong></footer>
 </div>
 <div class="modal" id="winModal">
-  <div class="modal-card"><h2 id="winTitle">Seviye Tamamlandı!</h2><p id="winDesc">Harika hafıza.</p>
+  <div class="modal-card"><h2 id="winTitle">Seviye Tamamlandı!</h2><div class="win-stars" id="winStars">★★★</div><p id="winDesc">Harika hafıza.</p><div class="win-records" id="winRecords"></div>
     <div class="modal-actions"><button class="btn primary" id="nextLvlBtn" type="button">Sonraki Seviye →</button><button class="btn" id="replayBtn" type="button">Tekrar Oyna</button></div>
   </div>
 </div>
+<div id="levelIntro" aria-live="polite"><div class="intro-card"><div class="intro-kicker">PLAYTROOP • HAFIZA</div><h2 id="introTitle">Seviye 1</h2><div class="intro-grid" id="introGrid">3×3 Izgara</div><div class="intro-target" id="introTarget">Hedef süre: 25 saniye</div><div class="intro-count">GO</div></div></div>
 
 <script>
 (() => {
-  const LEVELS = [
-    { size: 3, pairs: 4, hasAnchor: true,  xp: 25,  label: "3×3" },
-    { size: 4, pairs: 8, hasAnchor: false, xp: 45,  label: "4×4" },
-    { size: 5, pairs: 12, hasAnchor: true, xp: 75,  label: "5×5" },
-    { size: 8, pairs: 32, hasAnchor: false, xp: 150, label: "8×8" }
+  const STORAGE = { xp:"pt_mem_xp", highest:"pt_mem_highest", best:"pt_mem_best_time" };
+  const PALETTE = ["#ef4444","#f97316","#eab308","#22c55e","#10b981","#06b6d4","#3b82f6","#6366f1","#8b5cf6","#ec4899","#f43f5e","#14b8a6","#84cc16","#d946ef","#0ea5e9","#f59e0b","#dc2626","#ea580c","#ca8a04","#16a34a","#059669","#0891b2","#2563eb","#4f46e5","#7c3aed","#db2777","#e11d48","#0d9488","#65a30d","#c026d3","#0284c7","#d97706"];
+  const CATEGORY_COLORS = ["#fb7185","#f59e0b","#34d399","#38bdf8","#a78bfa","#f472b6"];
+  function progressionConfig(level) {
+    if (level <= 2) return {size:3,pairs:4,hasAnchor:true,xp:24,label:"3×3"};
+    if (level <= 4) return {size:4,pairs:8,hasAnchor:false,xp:38,label:"4×4"};
+    if (level <= 6) return {size:5,pairs:12,hasAnchor:true,xp:55,label:"5×5"};
+    if (level <= 8) return {size:6,pairs:18,hasAnchor:false,xp:78,label:"6×6"};
+    return {size:8,pairs:32,hasAnchor:false,xp:120,label:"8×8"};
+  }
+  const FREE_LEVELS = [
+    {size:3,pairs:4,hasAnchor:true,xp:24,label:"3×3"},
+    {size:4,pairs:8,hasAnchor:false,xp:38,label:"4×4"},
+    {size:5,pairs:12,hasAnchor:true,xp:55,label:"5×5"},
+    {size:8,pairs:32,hasAnchor:false,xp:120,label:"8×8"}
   ];
-
-  const PALETTE = [
-    "#ef4444", "#f97316", "#eab308", "#22c55e", "#10b981", "#06b6d4", "#3b82f6", "#6366f1",
-    "#8b5cf6", "#ec4899", "#f43f5e", "#14b8a6", "#84cc16", "#d946ef", "#0ea5e9", "#f59e0b",
-    "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#059669", "#0891b2", "#2563eb", "#4f46e5",
-    "#7c3aed", "#db2777", "#e11d48", "#0d9488", "#65a30d", "#c026d3", "#0284c7", "#d97706"
-  ];
-
-  const CATEGORY_COLORS = ["#fb7185", "#f59e0b", "#34d399", "#38bdf8", "#a78bfa", "#f472b6"];
+  function targetSeconds(cfg) {
+    return ({3:35,4:75,5:125,6:190,8:360})[cfg.size] || 360;
+  }
   function makeSvg(index) {
-    const color = CATEGORY_COLORS[Math.floor(index / 6) % CATEGORY_COLORS.length];
-    const shape = index % 8;
-    const shapes = [
-      `<circle cx="50" cy="50" r="31" fill="url(#g)"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#fff"/>`,
-      `<rect x="19" y="19" width="62" height="62" rx="18" fill="url(#g)"/><path d="M34 51l11 11 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
-      `<path d="M50 13L88 82H12Z" fill="url(#g)"/><path d="M50 36v22m0 9v1" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
-      `<path d="M50 10l12 27 29 2-22 19 7 29-26-16-26 16 7-29L9 39l29-2z" fill="url(#g)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
-      `<path d="M50 12l38 38-38 38-38-38z" fill="url(#g)"/><circle cx="50" cy="50" r="13" fill="none" stroke="#fff" stroke-width="6"/>`,
-      `<path d="M50 12l34 19v38L50 88 16 69V31z" fill="url(#g)"/><path d="M34 50h32M50 34v32" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
-      `<path d="M50 83C18 62 13 38 29 25c12-10 21 0 21 8 0-8 9-18 21-8 16 13 11 37-21 58z" fill="url(#g)"/><path d="M34 49l11 11 22-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
-      `<circle cx="36" cy="50" r="23" fill="url(#g)"/><circle cx="64" cy="50" r="23" fill="url(#g)" opacity=".8"/><path d="M34 50h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
+    const color=CATEGORY_COLORS[Math.floor(index/6)%CATEGORY_COLORS.length], shape=index%8;
+    const shapes=[
+      '<circle cx="50" cy="50" r="31" fill="url(#g)"/><circle cx="50" cy="50" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="50" cy="50" r="5" fill="#fff"/>',
+      '<rect x="19" y="19" width="62" height="62" rx="18" fill="url(#g)"/><path d="M34 51l11 11 23-25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<path d="M50 13L88 82H12Z" fill="url(#g)"/><path d="M50 36v22m0 9v1" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+      '<path d="M50 10l12 27 29 2-22 19 7 29-26-16-26 16 7-29L9 39l29-2z" fill="url(#g)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>',
+      '<path d="M50 12l38 38-38 38-38-38z" fill="url(#g)"/><circle cx="50" cy="50" r="13" fill="none" stroke="#fff" stroke-width="6"/>',
+      '<path d="M50 12l34 19v38L50 88 16 69V31z" fill="url(#g)"/><path d="M34 50h32M50 34v32" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+      '<path d="M50 83C18 62 13 38 29 25c12-10 21 0 21 8 0-8 9-18 21-8 16 13 11 37-21 58z" fill="url(#g)"/><path d="M34 49l11 11 22-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+      '<circle cx="36" cy="50" r="23" fill="url(#g)"/><circle cx="64" cy="50" r="23" fill="url(#g)" opacity=".8"/><path d="M34 50h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
     ];
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".72"/></linearGradient></defs><circle cx="50" cy="50" r="43" fill="${color}" opacity=".12"/><circle cx="50" cy="50" r="39" fill="none" stroke="${color}" stroke-opacity=".28" stroke-width="2"/>${shapes[shape]}</svg>`;
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity=".72"/></linearGradient></defs><circle cx="50" cy="50" r="43" fill="'+color+'" opacity=".12"/><circle cx="50" cy="50" r="39" fill="none" stroke="'+color+'" stroke-opacity=".28" stroke-width="2"/>'+shapes[shape]+'</svg>';
   }
-
   function makeBonusSvg() {
-    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bonusGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7bf"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M50 5l10 27 29-9-16 25 22 18-30 1-15 28-11-28-30-1 22-18L15 23l29 9z" fill="url(#bonusGold)" stroke="#fff4bd" stroke-width="3"/><path d="M55 24L39 53h13l-7 23 22-34H54z" fill="#fff" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bonusGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7bf"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M50 5l10 27 29-9-16 25 22 18-30 1-15 28-11-28-30-1 22-18L15 23l29 9z" fill="url(#bonusGold)" stroke="#fff4bd" stroke-width="3"/><path d="M55 24L39 53h13l-7 23 22-34H54z" fill="#fff" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/></svg>';
   }
-
   function burstConfetti(cards) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    cards.forEach(card => {
-      const rect = card.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      for (let i = 0; i < 9; i++) {
-        const bit = document.createElement("i");
-        bit.className = "confetti-piece";
-        const angle = Math.PI * 2 * i / 9 + Math.random() * .35;
-        const distance = 24 + Math.random() * 40;
-        bit.style.left = cx + "px"; bit.style.top = cy + "px";
-        bit.style.background = CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)];
-        bit.style.setProperty("--dx", Math.cos(angle) * distance + "px");
-        bit.style.setProperty("--dy", Math.sin(angle) * distance + "px");
-        bit.style.setProperty("--rot", (Math.random() * 500 - 250) + "deg");
-        document.body.appendChild(bit);
-        setTimeout(() => bit.remove(), 800);
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    cards.forEach(card=>{
+      const r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      for(let i=0;i<9;i++){
+        const bit=document.createElement("i");bit.className="confetti-piece";
+        const a=Math.PI*2*i/9+Math.random()*.35,d=24+Math.random()*40;
+        bit.style.left=cx+"px";bit.style.top=cy+"px";
+        bit.style.background=CATEGORY_COLORS[Math.floor(Math.random()*CATEGORY_COLORS.length)];
+        bit.style.setProperty("--dx",Math.cos(a)*d+"px");bit.style.setProperty("--dy",Math.sin(a)*d+"px");
+        bit.style.setProperty("--rot",(Math.random()*500-250)+"deg");document.body.appendChild(bit);
+        setTimeout(()=>bit.remove(),800);
       }
     });
   }
-
-  const screen = document.getElementById("screen");
-  const boardWrap = document.getElementById("boardWrap");
-  const board = document.getElementById("board");
-  const pairsStat = document.getElementById("pairsStat");
-  const movesStat = document.getElementById("movesStat");
-  const timeStat = document.getElementById("timeStat");
-  const statusText = document.getElementById("statusText");
-  const xpGain = document.getElementById("xpGain");
-  const winModal = document.getElementById("winModal");
-  const winTitle = document.getElementById("winTitle");
-  const winDesc = document.getElementById("winDesc");
-  const nextLvlBtn = document.getElementById("nextLvlBtn");
-
-  let lvlIndex = 0;
-  let first = null;
-  let lock = false;
-  let moves = 0;
-  let matchedPairs = 0;
-  let totalPairs = 0;
-  let seconds = 0;
-  let timerId = null;
-  let totalXp = Number(localStorage.getItem("pt_mem_xp") || "0");
-
-  function shuffle(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
+  const screen=document.getElementById("screen"),boardWrap=document.getElementById("boardWrap"),board=document.getElementById("board");
+  const pairsStat=document.getElementById("pairsStat"),movesStat=document.getElementById("movesStat"),timeStat=document.getElementById("timeStat");
+  const statusText=document.getElementById("statusText"),xpGain=document.getElementById("xpGain"),winModal=document.getElementById("winModal");
+  const winTitle=document.getElementById("winTitle"),winDesc=document.getElementById("winDesc"),winStars=document.getElementById("winStars");
+  const winRecords=document.getElementById("winRecords"),nextLvlBtn=document.getElementById("nextLvlBtn");
+  const levelIntro=document.getElementById("levelIntro");
+  let progressionLevel=Math.max(1,Number(localStorage.getItem(STORAGE.highest)||"1"));
+  let totalXp=Number(localStorage.getItem(STORAGE.xp)||"0");
+  let bestTime=Number(localStorage.getItem(STORAGE.best)||"0");
+  let mode="progression",lvlIndex=progressionLevel,cfg=null,first=null,lock=false,moves=0,matchedPairs=0,totalPairs=0,seconds=0,timerId=null,introTimer=null;
+  let combo=0,levelXp=0,levelRunning=false,levelFinished=false;
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function updateXp(){xpGain.textContent="Toplam: "+totalXp+" XP";}
+  function resizeBoard(){
+    const r=boardWrap.getBoundingClientRect(),gap=Math.max(2,Math.min(9,Math.min(r.width,r.height)*.008));
+    board.style.setProperty("--cols",cfg.size);board.style.setProperty("--gap",gap+"px");
+    board.style.setProperty("--board-max",Math.max(0,Math.floor(Math.min(r.width,r.height)))+"px");
   }
-
-  function resizeBoard() {
-    const rect = boardWrap.getBoundingClientRect();
-    const lvl = LEVELS[lvlIndex];
-    const gap = Math.max(2, Math.min(9, Math.min(rect.width, rect.height) * 0.008));
-    const maxPx = Math.max(0, Math.floor(Math.min(rect.width, rect.height)));
-    board.style.setProperty("--cols", lvl.size);
-    board.style.setProperty("--gap", gap + "px");
-    board.style.setProperty("--board-max", maxPx + "px");
+  function updateStats(){
+    pairsStat.textContent=matchedPairs+"/"+totalPairs;movesStat.textContent=String(moves);
+    timeStat.textContent=seconds+"s";updateXp();
   }
-
-  function startLevel(idx) {
-    lvlIndex = idx;
-    const lvl = LEVELS[lvlIndex];
-    clearInterval(timerId);
-    winModal.classList.remove("show");
-
-    document.querySelectorAll(".lvl-btn").forEach((b, i) => b.classList.toggle("active", i === lvlIndex));
-
-    first = null;
-    lock = false;
-    moves = 0;
-    matchedPairs = 0;
-    totalPairs = lvl.pairs;
-    seconds = 0;
-
-    pairsStat.textContent = `0/${totalPairs}`;
-    movesStat.textContent = "0";
-    timeStat.textContent = "0s";
-    xpGain.textContent = `Toplam: ${totalXp} XP`;
-    statusText.innerHTML = `Seviye ${lvlIndex + 1} (<strong>${lvl.label}</strong>): ${
-      lvl.hasAnchor ? "Ortadaki altın kart bonus; diğer çiftleri eşleştir." : "Tüm çiftleri bul."
-    }`;
-
-    const deck = [];
-    for (let i = 0; i < lvl.pairs; i++) {
-      deck.push({ key: i, anchor: false });
-      deck.push({ key: i, anchor: false });
-    }
+  function showIntro(level,c) {
+    document.getElementById("introTitle").textContent="Seviye "+level;
+    document.getElementById("introGrid").textContent=c.label+" Izgara"+(c.hasAnchor?" • Bonus Kart":"");
+    document.getElementById("introTarget").textContent="Hedef süre: "+targetSeconds(c)+" saniye";
+    levelIntro.classList.add("show");
+    clearTimeout(introTimer);
+    introTimer=setTimeout(()=>{
+      levelIntro.classList.remove("show");
+      if(!levelFinished && mode==="progression" || !levelFinished && mode==="free"){
+        levelRunning=true;
+        timerId=setInterval(()=>{seconds++;timeStat.textContent=seconds+"s";},1000);
+      }
+    },1500);
+  }
+  function startLevel(level,selectedMode="progression",freeIndex=0) {
+    clearInterval(timerId);clearTimeout(introTimer);levelRunning=false;levelFinished=false;
+    mode=selectedMode;lvlIndex=level;
+    cfg=mode==="free"?FREE_LEVELS[freeIndex]:progressionConfig(level);
+    winModal.classList.remove("show");levelIntro.classList.remove("show");
+    document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.classList.toggle("active",mode==="free"&&i===freeIndex));
+    first=null;lock=false;moves=0;matchedPairs=0;totalPairs=cfg.pairs;seconds=0;combo=0;levelXp=0;
+    pairsStat.textContent="0/"+totalPairs;movesStat.textContent="0";timeStat.textContent="0s";updateXp();
+    statusText.textContent=(mode==="free"?"Serbest Mod • ":"Seviye "+level+" • ")+cfg.label+" — tüm çiftleri bul.";
+    const deck=[];
+    for(let i=0;i<cfg.pairs;i++){deck.push({key:i,anchor:false},{key:i,anchor:false});}
     shuffle(deck);
-
-    const totalCells = lvl.size * lvl.size;
-    if (lvl.hasAnchor) {
-      const mid = Math.floor(totalCells / 2);
-      deck.splice(mid, 0, { key: 99, anchor: true });
-    }
-
-    board.innerHTML = "";
-    resizeBoard();
-
-    deck.forEach(item => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "card category-" + (item.key % 6) + (item.anchor ? " anchor" : "");
-      btn.dataset.key = String(item.key);
-      btn.innerHTML = `
-        <span class="card-inner">
-          <span class="face front"></span>
-          <span class="face back">${item.anchor ? makeBonusSvg() : makeSvg(item.key)}</span>
-        </span>
-      `;
-      if (!item.anchor) {
-        btn.addEventListener("click", () => onCardClick(btn));
-        btn.addEventListener("pointermove", event => {
-          const r = btn.getBoundingClientRect();
-          btn.style.setProperty("--shine-x", ((event.clientX - r.left) / r.width * 100) + "%");
-          btn.style.setProperty("--shine-y", ((event.clientY - r.top) / r.height * 100) + "%");
-        }, { passive: true });
+    if(cfg.hasAnchor)deck.splice(Math.floor(cfg.size*cfg.size/2),0,{key:99,anchor:true});
+    board.innerHTML="";resizeBoard();
+    deck.forEach(item=>{
+      const btn=document.createElement("button");btn.type="button";
+      btn.className="card category-"+(item.key%6)+(item.anchor?" anchor":"");btn.dataset.key=String(item.key);
+      btn.innerHTML='<span class="card-inner"><span class="face front"></span><span class="face back">'+(item.anchor?makeBonusSvg():makeSvg(item.key))+'</span></span>';
+      if(!item.anchor){
+        btn.addEventListener("click",()=>onCardClick(btn));
+        btn.addEventListener("pointermove",e=>{const r=btn.getBoundingClientRect();btn.style.setProperty("--shine-x",((e.clientX-r.left)/r.width*100)+"%");btn.style.setProperty("--shine-y",((e.clientY-r.top)/r.height*100)+"%");},{passive:true});
       }
       board.appendChild(btn);
     });
-
-    timerId = setInterval(() => {
-      seconds += 1;
-      timeStat.textContent = `${seconds}s`;
-    }, 1000);
+    showIntro(level,cfg);
   }
-
-  function onCardClick(btn) {
-    if (lock || btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
+  function getComboMultiplier(streak){if(streak>=4)return 3;if(streak===3)return 2;if(streak===2)return 1.5;return 1;}
+  function onCardClick(btn){
+    if(!levelRunning||lock||btn.classList.contains("flipped")||btn.classList.contains("matched"))return;
     btn.classList.add("flipped");
-
-    if (!first) {
-      first = btn;
-      return;
-    }
-
-    moves += 1;
-    movesStat.textContent = String(moves);
-
-    if (first.dataset.key === btn.dataset.key) {
-      first.classList.add("matched", "match-pop");
-      btn.classList.add("matched", "match-pop");
-      burstConfetti([first, btn]);
-      setTimeout(() => { first?.classList.remove("match-pop"); btn.classList.remove("match-pop"); }, 460);
-      first = null;
-      matchedPairs += 1;
-      pairsStat.textContent = `${matchedPairs}/${totalPairs}`;
-
-      if (matchedPairs === totalPairs) {
-        clearInterval(timerId);
-        const earned = LEVELS[lvlIndex].xp;
-        totalXp += earned;
-        localStorage.setItem("pt_mem_xp", String(totalXp));
-        xpGain.textContent = `+${earned} XP (Toplam: ${totalXp})`;
-
-        const hasNext = lvlIndex < LEVELS.length - 1;
-        nextLvlBtn.style.display = hasNext ? "inline-flex" : "none";
-        winTitle.textContent = hasNext ? `${LEVELS[lvlIndex].label} Tamamlandı!` : "Tüm Seviyeler Bitti!";
-        winDesc.textContent = `${moves} hamlede, ${seconds} saniyede bitirdin. +${earned} XP kazandın.`;
-        winModal.classList.add("show");
-      }
-    } else {
-      lock = true;
-      const prev = first;
-      first = null;
-      prev.classList.add("wrong");
-      btn.classList.add("wrong");
-      setTimeout(() => {
-        prev.classList.remove("flipped", "wrong");
-        btn.classList.remove("flipped", "wrong");
-        lock = false;
-      }, 620);
+    if(!first){first=btn;return;}
+    moves++;movesStat.textContent=String(moves);
+    if(first.dataset.key===btn.dataset.key){
+      const pair=[first,btn];pair.forEach(c=>c.classList.add("matched","match-pop"));burstConfetti(pair);
+      setTimeout(()=>pair.forEach(c=>c.classList.remove("match-pop")),460);
+      first=null;matchedPairs++;combo++;
+      const multiplier=getComboMultiplier(combo),matchEarned=Math.round(5*multiplier);
+      levelXp+=matchEarned;totalXp+=matchEarned;localStorage.setItem(STORAGE.xp,String(totalXp));
+      pairsStat.textContent=matchedPairs+"/"+totalPairs;
+      statusText.textContent="Kombo x"+multiplier+"! +"+matchEarned+" XP";
+      updateXp();
+      if(matchedPairs===totalPairs)finishLevel();
+    }else{
+      combo=0;lock=true;const prev=first;first=null;prev.classList.add("wrong");btn.classList.add("wrong");
+      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");lock=false;},620);
     }
   }
-
-  let focusMode = false;
-  let nativeFullscreenWasActive = false;
-  const fsBtn = document.getElementById("fsBtn");
-
-  function syncFocusUi() {
-    document.body.classList.toggle("focus-mode", focusMode);
-    fsBtn.setAttribute("aria-pressed", String(focusMode));
-    fsBtn.textContent = focusMode ? "⛶ Odak Modu" : "⛶ Tam Ekran";
-    requestAnimationFrame(resizeBoard);
-  }
-
-  async function enterFocusMode(requestNative = true) {
-    focusMode = true;
-    syncFocusUi();
-    if (!requestNative || document.fullscreenElement) return;
-    const target = screen;
-    const request = target.requestFullscreen || target.webkitRequestFullscreen;
-    if (!request) return;
-    try {
-      await request.call(target);
-      nativeFullscreenWasActive = true;
-    } catch (error) {
-      nativeFullscreenWasActive = false;
+  function finishLevel(){
+    levelFinished=true;levelRunning=false;clearInterval(timerId);
+    const target=targetSeconds(cfg),ratio=seconds/target;
+    const stars=ratio<=.75&&moves<=totalPairs*1.65?3:ratio<=1.25&&moves<=totalPairs*2.4?2:1;
+    const timeBonus=Math.max(0,Math.round((target-seconds)*.35));
+    const completionXp=cfg.xp+timeBonus;
+    levelXp+=completionXp;totalXp+=completionXp;localStorage.setItem(STORAGE.xp,String(totalXp));
+    if(mode==="progression"){
+      const highest=Math.max(progressionLevel,lvlIndex);
+      progressionLevel=highest;localStorage.setItem(STORAGE.highest,String(highest));
     }
+    if(!bestTime||seconds<bestTime){bestTime=seconds;localStorage.setItem(STORAGE.best,String(bestTime));}
+    winStars.textContent="★".repeat(stars)+"☆".repeat(3-stars);
+    winTitle.textContent=mode==="progression"?"Seviye "+lvlIndex+" Tamamlandı!":"Serbest Mod Tamamlandı!";
+    winDesc.textContent=moves+" hamlede, "+seconds+" saniyede bitirdin. "+stars+" yıldız kazandın.";
+    winRecords.innerHTML="<span>+ "+completionXp+" XP (süre bonusu dahil)</span><span>Kombo XP: "+(levelXp-completionXp)+"</span><span>Rekor: "+bestTime+" sn</span>";
+    const hasNext=mode==="progression";
+    nextLvlBtn.style.display=hasNext?"inline-flex":"none";
+    nextLvlBtn.textContent="Sonraki Seviye →";
+    statusText.textContent="Seviye tamamlandı • "+stars+" yıldız";
+    updateXp();winModal.classList.add("show");
   }
-
-  async function exitFocusMode() {
-    focusMode = false;
-    syncFocusUi();
-    if (document.fullscreenElement) {
-      try {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } catch (error) {}
-    }
-    nativeFullscreenWasActive = false;
-  }
-
-  document.addEventListener("fullscreenchange", () => {
-    if (document.fullscreenElement) {
-      focusMode = true;
-      nativeFullscreenWasActive = true;
-      syncFocusUi();
-    } else if (nativeFullscreenWasActive) {
-      nativeFullscreenWasActive = false;
-      focusMode = false;
-      syncFocusUi();
-    }
-  });
-
-  document.querySelectorAll(".lvl-btn").forEach(btn => {
-    btn.addEventListener("click", () => startLevel(Number(btn.dataset.lvl)));
-  });
-  document.getElementById("restartBtn").addEventListener("click", () => startLevel(lvlIndex));
-  document.getElementById("replayBtn").addEventListener("click", () => startLevel(lvlIndex));
-  nextLvlBtn.addEventListener("click", () => startLevel(Math.min(LEVELS.length - 1, lvlIndex + 1)));
-  fsBtn.addEventListener("click", () => focusMode ? exitFocusMode() : enterFocusMode(true));
-
-  window.addEventListener("resize", resizeBoard);
-  window.addEventListener("orientationchange", () => setTimeout(resizeBoard, 120));
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", resizeBoard);
-
-  // Oyun açılırken native fullscreen denenir; tarayıcı reddederse sayfa içi odak kapsayıcısı kullanılır.
-  startLevel(0);
-  enterFocusMode(true);
+  let focusMode=false,nativeFullscreenWasActive=false;
+  const fsBtn=document.getElementById("fsBtn");
+  function syncFocusUi(){document.body.classList.toggle("focus-mode",focusMode);fsBtn.setAttribute("aria-pressed",String(focusMode));fsBtn.textContent=focusMode?"⛶ Odak Modu":"⛶ Tam Ekran";requestAnimationFrame(resizeBoard);}
+  async function enterFocusMode(requestNative=true){focusMode=true;syncFocusUi();if(!requestNative||document.fullscreenElement)return;const target=screen,request=target.requestFullscreen||target.webkitRequestFullscreen;if(!request)return;try{await request.call(target);nativeFullscreenWasActive=true;}catch(e){nativeFullscreenWasActive=false;}}
+  async function exitFocusMode(){focusMode=false;syncFocusUi();if(document.fullscreenElement){try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}}nativeFullscreenWasActive=false;}
+  document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement){focusMode=true;nativeFullscreenWasActive=true;syncFocusUi();}else if(nativeFullscreenWasActive){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}});
+  document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.addEventListener("click",()=>startLevel(i+1,"free",i)));
+  document.getElementById("restartBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
+  document.getElementById("replayBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
+  nextLvlBtn.addEventListener("click",()=>startLevel(lvlIndex+1,"progression"));
+  fsBtn.addEventListener("click",()=>focusMode?exitFocusMode():enterFocusMode(true));
+  window.addEventListener("resize",resizeBoard);window.addEventListener("orientationchange",()=>setTimeout(resizeBoard,120));
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeBoard);
+  startLevel(progressionLevel,"progression");enterFocusMode(true);
 })();
 </script>
 </body>
