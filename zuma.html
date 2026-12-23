@@ -126,7 +126,7 @@ const gap=spacing/path.getLength(),advance=speed*dt/path.getLength();for(let i=b
 for(const b of balls){const p=path.getPointAt(Math.max(0,Math.min(.999,b.p)));b.mesh.position.set(p.x,.79,p.z);b.mesh.rotation.x+=dt*.7;b.mesh.rotation.y+=dt*.9}
 for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.life+=dt;const t=Math.min(1,s.life/.23);s.mesh.position.lerpVectors(new THREE.Vector3(0,1.28,0),s.target,t);s.mesh.position.y+=Math.sin(t*Math.PI)*1.2;if(t>=1){scene.remove(s.mesh);shots.splice(i,1);if(bombArmed){const before=balls.length;balls=balls.filter(b=>{const d=path.getPointAt(Math.max(0,Math.min(.999,b.p))).distanceTo(s.target);if(d<1.7){scene.remove(b.mesh);return false}return true});score+=(before-balls.length)*20;bombArmed=false;showToast('BOMBA! +'+((before-balls.length)*20));sfx(130,.25);hud()}else insertBall(s.color,s.p)}}}
 if(balls.length&&balls[balls.length-1].p>.985)finish(false);if(spawned>=total&&balls.length===0&&playing){finish(true)}if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}
-exitRing.rotation.z+=dt*.3;exitGroup.rotation.y=Math.sin(elapsed*1.5)*.08;frog.position.y=Math.sin(elapsed*2)*.025;renderer.render(scene,camera)}
+exitRing.rotation.z+=dt*.3;exitGroup.rotation.y=Math.sin(elapsed*1.5)*.08;frog.position.y=Math.sin(elapsed*2)*.025}renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.8))}
 addEventListener('resize',resize);hud();
