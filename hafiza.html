@@ -24,17 +24,17 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 .lvl-btn{padding:5px clamp(9px,2.5vw,15px);border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.045);color:var(--muted);font-size:11px;font-weight:900;cursor:pointer}
 .lvl-btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:#fff}
 .board-wrap{min-height:0;min-width:0;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
-.board{width:min(100%,var(--board-max,100%));height:auto;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--cols),minmax(0,1fr));gap:var(--gap)}
+.board{width:var(--board-width,100%);height:var(--board-height,100%);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gap)}
 .card{position:relative;width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1/1;background:transparent;border:0;padding:0;perspective:1100px;cursor:pointer;touch-action:manipulation;isolation:isolate;--shine-x:50%;--shine-y:30%;--tone:#38bdf8}
 .card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.85,.25,1.22);will-change:transform}
 .card.flipped .card-inner,.card.matched .card-inner,.card.anchor .card-inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:clamp(4px,1.1vmin,13px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
 .front{background:radial-gradient(circle at var(--shine-x) var(--shine-y),rgba(125,211,252,.28),transparent 48%),linear-gradient(145deg,rgba(34,55,91,.88),rgba(7,13,29,.96));border:1px solid rgba(210,235,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 22px rgba(0,0,0,.28),0 5px 14px rgba(0,0,0,.25);backdrop-filter:blur(9px)}
 .front:before{content:"";position:absolute;inset:4px;border-radius:inherit;border:1px solid rgba(255,255,255,.07);background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 35%,rgba(255,255,255,.025));pointer-events:none}
-.front:after{content:"❔";font-size:clamp(17px,5vmin,42px);color:rgba(220,241,255,.9);text-shadow:0 0 12px rgba(125,211,252,.65)}
+.front:after{content:"❔";font-size:var(--emoji-size,clamp(14px,4vmin,34px));color:rgba(220,241,255,.9);text-shadow:0 0 12px rgba(125,211,252,.65)}
 .back{transform:rotateY(180deg);padding:11%;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.95),transparent 48%),linear-gradient(155deg,#f8fbff,#dbe6f4);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -5px 12px rgba(15,23,42,.12),0 5px 13px rgba(0,0,0,.25)}
 .back:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);border-radius:inherit;pointer-events:none}
-.back{font-size:clamp(24px,8vmin,76px);line-height:1;text-shadow:0 3px 7px rgba(15,23,42,.16)}
+.back{font-size:var(--emoji-size,clamp(14px,4vmin,34px));line-height:1;text-shadow:0 3px 7px rgba(15,23,42,.16)}
 .category-0{--tone:#fb7185}.category-1{--tone:#f59e0b}.category-2{--tone:#34d399}.category-3{--tone:#38bdf8}.category-4{--tone:#a78bfa}.category-5{--tone:#f472b6}
 .category-0 .back{background:linear-gradient(150deg,#fff1f2,#fecdd3)}.category-1 .back{background:linear-gradient(150deg,#fffbeb,#fde68a)}.category-2 .back{background:linear-gradient(150deg,#ecfdf5,#a7f3d0)}.category-3 .back{background:linear-gradient(150deg,#eff6ff,#bfdbfe)}.category-4 .back{background:linear-gradient(150deg,#f5f3ff,#ddd6fe)}.category-5 .back{background:linear-gradient(150deg,#fdf2f8,#fbcfe8)}
 .card.matched .back{border-color:#22c55e;box-shadow:inset 0 0 16px rgba(34,197,94,.2),0 0 0 2px rgba(34,197,94,.42),0 0 18px rgba(34,197,94,.22)}
@@ -100,7 +100,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     <button class="btn" id="fsBtn" type="button" aria-pressed="false">⛶ Tam Ekran</button>
   </div>
 </header>
-<div class="mode-strip" id="levelProgress" aria-live="polite">Açık seviye: 1 / 5</div>
+<div class="mode-strip" id="levelProgress" aria-live="polite">Açık seviye: 1 / 10</div>
 <main class="board-wrap" id="boardWrap"><div class="board" id="board"></div></main>
 <footer class="footer-bar"><span id="statusText">Tüm çiftleri bul.</span><strong id="xpGain">Toplam: 0 XP</strong></footer>
 </div>
@@ -116,15 +116,23 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
   const STORAGE = { xp:"pt_mem_xp", highest:"pt_mem_highest_v2", best:"pt_mem_best_time" };
   const PALETTE = ["#ef4444","#f97316","#eab308","#22c55e","#10b981","#06b6d4","#3b82f6","#6366f1","#8b5cf6","#ec4899","#f43f5e","#14b8a6","#84cc16","#d946ef","#0ea5e9","#f59e0b","#dc2626","#ea580c","#ca8a04","#16a34a","#059669","#0891b2","#2563eb","#4f46e5","#7c3aed","#db2777","#e11d48","#0d9488","#65a30d","#c026d3","#0284c7","#d97706"];
   const CATEGORY_COLORS = ["#fb7185","#f59e0b","#34d399","#38bdf8","#a78bfa","#f472b6"];
-  function progressionConfig(level) {
-    const stages=[{size:3,pairs:4,xp:24,label:"3×3"},{size:4,pairs:8,xp:38,label:"4×4"},{size:5,pairs:12,xp:55,label:"5×5"},{size:6,pairs:18,xp:78,label:"6×6"},{size:7,pairs:24,xp:100,label:"7×7"}];
-    return stages[Math.max(0,Math.min(4,level-1))];
-  }
-  function targetSeconds(cfg) {
-    return ({3:35,4:75,5:125,6:190,7:260})[cfg.size] || 260;
-  }
-  function emojiFor(index) {
-    const emojis=["🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝","🍋","🥥","🍑","🍊","🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐧"];
+  const LEVELS=[
+    {rows:3,cols:3,pairs:4,xp:24,target:35,label:"3×3"},
+    {rows:4,cols:4,pairs:8,xp:38,target:75,label:"4×4"},
+    {rows:4,cols:5,pairs:10,xp:46,target:90,label:"4×5"},
+    {rows:5,cols:5,pairs:12,xp:55,target:125,label:"5×5"},
+    {rows:5,cols:6,pairs:15,xp:65,target:145,label:"5×6"},
+    {rows:6,cols:6,pairs:18,xp:78,target:190,label:"6×6"},
+    {rows:6,cols:7,pairs:21,xp:88,target:220,label:"6×7"},
+    {rows:7,cols:7,pairs:24,xp:100,target:260,label:"7×7"},
+    {rows:7,cols:8,pairs:28,xp:112,target:290,label:"7×8"},
+    {rows:8,cols:8,pairs:32,xp:125,target:330,label:"8×8"}
+  ];
+  const TOTAL_LEVELS=LEVELS.length;
+  function progressionConfig(level){return LEVELS[Math.max(0,Math.min(TOTAL_LEVELS-1,level-1))];}
+  function targetSeconds(cfg){return cfg.target;}
+  function emojiFor(index){
+    const emojis=["🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝","🍋","🥥","🍑","🍊","🍐","🫐","🥭","🍈","🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐧","🦉","🦋","🐢","🐙","🦄","🐝","🐬","🦖","🐳","🦩","🦜","🐞"];
     return emojis[index % emojis.length];
   }
   function burstConfetti(cards) {
@@ -148,7 +156,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
   const winTitle=document.getElementById("winTitle"),winDesc=document.getElementById("winDesc"),winStars=document.getElementById("winStars");
   const winRecords=document.getElementById("winRecords"),nextLvlBtn=document.getElementById("nextLvlBtn");
   const levelIntro=document.getElementById("levelIntro");
-  let progressionLevel=Math.max(1,Math.min(5,Number(localStorage.getItem(STORAGE.highest)||"1")));
+  let progressionLevel=Math.max(1,Math.min(TOTAL_LEVELS,Number(localStorage.getItem(STORAGE.highest)||"1")));
   let totalXp=Number(localStorage.getItem(STORAGE.xp)||"0");
   let bestTime=Number(localStorage.getItem(STORAGE.best)||"0");
   let mode="progression",lvlIndex=progressionLevel,cfg=null,first=null,lock=false,moves=0,matchedPairs=0,totalPairs=0,seconds=0,timerId=null,introTimer=null;
@@ -178,9 +186,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function updateXp(){xpGain.textContent="Toplam: "+totalXp+" XP";}
   function resizeBoard(){
-    const r=boardWrap.getBoundingClientRect(),gap=Math.max(2,Math.min(9,Math.min(r.width,r.height)*.008));
-    board.style.setProperty("--cols",cfg.size);board.style.setProperty("--gap",gap+"px");
-    board.style.setProperty("--board-max",Math.max(0,Math.floor(Math.min(r.width,r.height)))+"px");
+    if(!cfg)return;
+    const r=boardWrap.getBoundingClientRect();
+    const gap=Math.max(2,Math.min(8,Math.min(r.width/cfg.cols,r.height/cfg.rows)*.12));
+    const cell=Math.max(0,Math.min((r.width-gap*(cfg.cols-1))/cfg.cols,(r.height-gap*(cfg.rows-1))/cfg.rows));
+    const width=cell*cfg.cols+gap*(cfg.cols-1),height=cell*cfg.rows+gap*(cfg.rows-1);
+    board.style.setProperty("--cols",cfg.cols);board.style.setProperty("--rows",cfg.rows);
+    board.style.setProperty("--gap",gap+"px");
+    board.style.setProperty("--board-width",width+"px");board.style.setProperty("--board-height",height+"px");
+    board.style.setProperty("--emoji-size",Math.max(12,Math.min(54,cell*.48))+"px");
   }
   function updateStats(){
     pairsStat.textContent=matchedPairs+"/"+totalPairs;movesStat.textContent=String(moves);
@@ -201,11 +215,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     },1500);
   }
   function startLevel(level) {
-    if(level<1 || level>5 || level>progressionLevel)return;
+    if(level<1 || level>TOTAL_LEVELS || level>progressionLevel)return;
     clearInterval(timerId);clearTimeout(introTimer);levelRunning=false;levelFinished=false;
     mode="progression";lvlIndex=level;cfg=progressionConfig(level);
     winModal.classList.remove("show");levelIntro.classList.remove("show");
-    document.getElementById("levelProgress").textContent="Açık seviye: "+level+" / 5";
+    document.getElementById("levelProgress").textContent="Açık seviye: "+level+" / "+TOTAL_LEVELS;
     first=null;lock=false;moves=0;matchedPairs=0;totalPairs=cfg.pairs;seconds=0;combo=0;levelXp=0;
     pairsStat.textContent="0/"+totalPairs;movesStat.textContent="0";timeStat.textContent="0s";updateXp();
     statusText.textContent="Seviye "+level+" • "+cfg.label+" — tüm emoji çiftlerini bul.";
@@ -247,14 +261,14 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     const timeBonus=Math.max(0,Math.round((target-seconds)*.35));
     const completionXp=cfg.xp+timeBonus;
     levelXp+=completionXp;totalXp+=completionXp;localStorage.setItem(STORAGE.xp,String(totalXp));
-    progressionLevel=Math.max(progressionLevel,Math.min(5,lvlIndex+1));
+    progressionLevel=Math.max(progressionLevel,Math.min(TOTAL_LEVELS,lvlIndex+1));
     localStorage.setItem(STORAGE.highest,String(progressionLevel));
     if(!bestTime||seconds<bestTime){bestTime=seconds;localStorage.setItem(STORAGE.best,String(bestTime));}
     winStars.textContent="★".repeat(stars)+"☆".repeat(3-stars);
     winTitle.textContent="Seviye "+lvlIndex+" Tamamlandı!";
     winDesc.textContent=moves+" hamlede, "+seconds+" saniyede bitirdin. "+stars+" yıldız kazandın.";
     winRecords.innerHTML="<span>+ "+completionXp+" XP (süre bonusu dahil)</span><span>Kombo XP: "+(levelXp-completionXp)+"</span><span>Rekor: "+bestTime+" sn</span>";
-    const hasNext=lvlIndex<5;
+    const hasNext=lvlIndex<TOTAL_LEVELS;
     nextLvlBtn.style.display=hasNext?"inline-flex":"none";
     nextLvlBtn.textContent="Sonraki Seviye →";
     statusText.textContent="Seviye tamamlandı • "+stars+" yıldız";
@@ -295,25 +309,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     if(winModal.classList.contains("show")||levelIntro.classList.contains("show"))return;
     const cards=allGridCards();if(!cards.length||!cfg)return;
     const active=document.activeElement,index=Math.max(0,cards.indexOf(active));
-    const col=index%cfg.size,row=Math.floor(index/cfg.size);let next=index;
-    if(e.key==="ArrowLeft")next=row*cfg.size+Math.max(0,col-1);
-    if(e.key==="ArrowRight")next=row*cfg.size+Math.min(cfg.size-1,col+1);
-    if(e.key==="ArrowUp")next=Math.max(0,row-1)*cfg.size+col;
-    if(e.key==="ArrowDown")next=Math.min(cfg.size-1,row+1)*cfg.size+col;
-    const step=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key==="ArrowUp"?-cfg.size:cfg.size;
-    while(cards[next]&&cards[next].classList.contains("anchor")&&next!==index){
-      const candidate=next+step;if(candidate<0||candidate>=cards.length)break;next=candidate;
-    }
-    if(cards[next]&&!cards[next].classList.contains("anchor")){e.preventDefault();cards[next].focus();}
+    const col=index%cfg.cols,row=Math.floor(index/cfg.cols);let next=index;
+    if(e.key==="ArrowLeft")next=row*cfg.cols+Math.max(0,col-1);
+    if(e.key==="ArrowRight")next=row*cfg.cols+Math.min(cfg.cols-1,col+1);
+    if(e.key==="ArrowUp")next=Math.max(0,row-1)*cfg.cols+col;
+    if(e.key==="ArrowDown")next=Math.min(cfg.rows-1,row+1)*cfg.cols+col;
+    if(cards[next]){e.preventDefault();cards[next].focus();}
   });
   document.getElementById("restartBtn").addEventListener("click",()=>startLevel(lvlIndex));
   document.getElementById("replayBtn").addEventListener("click",()=>startLevel(lvlIndex));
-  nextLvlBtn.addEventListener("click",()=>{if(levelFinished && lvlIndex<5)startLevel(lvlIndex+1);});
+  nextLvlBtn.addEventListener("click",()=>{if(levelFinished && lvlIndex<TOTAL_LEVELS)startLevel(lvlIndex+1);});
   fsBtn.addEventListener("click",()=>focusMode?exitFocusMode():enterFocusMode(true));
   window.addEventListener("resize",resizeBoard);window.addEventListener("orientationchange",()=>setTimeout(resizeBoard,120));
   if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeBoard);
   syncSoundButton();
-  startLevel(progressionLevel,"progression");
+  startLevel(progressionLevel);
   // Focus mode is entered only after an explicit tap, avoiding an unsolicited
   // fullscreen request and keeping normal page scroll/layout intact on load.
 })();
