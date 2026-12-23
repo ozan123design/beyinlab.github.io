@@ -1,7 +1,7 @@
 /* Deterministic, platform-neutral Pişti rules engine */
 (function(root){'use strict';
 const SUITS=[{s:'♠',red:false},{s:'♥',red:true},{s:'♦',red:true},{s:'♣',red:false}],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-function rng(seed){let a=seed>>>0;return function(){a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function rng(seed){let x=seed>>>0;return function(){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
 function createDeck(seed){const random=rng(seed),cards=[];SUITS.forEach((s,si)=>RANKS.forEach((r,ri)=>cards.push({r,s:s.s,red:s.red,id:si*13+ri})));for(let i=cards.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}return cards}
 function cardPoints(cards){return cards.reduce((n,c)=>n+(c.r==='A'||c.r==='J'?1:c.r==='2'&&c.s==='♣'?2:c.r==='10'&&c.s==='♦'?3:0),0)}
 function deal(state){if(!state.deck.length)return false;state.hand.push(...state.deck.splice(0,Math.min(4,state.deck.length)));state.cpu.push(...state.deck.splice(0,Math.min(4,state.deck.length)));return true}

@@ -42,3 +42,21 @@ body{background:radial-gradient(ellipse at 50% 46%,#235b48 0,#153b32 42%,#0b1d1b
 .captured-list small{font-size:9px;letter-spacing:.8px;color:#f2c66b;font-weight:900;margin-top:5px}
 .captured-list span{font-size:10px;line-height:1.7;overflow-wrap:anywhere;color:#e3e9e5}
 @media(max-width:420px){.target-picker{font-size:8px}.target-picker select{padding:5px 3px}.hud-btn{width:31px;height:34px}.hud-actions{gap:4px}.result-card{padding:20px}}
+
+/* Stage 4 — online lobby, status, themes and accessible motion */
+.online-panel{width:min(760px,94vw);margin:0 auto 18px;padding:14px 16px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(135deg,#142a27,#18232c);box-shadow:0 12px 34px #0003}
+.online-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:#f6f2e8}
+.online-heading b{font:700 14px Outfit,sans-serif}.online-heading span,.online-status{font-size:11px;color:#a9beb5}
+.online-lobby{display:flex;gap:8px;flex-wrap:wrap}.online-primary,.online-secondary{border:1px solid #ffffff20;border-radius:10px;padding:10px 13px;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.online-primary{background:linear-gradient(135deg,#f4c56b,#e99b3b);color:#19221f}.online-secondary{background:#ffffff0c;color:#e4eee9}
+.join-room{display:flex;gap:6px;flex:1;min-width:190px}.join-room input{min-width:0;flex:1;background:#081b19;border:1px solid #ffffff20;border-radius:9px;padding:9px;color:#fff;letter-spacing:2px;text-transform:uppercase}
+.online-room{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#e7eee8}.online-room>span:first-child{font-size:9px;color:#a8b9b1;letter-spacing:1px}.online-room strong{font:800 19px Outfit;color:#ffd37b;letter-spacing:3px}.online-timer{font-size:11px;color:#ffd37b}.online-status{margin:10px 0 0;min-height:15px}.online-status.is-error{color:#ff9d91}
+@media(max-width:520px){.online-heading{align-items:flex-start;flex-direction:column;gap:3px}.online-lobby>*{flex:1}.join-room{flex-basis:100%}.online-panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.playing-card,.pisti-badge,.flight-card,.deal-in,.pisti-hit *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.progress-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;color:#bdcec5;font-size:10px}
+.progress-strip label{display:flex;align-items:center;gap:6px;font-weight:800;letter-spacing:.5px}
+.progress-strip select{background:#0d211e;color:#f6d28c;border:1px solid #ffffff22;border-radius:7px;padding:5px;font-size:10px}
+.progress-strip>span{padding:5px 8px;border-radius:8px;background:#ffffff0a}
+body.theme-midnight .table-area{background:radial-gradient(ellipse at center,#263b68,#101827 70%)!important}
+body.theme-ruby .table-area{background:radial-gradient(ellipse at center,#713b48,#291b2b 70%)!important}
