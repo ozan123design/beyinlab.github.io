@@ -17,3 +17,11 @@ async function reconnect(){try{await session();const id=localStorage.getItem('pt
 $('quickMatchBtn')?.addEventListener('click',quickMatch);$('createRoomBtn')?.addEventListener('click',createRoom);$('joinRoomBtn')?.addEventListener('click',joinRoom);$('copyRoomBtn')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(room?.room_code||'');status('Oda kodu kopyalandı.')}catch(e){status('Kod: '+(room?.room_code||''));}});$('leaveRoomBtn')?.addEventListener('click',async()=>{stopChannel();localStorage.removeItem('pt-pisti-room');room=null;$('onlineRoom').classList.add('hidden');$('onlineLobby').classList.remove('hidden');status('Odadan ayrıldın.');});
 window.addEventListener('online',()=>{if(room)reconnect();});window.addEventListener('offline',()=>{if(room)status('Bağlantı koptu. Masa donduruldu.',true);});
 reconnect();
+
+const themeSelect=$('tableTheme');
+const themes={classic:'',midnight:'theme-midnight',ruby:'theme-ruby'};
+function applyTheme(name){document.body.classList.remove('theme-midnight','theme-ruby');if(themes[name])document.body.classList.add(themes[name]);localStorage.setItem('pt-pisti-theme',name);}
+if(themeSelect){themeSelect.value=localStorage.getItem('pt-pisti-theme')||'classic';applyTheme(themeSelect.value);themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));}
+function refreshProgress(){const day=new Date().toISOString().slice(0,10),key='pt-pisti-progress-'+day;let p={hands:0,pistis:0};try{p={...p,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}if($('dailyQuest'))$('dailyQuest').textContent=p.hands?'Günlük görev: 1 el tamamlandı ✓':'Günlük görev: 1 el tamamla';if($('profileBadge'))$('profileBadge').textContent=p.pistis>=5?'Rozet: Pişti ustası':p.hands>=5?'Rozet: Masa müdavimi':p.hands>=1?'Rozet: İlk el':'Rozet: Yeni oyuncu';}
+window.addEventListener('pisti:round-finished',event=>{const day=new Date().toISOString().slice(0,10),key='pt-pisti-progress-'+day;let p={hands:0,pistis:0};try{p={...p,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(e){}p.hands++;p.pistis+=Number(event.detail?.pistis||0);localStorage.setItem(key,JSON.stringify(p));refreshProgress();});
+refreshProgress();
