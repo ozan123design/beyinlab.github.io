@@ -24,6 +24,7 @@
   .brain-new-card .lights-art{color:#facc15;text-shadow:0 0 24px #facc15}.brain-new-card .puzzle-art{display:grid;grid-template-columns:repeat(2,48px);gap:6px}.brain-new-card .puzzle-art span{background:#263c61;border:1px solid #6ea8ff;border-radius:8px;font-size:22px;padding:10px;text-align:center}.brain-new-card .simon-art{font-size:34px;gap:16px}
   </style>
   <link rel="stylesheet" href="fresh-design.css?v=20261223-4">
+  <link rel="stylesheet" href="gorilla-redesign.css?v=20261223-1">
 </head>
 
 <body>
@@ -84,56 +85,69 @@
 
 <main>
 
-  <section class="pt-welcome-hero" aria-label="PlayTroop karşılama">
-    <div class="pt-welcome-copy">
-      <span class="pt-welcome-kicker">🐒 PLAYTROOP OYUN DÜNYASI</span>
-      <h1>Biraz eğlence, bolca <span>oyun!</span></h1>
-      <p>Maymun dostumuzla oyun dünyasına dal. Sevdiğin oyunu seç, hemen oynamaya başla!</p>
+  <section class="pt-welcome-hero pt-gorilla-hero" aria-label="PlayTroop karşılama">
+    <div class="pt-welcome-copy pt-gorilla-copy">
+      <span class="pt-welcome-kicker"><i></i> PLAYTROOP ARCADE CLUB</span>
+      <h1>OYUNUN <span>VAHŞİ</span><br> TARAFINA GEÇ.</h1>
+      <p>Reflekslerini konuştur, zekânı test et. Favori oyununu seç ve sahneye çık.</p>
+      <a class="pt-hero-cta" href="#oyunlar">OYUNLARI KEŞFET <b>↗</b></a>
+      <div class="pt-hero-meta"><span>✦ 11+ OYUN</span><span>● ÜCRETSİZ OYNA</span><span>⚡ ANINDA BAŞLA</span></div>
     </div>
-    <div class="pt-monkey-trio" role="img" aria-label="Güneş gözlüklü üç havalı maymun illüstrasyonu">
-      <svg viewBox="0 0 390 230" xmlns="http://www.w3.org/2000/svg">
+    <div class="pt-monkey-trio pt-gorilla-trio" role="img" aria-label="Güneş gözlüklü üç karizmatik goril illüstrasyonu">
+      <svg viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="mFur" x2="0" y2="1"><stop stop-color="#b87945"/><stop offset="1" stop-color="#63351f"/></linearGradient>
-          <linearGradient id="mFace" x2="0" y2="1"><stop stop-color="#f5d1a6"/><stop offset="1" stop-color="#c78d62"/></linearGradient>
-          <linearGradient id="mLens" x2="1" y2="1"><stop stop-color="#26394e"/><stop offset="1" stop-color="#080d18"/></linearGradient>
-          <filter id="mShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".38"/></filter>
+          <linearGradient id="gFur" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#555a63"/><stop offset=".48" stop-color="#252a32"/><stop offset="1" stop-color="#101318"/></linearGradient>
+          <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#aeb3b8"/><stop offset="1" stop-color="#626a73"/></linearGradient>
+          <linearGradient id="gLens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#343b49"/><stop offset="1" stop-color="#05070b"/></linearGradient>
+          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffcf5a"/><stop offset="1" stop-color="#ff6a28"/></linearGradient>
+          <filter id="gShadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="13" stdDeviation="9" flood-color="#000" flood-opacity=".65"/></filter>
         </defs>
-        <ellipse cx="195" cy="211" rx="156" ry="13" fill="#080d1b" opacity=".42"/>
-        <g filter="url(#mShadow)" transform="translate(15 46) rotate(-9 75 100)">
-          <path d="M15 187Q5 130 27 102Q42 82 75 82Q108 82 125 108Q145 140 134 187Z" fill="#263d58"/>
-          <circle cx="20" cy="69" r="25" fill="#63351f"/><circle cx="130" cy="69" r="25" fill="#63351f"/>
-          <circle cx="20" cy="69" r="13" fill="#d49a70"/><circle cx="130" cy="69" r="13" fill="#d49a70"/>
-          <ellipse cx="75" cy="75" rx="62" ry="70" fill="url(#mFur)"/>
-          <ellipse cx="75" cy="100" rx="47" ry="43" fill="url(#mFace)"/>
-          <path d="M22 67Q29 39 64 48L73 76H25Z M78 76L88 48Q121 43 128 68L124 78Z" fill="#101b2a" stroke="#d4e2ed" stroke-width="4"/>
-          <path d="M70 63Q75 59 80 63" fill="none" stroke="#101b2a" stroke-width="6"/>
-          <path d="M65 111Q75 118 86 110" fill="none" stroke="#573321" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="75" cy="96" rx="7" ry="5" fill="#75452f"/>
+        <circle cx="260" cy="158" r="140" fill="#ff8a24" opacity=".055"/>
+        <circle cx="260" cy="158" r="112" fill="none" stroke="#ff9a36" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="5 10"/>
+        <ellipse cx="260" cy="304" rx="218" ry="18" fill="#000" opacity=".55"/>
+        <g filter="url(#gShadow)" transform="translate(8 72) rotate(-8 100 120)">
+          <path d="M7 247Q0 180 25 145Q49 115 100 115Q153 115 177 151Q199 190 190 247Z" fill="#293c4e"/>
+          <path d="M26 183Q49 145 100 147Q151 145 173 183L188 247H10Z" fill="#34495d"/>
+          <circle cx="31" cy="76" r="32" fill="#242931"/><circle cx="169" cy="76" r="32" fill="#242931"/>
+          <circle cx="31" cy="76" r="17" fill="#737b83"/><circle cx="169" cy="76" r="17" fill="#737b83"/>
+          <ellipse cx="100" cy="91" rx="78" ry="88" fill="url(#gFur)"/>
+          <path d="M38 100Q34 63 65 49Q100 31 135 49Q166 65 162 102Q157 163 100 174Q43 163 38 100Z" fill="url(#gFace)"/>
+          <path d="M32 72Q55 46 91 58L99 94H35Z M103 94L111 58Q148 46 168 72L164 100H106Z" fill="url(#gLens)" stroke="#d7e0e8" stroke-width="5"/>
+          <path d="M94 75Q101 69 108 75" stroke="#12161c" stroke-width="9" fill="none"/>
+          <path d="M73 124Q100 143 127 124Q122 159 100 158Q78 157 73 124Z" fill="#30343a"/>
+          <ellipse cx="100" cy="116" rx="18" ry="12" fill="#444b52"/>
+          <path d="M76 153Q100 164 124 153" stroke="#171a20" stroke-width="5" fill="none" stroke-linecap="round"/>
         </g>
-        <g filter="url(#mShadow)" transform="translate(118 5)">
-          <path d="M12 218Q-1 151 25 115Q48 84 91 84Q137 84 158 120Q178 159 163 218Z" fill="#b94d3d"/>
-          <circle cx="24" cy="75" r="28" fill="#6d3c25"/><circle cx="151" cy="75" r="28" fill="#6d3c25"/>
-          <circle cx="24" cy="75" r="15" fill="#d9a078"/><circle cx="151" cy="75" r="15" fill="#d9a078"/>
-          <ellipse cx="88" cy="83" rx="70" ry="79" fill="url(#mFur)"/>
-          <ellipse cx="88" cy="111" rx="53" ry="48" fill="url(#mFace)"/>
-          <path d="M23 72Q33 43 75 52L84 83H26Z M91 83L101 52Q143 45 153 72L149 84Z" fill="#101820" stroke="#f1c48e" stroke-width="5"/>
-          <path d="M82 67Q88 62 94 67" fill="none" stroke="#101820" stroke-width="7"/>
-          <path d="M69 126Q88 138 108 125" fill="none" stroke="#593321" stroke-width="5" stroke-linecap="round"/>
-          <ellipse cx="88" cy="108" rx="8" ry="6" fill="#75452f"/>
-          <path d="M55 27Q88 5 120 27" fill="none" stroke="#e8b77d" stroke-width="7" stroke-linecap="round"/>
+        <g filter="url(#gShadow)" transform="translate(151 8)">
+          <path d="M4 300Q-4 209 30 163Q62 124 109 124Q157 124 190 164Q222 209 211 300Z" fill="#9a4d2e"/>
+          <path d="M24 220Q47 164 109 166Q172 164 193 220L211 300H4Z" fill="#b65a32"/>
+          <circle cx="31" cy="91" r="37" fill="#242931"/><circle cx="187" cy="91" r="37" fill="#242931"/>
+          <circle cx="31" cy="91" r="20" fill="#7c8288"/><circle cx="187" cy="91" r="20" fill="#7c8288"/>
+          <ellipse cx="109" cy="105" rx="91" ry="101" fill="url(#gFur)"/>
+          <path d="M34 116Q32 70 69 55Q109 35 149 55Q187 73 184 117Q179 190 109 201Q39 190 34 116Z" fill="url(#gFace)"/>
+          <path d="M26 83Q55 48 99 64L108 106H30Z M112 106L121 64Q166 48 192 83L188 111H116Z" fill="url(#gLens)" stroke="url(#gGold)" stroke-width="6"/>
+          <path d="M101 88Q109 80 117 88" stroke="#12161c" stroke-width="10" fill="none"/>
+          <path d="M70 145Q109 166 148 145Q141 187 109 187Q77 187 70 145Z" fill="#343940"/>
+          <ellipse cx="109" cy="132" rx="21" ry="14" fill="#414850"/>
+          <path d="M78 174Q109 190 140 174" stroke="#171a20" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M73 22Q109 0 145 22" stroke="#ffb34d" stroke-width="7" fill="none" stroke-linecap="round"/>
         </g>
-        <g filter="url(#mShadow)" transform="translate(250 47) rotate(9 65 95)">
-          <path d="M3 187Q-6 135 15 105Q31 82 65 82Q100 82 117 109Q136 141 126 187Z" fill="#247b70"/>
-          <circle cx="12" cy="68" r="24" fill="#59321f"/><circle cx="119" cy="68" r="24" fill="#59321f"/>
-          <circle cx="12" cy="68" r="13" fill="#ce956e"/><circle cx="119" cy="68" r="13" fill="#ce956e"/>
-          <ellipse cx="65" cy="75" rx="59" ry="68" fill="#8b542f"/>
-          <ellipse cx="65" cy="100" rx="45" ry="42" fill="url(#mFace)"/>
-          <path d="M15 66Q25 40 57 48L65 77H18Z M70 77L79 48Q111 41 118 67L114 78Z" fill="url(#mLens)" stroke="#d8e7ef" stroke-width="4"/>
-          <path d="M62 62Q66 58 71 62" fill="none" stroke="#101820" stroke-width="6"/>
-          <path d="M50 111Q65 120 81 110" fill="none" stroke="#593321" stroke-width="4" stroke-linecap="round"/>
-          <ellipse cx="65" cy="96" rx="7" ry="5" fill="#75452f"/>
+        <g filter="url(#gShadow)" transform="translate(344 76) rotate(8 85 120)">
+          <path d="M3 244Q-3 181 22 146Q44 116 87 116Q132 116 154 150Q176 188 166 244Z" fill="#285b52"/>
+          <path d="M19 185Q42 148 87 148Q132 148 151 185L167 244H3Z" fill="#327267"/>
+          <circle cx="20" cy="77" r="30" fill="#242931"/><circle cx="154" cy="77" r="30" fill="#242931"/>
+          <circle cx="20" cy="77" r="16" fill="#777f86"/><circle cx="154" cy="77" r="16" fill="#777f86"/>
+          <ellipse cx="87" cy="91" rx="75" ry="86" fill="url(#gFur)"/>
+          <path d="M27 101Q25 64 56 49Q87 33 119 49Q151 65 148 102Q144 164 87 175Q31 164 27 101Z" fill="url(#gFace)"/>
+          <path d="M21 73Q48 45 80 59L87 95H24Z M91 95L98 59Q133 45 153 73L149 100H94Z" fill="url(#gLens)" stroke="#dce6ed" stroke-width="5"/>
+          <path d="M82 77Q87 72 93 77" stroke="#12161c" stroke-width="8" fill="none"/>
+          <path d="M60 126Q87 144 114 126Q108 161 87 161Q66 160 60 126Z" fill="#30353b"/>
+          <ellipse cx="87" cy="116" rx="17" ry="12" fill="#454c53"/>
+          <path d="M65 154Q87 165 109 154" stroke="#171a20" stroke-width="5" fill="none" stroke-linecap="round"/>
         </g>
+        <path d="M42 56L62 36M457 47L478 27M30 230L48 230M475 222L495 222" stroke="#ff9b32" stroke-width="3" stroke-linecap="round" opacity=".65"/>
       </svg>
+      <span class="pt-gorilla-tag">THE CREW IS HERE <b>✦</b></span>
     </div>
   </section>
 
