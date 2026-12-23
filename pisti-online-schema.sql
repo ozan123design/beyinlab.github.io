@@ -59,12 +59,11 @@ begin
   select * into r from public.pisti_rooms where id=p_room_id for update;
   if not found or r.status <> 'playing' then raise exception 'Oyun odası aktif değil.'; end if;
   if auth.uid() not in (r.host_id,r.guest_id) then raise exception 'Bu odada oyuncu değilsin.'; end if;
-  if r.turn_deadline is not null and r.turn_deadline < now() then raise exception 'Hamle süresi doldu.'; end if;
   if auth.uid() <> r.current_turn then raise exception 'Sıra sende değil.'; end if;
   if p_move_no <> jsonb_array_length(r.moves)+1 then raise exception 'Hamle sırası uyuşmuyor.'; end if;
   expected := case when auth.uid()=r.host_id then r.guest_id else r.host_id end;
   update public.pisti_rooms set moves=moves||jsonb_build_array(jsonb_build_object(
-    'n',p_move_no,'player',auth.uid(),'card_id',p_card_id,'at',now())),
+    'n',p_move_no,'player',auth.uid(),'card_id',p_card_id,'timeout',coalesce(r.turn_deadline < now(),false),'at',now())),
     current_turn=expected, turn_deadline=now()+interval '25 seconds', updated_at=now()
   where id=p_room_id returning * into r;
   return r;
