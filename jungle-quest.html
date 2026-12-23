@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10172b">
+<title>Jungle Quest — PlayTroop</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd45c;--ink:#10172b;--glass:rgba(12,20,38,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}button{font:inherit}
+#gameShell{position:relative;width:100%;height:100%;min-height:100svh;background:#10172b;overflow:hidden;isolation:isolate}
+canvas{display:block;width:100%;height:100%;object-fit:contain;background:#74d9f4}
+.hud{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.brand{font-weight:1000;letter-spacing:1px;font-size:clamp(12px,2vw,17px);text-shadow:0 2px 10px #14233c}.brand span{color:#ffd45c}
+.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.pill{padding:7px 11px;border-radius:12px;background:var(--glass);border:1px solid #ffffff35;box-shadow:0 5px 20px #0b183333;font-size:clamp(10px,1.6vw,14px);font-weight:850;backdrop-filter:blur(8px)}
+.hud button{pointer-events:auto;border:1px solid #ffffff44;background:var(--glass);color:#fff;border-radius:12px;padding:8px 12px;font-weight:800}
+.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#0b183a55,#0a1229b8);backdrop-filter:blur(5px)}
+.panel{width:min(520px,94vw);max-height:90%;overflow:auto;text-align:center;padding:clamp(20px,4vw,34px);border-radius:25px;border:1px solid #ffffff35;background:linear-gradient(145deg,#172c4cf2,#10182cf5);box-shadow:0 24px 80px #07102199}
+.logo{font-size:clamp(38px,8vw,66px);line-height:1;margin-bottom:8px;filter:drop-shadow(0 6px 0 #0003)}h1{font-size:clamp(25px,5vw,40px);margin:8px 0;color:#fff;letter-spacing:-1px}h1 em{font-style:normal;color:var(--gold)}.sub{color:#c5d7ed;line-height:1.5;font-size:14px}
+.primary{border:0;border-radius:14px;padding:13px 22px;margin-top:14px;color:#38250a;background:linear-gradient(180deg,#ffe58a,#ffb92e);font-size:16px;font-weight:1000;box-shadow:0 5px 0 #b86b17,0 12px 25px #ffb92e30}.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #b86b17}
+.levels{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}.level{background:#ffffff12;border:1px solid #ffffff24;border-radius:10px;padding:8px 11px;color:#e9f4ff;font-size:12px;font-weight:800}
+.controls{position:absolute;z-index:4;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 clamp(14px,4vw,42px);pointer-events:none}
+.pad{display:flex;gap:12px;align-items:end}.control{pointer-events:auto;width:clamp(54px,9vw,78px);height:clamp(54px,9vw,78px);border-radius:22px;border:1px solid #ffffff66;background:linear-gradient(145deg,#ffffff4a,#142a4bb8);box-shadow:0 8px 20px #07102155,inset 0 1px 0 #ffffff55;color:#fff;font-size:clamp(22px,4vw,32px);font-weight:1000;touch-action:none;user-select:none;-webkit-user-select:none}.control.jump{width:clamp(72px,12vw,98px);height:clamp(72px,12vw,98px);border-radius:50%;background:linear-gradient(145deg,#ffe27b,#f08b28);color:#45220b;border:3px solid #fff6}.control:active,.control.down{transform:scale(.94);filter:brightness(1.2)}
+#rotateHint{display:none;position:absolute;z-index:8;inset:0;background:#10172b;color:#fff;place-items:center;text-align:center;padding:30px;font-weight:800}
+#toast{position:absolute;z-index:6;left:50%;top:18%;transform:translateX(-50%);padding:10px 17px;border-radius:13px;background:#10213ddd;border:1px solid #fff5;font-weight:900;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(orientation:portrait) and (max-width:700px){#rotateHint{display:grid} .hud,.controls,.overlay{visibility:hidden}}
+@media(orientation:landscape) and (max-height:500px){.hud{top:6px;left:9px;right:9px}.pill{padding:5px 8px}.control{width:55px;height:55px;border-radius:17px}.control.jump{width:68px;height:68px}.controls{bottom:7px;padding:0 18px}.panel{padding:16px 22px}.logo{font-size:38px}h1{font-size:25px}.sub{font-size:12px}.primary{padding:9px 18px;margin-top:7px}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="gameShell">
+<canvas id="game" width="960" height="540" aria-label="Jungle Quest platform oyunu"></canvas>
+<div class="hud"><div class="brand">PLAY<span>TROOP</span> · JUNGLE QUEST</div><div class="stats"><div class="pill" id="levelStat">BÖLÜM 1</div><div class="pill" id="coinStat">🟡 0</div><div class="pill" id="lifeStat">❤️ 3</div></div><button id="pauseBtn">Ⅱ</button></div>
+<div id="toast"></div>
+<div class="controls"><div class="pad"><button class="control" id="left" aria-label="Sola">◀</button><button class="control" id="right" aria-label="Sağa">▶</button></div><button class="control jump" id="jump" aria-label="Zıpla">⬆</button></div>
+<div class="overlay" id="menu"><div class="panel"><div class="logo">🌴 🐒 🌴</div><div class="brand">PLAY<span>TROOP</span> ORIGINAL</div><h1>JUNGLE <em>QUEST</em></h1><p class="sub">Parıltılı ormanların içinden geç, altınları topla, tuzakları aş ve çıkış bayrağına ulaş. Macera şimdi başlıyor!</p><button class="primary" id="startBtn">MACERAYA BAŞLA ▶</button><div class="levels"><span class="level">🏝️ 5 bölüm</span><span class="level">🪙 Gizli altınlar</span><span class="level">👾 Orman düşmanları</span></div><p class="sub">Telefonunda yatay ekranı kullan. Bilgisayarda ← → ve boşluk tuşları.</p></div></div>
+<div class="overlay hidden" id="pause"><div class="panel"><div class="logo">⏸️</div><h1>OYUN <em>DURAKLATILDI</em></h1><button class="primary" id="resumeBtn">DEVAM ET</button></div></div>
+<div class="overlay hidden" id="finish"><div class="panel"><div class="logo" id="finishIcon">🏆</div><h1 id="finishTitle">BÖLÜM TAMAMLANDI!</h1><p class="sub" id="finishText">Harika iş çıkardın!</p><button class="primary" id="nextBtn">SONRAKİ BÖLÜM ▶</button></div></div>
+<div id="rotateHint">📱<br><br>JUNGLE QUEST yatay ekranda oynanır.<br><br>Telefonunu yan çevir 🌴</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const W=960,H=540,ground=440;
+const maps=[
+{title:'Güneşli Vadi',sky:['#69d8f2','#d9f7ff'],ground:'#32864d',platforms:[[210,360,120],[420,315,105],[625,355,120]],coins:[[250,325],[290,325],[455,280],[495,280],[670,320],[710,320]],enemies:[330,405,555],pits:[[520,590],[1030,1100]],goal:1450},
+{title:'Mantar Ormanı',sky:['#80c9f0','#e7f6d7'],ground:'#39784a',platforms:[[180,350,110],[370,300,115],[580,340,120],[820,285,110]],coins:[[220,315],[410,265],[450,265],[620,305],[860,250]],enemies:[290,500,760],pits:[[470,540],[1040,1110],[1370,1435]],goal:1660},
+{title:'Kristal Mağara',sky:['#253d70','#5d77a7'],ground:'#455c79',platforms:[[160,355,120],[370,300,100],[560,350,120],[780,295,120]],coins:[[200,320],[410,265],[600,315],[820,260]],enemies:[310,690,920],pits:[[300,365],[700,770],[1190,1260]],goal:1740},
+{title:'Lav Geçidi',sky:['#4b294d','#e66d45'],ground:'#654047',platforms:[[170,340,100],[390,285,100],[620,330,100],[850,275,100]],coins:[[210,305],[430,250],[660,295],[890,240]],enemies:[320,560,790],pits:[[280,350],[520,600],[960,1035],[1400,1475]],goal:1850},
+{title:'Gökyüzü Tapınağı',sky:['#2a5b83','#d5eaff'],ground:'#4c967c',platforms:[[170,350,110],[370,290,110],[590,335,110],[810,275,110],[1080,330,110]],coins:[[210,315],[410,255],[630,300],[850,240],[1120,295]],enemies:[310,720,1000],pits:[[300,370],[700,775],[1120,1195],[1580,1655]],goal:2050}
+];
+let level=0,coins=0,lives=3,camera=0,playing=false,paused=false,frame=0,world=[];
+const player={x:70,y:300,vx:0,vy:0,w:34,h:46,on:false,inv:0,face:1};
+let input={left:false,right:false,jump:false},lastJump=false,goalX=0;
+function makeLevel(){const m=maps[level];world={platforms:m.platforms.map(([x,y,w])=>({x,y,w,h:18})),coins:m.coins.map(([x,y])=>({x,y,taken:false})),enemies:m.enemies.map((x,i)=>({x,y:ground-28,base:x,v:1.1+i*.12,dir:i%2? -1:1,alive:true})),title:m.title,pits:m.pits||[],goal:m.goal};player.x=70;player.y=330;player.vx=0;player.vy=0;player.inv=45;camera=0;goalX=m.goal;$('levelStat').textContent='BÖLÜM '+(level+1)+' · '+m.title;$('coinStat').textContent='🟡 '+coins;$('lifeStat').textContent='❤️ '+lives;}
+function roundRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function background(){const m=maps[level],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,m.sky[0]);g.addColorStop(1,m.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+for(let i=0;i<7;i++){let x=((i*210-camera*.18)%(W+250)+W+250)%(W+250)-100;ctx.fillStyle=level===3?'#673c4d66':'#ffffff55';ctx.beginPath();ctx.ellipse(x,90+(i%3)*37,55,18,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+35,83+(i%3)*37,38,20,0,0,Math.PI*2);ctx.fill()}
+for(let i=0;i<9;i++){let x=((i*150-camera*.35)%(W+180)+W+180)%(W+180)-70;let y=330+(i%3)*25;ctx.fillStyle=level===2?'#273d65':'#3e9c75';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+70,y-140-(i%2)*35);ctx.lineTo(x+140,y);ctx.fill()}
+}
+function tile(x,y,w,h){roundRect(x,y,w,h,5,maps[level].ground);ctx.fillStyle='#ffffff22';ctx.fillRect(x+3,y+3,w-6,4);ctx.fillStyle='#17472f66';for(let i=12;i<w;i+=26)ctx.fillRect(x+i,y+10,3,5);ctx.fillStyle='#2a593c';ctx.fillRect(x,y+h-5,w,5)}
+function drawWorld(){background();ctx.save();ctx.translate(-camera,0);
+for(let x=Math.floor(camera/60)*60-60;x<camera+W+100;x+=60){if(world.pits.some(p=>x+60>p[0]&&x<p[1]))continue;tile(x,ground,62,120);if((Math.floor(x/60)%4)===0){ctx.fillStyle='#216e42';ctx.fillRect(x+7,ground-9,4,10);ctx.fillRect(x+19,ground-14,4,15)}}
+for(const pit of world.pits){ctx.fillStyle='#132b3b';ctx.fillRect(pit[0],ground,pit[1]-pit[0],H-ground);ctx.fillStyle='#36b6b1';ctx.fillRect(pit[0],ground+22,pit[1]-pit[0],5);}
+for(const p of world.platforms){tile(p.x,p.y,p.w,p.h);ctx.fillStyle='#5dc879';ctx.fillRect(p.x+7,p.y-5,p.w-14,6)}
+// decorative vines
+for(let x=140;x<camera+W+100;x+=270){ctx.strokeStyle='#286e4c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-15,70,x+25,80,x+5,125);ctx.stroke();ctx.fillStyle='#50b96c';ctx.beginPath();ctx.ellipse(x+14,80,17,7,.5,0,Math.PI*2);ctx.fill()}
+for(const c of world.coins)if(!c.taken){ctx.save();ctx.translate(c.x,c.y+Math.sin(frame*.09+c.x)*4);ctx.fillStyle='#ffd64d';ctx.beginPath();ctx.ellipse(0,0,9,13,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a1';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d78b1c';ctx.fillRect(-2,-7,4,14);ctx.restore()}
+for(const e of world.enemies)if(e.alive){roundRect(e.x-17,e.y,34,28,10,'#7d4bc1');roundRect(e.x-12,e.y+7,24,13,6,'#b58be7');ctx.fillStyle='#fff';ctx.fillRect(e.x-9,e.y+7,6,7);ctx.fillRect(e.x+4,e.y+7,6,7);ctx.fillStyle='#1b1830';ctx.fillRect(e.x-7,e.y+9,3,4);ctx.fillRect(e.x+6,e.y+9,3,4);ctx.fillStyle='#34224e';ctx.fillRect(e.x-12,e.y+25,9,5);ctx.fillRect(e.x+5,e.y+25,9,5)}
+// exit flag
+ctx.fillStyle='#f4f1e6';ctx.fillRect(goalX,ground-120,7,120);ctx.fillStyle='#ffcb43';ctx.beginPath();ctx.moveTo(goalX+7,ground-117);ctx.lineTo(goalX+72,ground-98);ctx.lineTo(goalX+7,ground-78);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(goalX+3,ground-123,9,0,Math.PI*2);ctx.fill();
+ctx.restore()}
+function drawPlayer(){let x=player.x-camera,y=player.y;ctx.save();if(player.inv>0&&Math.floor(frame/4)%2===0)ctx.globalAlpha=.35;ctx.translate(x+player.w/2,y+player.h/2);if(player.face<0)ctx.scale(-1,1);
+ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,player.h/2+3,21,5,0,0,Math.PI*2);ctx.fill();
+// boots
+roundRect(-16,12,15,10,5,'#59351f');roundRect(3,12,15,10,5,'#59351f');
+// body and overalls
+roundRect(-13,-9,26,25,9,'#ef6a3c');roundRect(-12,0,24,17,6,'#286fd0');ctx.fillStyle='#ffdc74';ctx.beginPath();ctx.arc(-6,7,2,0,Math.PI*2);ctx.arc(6,7,2,0,Math.PI*2);ctx.fill();
+// head
+roundRect(-15,-29,30,27,12,'#bd7b4e');ctx.fillStyle='#4b2b20';ctx.beginPath();ctx.arc(0,-22,16,Math.PI,Math.PI*2);ctx.fill();roundRect(-15,-28,30,7,4,'#e74d3e');ctx.fillStyle='#ffe09a';ctx.fillRect(3,-26,8,3);
+ctx.fillStyle='#fff';ctx.fillRect(4,-17,5,7);ctx.fillStyle='#172238';ctx.fillRect(7,-15,3,4);ctx.fillStyle='#6b3828';ctx.fillRect(1,-7,11,3);ctx.restore()}
+function hurt(){if(player.inv>0)return;lives--;player.inv=100;$('lifeStat').textContent='❤️ '+lives;if(lives<=0){playing=false;showFinish('💫','MACERA BİTTİ','Bir kez daha denemek ister misin?','YENİDEN BAŞLA',()=>{lives=3;coins=0;level=0;makeLevel();playing=true;$('finish').classList.add('hidden')})}else{player.x=Math.max(45,player.x-95);player.y=300;player.vy=0}}
+function update(){if(!playing||paused)return;frame++;if(player.inv>0)player.inv--;const speed=4.2;player.vx=(input.right?speed:0)-(input.left?speed:0);if(player.vx)player.face=Math.sign(player.vx);if(input.jump&&!lastJump&&player.on){player.vy=-12.6;player.on=false}lastJump=input.jump;player.vy=Math.min(13,player.vy+.55);let oldY=player.y;player.x+=player.vx;player.y+=player.vy;player.on=false;
+const overPit=world.pits.some(p=>player.x+player.w>p[0]&&player.x<p[1]);if(!overPit&&player.y+player.h>=ground){player.y=ground-player.h;player.vy=0;player.on=true}
+for(const p of world.platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+5&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}}
+for(const c of world.coins)if(!c.taken&&Math.abs(player.x+17-c.x)<24&&Math.abs(player.y+20-c.y)<30){c.taken=true;coins++;$('coinStat').textContent='🟡 '+coins}
+for(const e of world.enemies)if(e.alive){e.x+=e.v*e.dir;if(Math.abs(e.x-e.base)>70)e.dir*=-1;if(player.x+player.w>e.x-16&&player.x<e.x+16&&player.y+player.h>e.y&&player.y<e.y+27){if(player.vy>1&&oldY+player.h<e.y+9){e.alive=false;player.vy=-8}else hurt()}}
+if(player.y>H+60)hurt();camera=Math.max(0,Math.min(goalX-W+140,player.x-W*.34));if(player.x+player.w>goalX){playing=false;const last=level===maps.length-1;showFinish(last?'🏆':'🚩',last?'BÜTÜN BÖLÜMLER TAMAM!':'BÖLÜM TAMAMLANDI!',last?'Jungle Quest şampiyonusun!':'Sıradaki macera seni bekliyor.',last?'YENİDEN OYNA':'SONRAKİ BÖLÜM',()=>{if(last){level=0;coins=0;lives=3}else level++;makeLevel();playing=true;$('finish').classList.add('hidden')})}}
+function showFinish(icon,title,txt,button,action){$('finishIcon').textContent=icon;$('finishTitle').textContent=title;$('finishText').textContent=txt;$('nextBtn').textContent=button;$('nextBtn').onclick=action;$('finish').classList.remove('hidden')}
+function loop(){ctx.clearRect(0,0,W,H);drawWorld();drawPlayer();if(playing&&!paused)update();requestAnimationFrame(loop)}
+function start(){level=0;coins=0;lives=3;makeLevel();$('menu').classList.add('hidden');playing=true;try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()}catch(e){}try{screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
+$('startBtn').onclick=start;$('pauseBtn').onclick=()=>{if(!playing)return;paused=true;$('pause').classList.remove('hidden')};$('resumeBtn').onclick=()=>{paused=false;$('pause').classList.add('hidden')};
+function bind(id,key){const b=$(id);const down=e=>{e.preventDefault();input[key]=true;b.classList.add('down');try{b.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();input[key]=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up))}
+bind('left','left');bind('right','right');bind('jump','jump');
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')input.left=true;if(e.key==='ArrowRight'||e.key==='d')input.right=true;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')input.jump=true;if(e.key==='Escape'&&playing){paused=!paused;$('pause').classList.toggle('hidden',!paused)}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')input.left=false;if(e.key==='ArrowRight'||e.key==='d')input.right=false;if(e.key==='ArrowUp'||e.key==='w'||e.key===' ')input.jump=false});
+addEventListener('blur',()=>{input={left:false,right:false,jump:false}});
+addEventListener('contextmenu',e=>e.preventDefault());
+makeLevel();loop();
+})();
+</script>
+</body>
+</html>
