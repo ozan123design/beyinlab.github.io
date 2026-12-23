@@ -165,7 +165,7 @@ class GameState{
     const wild=hand.filter(t=>this.isOkey(t)).length;
     const normal=hand.filter(t=>!this.isOkey(t));
     const search=(remaining,wildCount)=>{
-      if(remaining.length===0)return wildCount%3===0;
+      if(remaining.length===0)return canPartitionWild(wildCount);
       if(remaining.length+wildCount<3)return false;
       const anchor=remaining[0];
       const rest=remaining.slice(1);
@@ -180,11 +180,11 @@ class GameState{
             return search(next,wildCount-needed);
           }
           const target=targets[position];
-          if(target.color===anchor.color&&target.number===anchor.number)return pick(position+1,used);
+          if(target.color===anchorValue.color&&target.number===anchorValue.number)return pick(position+1,used);
           for(let i=0;i<rest.length;i++){
             const candidate=rest[i];
             if(selected.some(t=>t.id===candidate.id))continue;
-            if(candidate.color===target.color&&candidate.number===target.number){
+            const value=this.effective(candidate);\n            if(value.color===target.color&&value.number===target.number){
               selected.push(candidate);
               if(pick(position+1,used))return true;
               selected.pop();
@@ -195,9 +195,9 @@ class GameState{
         return pick(0,0);
       };
       for(const size of [3,4]){
-        const otherColors=["red","blue","black","yellow"].filter(color=>color!==anchor.color);
+        const otherColors=["red","blue","black","yellow"].filter(color=>color!==anchorValue.color);
         const chooseColors=(arr,start,left,chosen)=>{
-          if(left===0){const targets=[{color:anchor.color,number:anchor.number},...chosen.map(color=>({color,number:anchor.number}))];if(tryPattern(targets))return true;return false}
+          if(left===0){const targets=[{color:anchorValue.color,number:anchorValue.number},...chosen.map(color=>({color,number:anchorValue.number}))];if(tryPattern(targets))return true;return false}
           for(let i=start;i<=arr.length-left;i++){chosen.push(arr[i]);if(chooseColors(arr,i+1,left-1,chosen))return true;chosen.pop()}
           return false;
         };
@@ -221,7 +221,7 @@ class GameState{
     return singles===0&&(pairs*2+wildUsed+remainingWild)===14&&remainingWild%2===0;
   }
 }
-function popcount(n){let c=0;while(n){n&=n-1;c++}return c}
+function popcount(n){let c=0;while(n){n&=n-1;c++}return c}\nfunction canPartitionWild(n){if(n===0)return true;if(n<0)return false;return canPartitionWild(n-3)||canPartitionWild(n-4)}
 
 class RackManager{
   constructor(state){this.state=state;this.rects=[];this.drag=null;this.tileW=36;this.tileH=54;this.rackBounds=null}
@@ -255,9 +255,11 @@ class TableRenderer{
     });
   }
   drawCenter(c,w,h){const t=this.tableRect;if(!t)return;const cx=w/2,cy=t.y+t.h*.48;const radius=Math.min(45,w*.11);const halo=c.createRadialGradient(cx,cy,2,cx,cy,radius*1.7);halo.addColorStop(0,"rgba(247,218,151,.15)");halo.addColorStop(1,"rgba(247,218,151,0)");c.fillStyle=halo;c.beginPath();c.arc(cx,cy,radius*1.7,0,Math.PI*2);c.fill();c.strokeStyle="rgba(244,218,163,.28)";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
-    c.fillStyle="rgba(246,225,183,.8)";c.textAlign="center";c.font="800 8px system-ui";c.fillText("TAŞ HAVUZU",cx,cy-radius-10);c.fillStyle="#f3dfad";this.assets.roundRect(c,cx-17,cy-24,34,48,5);c.fill();c.strokeStyle="#987c4c";c.stroke();c.fillStyle="#916a30";c.font="900 20px Georgia";c.fillText("✦",cx,cy+7);
-    c.fillStyle="rgba(245,225,185,.62)";c.font="700 8px system-ui";c.fillText("GÖSTERGE ALANI",cx,cy+radius+17);
-    if(this.state.lastDiscard){this.assets.tile(c,this.state.lastDiscard,cx+radius+12,cy-23,27,39,false)}
+    c.fillStyle="rgba(246,225,183,.8)";c.textAlign="center";c.font="800 8px system-ui";c.fillText("TAŞ HAVUZU",cx,cy-radius-10);
+    if(this.state.indicator)this.assets.tile(c,this.state.indicator,cx-31,cy-22,27,40,false);
+    c.fillStyle="#f3dfad";this.assets.roundRect(c,cx+6,cy-22,27,40,5);c.fill();c.strokeStyle="#987c4c";c.stroke();c.fillStyle="#916a30";c.font="900 17px Georgia";c.fillText(String(this.state.stock.length),cx+19,cy+3);
+    c.fillStyle="rgba(245,225,185,.78)";c.font="800 8px system-ui";const joker=this.state.okeyTile?this.state.okeyTile.color+" "+this.state.okeyTile.number:"—";c.fillText("OKEY: "+joker,cx,cy+radius+14);
+    if(this.state.discards.length){const d=this.state.discards[this.state.discards.length-1].tile;this.assets.tile(c,d,cx+radius+13,cy-20,27,40,false);c.fillStyle="#f5dfad";c.font="700 7px system-ui";c.fillText("SON ATILAN",cx+radius+27,cy+28)}
   }
   drawRack(c,w,h){const b=this.rack.rackBounds;if(!b)return;c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=22;c.shadowOffsetY=9;const wood=c.createPattern(this.assets.patterns.wood,"repeat");c.fillStyle=wood;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.fill();c.restore();const grad=c.createLinearGradient(b.x,b.y,b.x,b.y+b.h);grad.addColorStop(0,"rgba(255,232,187,.38)");grad.addColorStop(.45,"rgba(80,34,10,.08)");grad.addColorStop(1,"rgba(24,8,2,.45)");c.fillStyle=grad;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.fill();c.strokeStyle="#3a1a09";c.lineWidth=3;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.stroke();
     for(let row=0;row<2;row++){const yy=b.y+8+row*(this.rack.tileH+7);c.fillStyle="rgba(25,9,2,.48)";this.assets.roundRect(c,b.x+7,yy-2,b.w-14,this.rack.tileH+4,7);c.fill()}
