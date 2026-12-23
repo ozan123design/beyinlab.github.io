@@ -63,6 +63,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       <span class="brand-copy"><strong>BRICK BREAKER</strong><small>PLAYTROOP ARCADE</small></span>
     </div>
     <div class="actions">
+      <button class="btn" id="soundBtn" type="button" aria-label="Sesi kapat">♪ Ses Açık</button>
       <button class="btn" id="fullscreenBtn" type="button" aria-label="Tam ekranı aç veya kapat">⛶ Tam Ekran</button>
       <button class="btn primary" id="exitBtn" type="button">Çıkış</button>
     </div>
@@ -143,6 +144,7 @@ const stage = document.getElementById("stage");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d", { alpha:true });
 const fullscreenBtn = document.getElementById("fullscreenBtn");
+const soundBtn = document.getElementById("soundBtn");
 const exitBtn = document.getElementById("exitBtn");
 const exitModal = document.getElementById("exitModal");
 const cancelExitBtn = document.getElementById("cancelExitBtn");
@@ -197,13 +199,84 @@ let fpsSamples = [];
 let qualityMode = false;
 let qualityCheckTimer = 0;
 let lastLaserShot = 0;
+let audioContext = null;
+let soundMuted = false;
+let totalXP = 0;
+let levelXpAwarded = false;
 
 try {
   unlockedLevel = Math.max(0, Math.min(LEVELS.length - 1, Number(localStorage.getItem("playtroop_brick_unlocked") || 0)));
   bestScore = Math.max(0, Number(localStorage.getItem("playtroop_brick_best") || 0));
+  totalXP = Math.max(0, Number(localStorage.getItem("playtroop_brick_xp") || 0));
+  soundMuted = localStorage.getItem("playtroop_brick_muted") === "1";
 } catch (error) {
   unlockedLevel = 0;
   bestScore = 0;
+}
+
+function getAudioContext() {
+  if (soundMuted) return null;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioContext) audioContext = new AudioContextClass();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    return audioContext;
+  } catch (error) { return null; }
+}
+function tone(frequency, duration, type, volume, endFrequency) {
+  const ac = getAudioContext();
+  if (!ac) return;
+  try {
+    const oscillator = ac.createOscillator();
+    const gain = ac.createGain();
+    const now = ac.currentTime;
+    oscillator.type = type || "sine";
+    oscillator.frequency.setValueAtTime(frequency, now);
+    if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(1,endFrequency), now + duration);
+    gain.gain.setValueAtTime(Math.max(.0001,volume || .035), now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    oscillator.connect(gain); gain.connect(ac.destination);
+    oscillator.start(now); oscillator.stop(now + duration);
+  } catch (error) {}
+}
+function playSound(kind) {
+  if (soundMuted) return;
+  if (kind === "paddle") tone(310,.09,"triangle",.035,520);
+  else if (kind === "brick") { tone(620,.08,"square",.025,260); tone(930,.055,"sine",.018,500); }
+  else if (kind === "power") { tone(440,.12,"sine",.04,660); setTimeout(()=>tone(660,.14,"sine",.035,990),75); }
+  else if (kind === "laser") tone(880,.07,"sawtooth",.018,180);
+  else if (kind === "level") { tone(523,.22,"sine",.04,523); setTimeout(()=>tone(659,.24,"sine",.04,659),110); setTimeout(()=>tone(784,.3,"sine",.045,784),220); }
+}
+function updateSoundButton() {
+  soundBtn.textContent = soundMuted ? "♪ Sessiz" : "♪ Ses Açık";
+  soundBtn.setAttribute("aria-label", soundMuted ? "Sesi aç" : "Sesi kapat");
+}
+soundBtn.addEventListener("click", () => {
+  soundMuted = !soundMuted;
+  try { localStorage.setItem("playtroop_brick_muted", soundMuted ? "1" : "0"); } catch (error) {}
+  if (!soundMuted) { getAudioContext(); playSound("power"); }
+  updateSoundButton();
+});
+function sendGameScore() {
+  try {
+    window.parent.postMessage({ type: "GAME_SCORE", gameId: "brick-breaker", score, xp: totalXP, level: currentLevel + 1 }, "*");
+  } catch (error) { console.error("Oyun skoru gönderilemedi:", error); }
+}
+function saveGameProgress() {
+  try {
+    if (score > bestScore) bestScore = score;
+    localStorage.setItem("playtroop_brick_best", String(bestScore));
+    localStorage.setItem("playtroop_brick_unlocked", String(unlockedLevel));
+    localStorage.setItem("playtroop_brick_xp", String(totalXP));
+  } catch (error) {}
+}
+function awardLevelXP() {
+  if (levelXpAwarded || freePractice) return;
+  levelXpAwarded = true;
+  totalXP += 20 + currentLevel * 5;
+  saveGameProgress();
+  sendGameScore();
 }
 
 function resizeCanvas() {
@@ -533,6 +606,7 @@ function updateHud() {
 }
 
 function resetLevel(levelIndex, resetScore) {
+  levelXpAwarded = false;
   currentLevel = Math.max(0, Math.min(LEVELS.length - 1, levelIndex));
   if (resetScore) { score = 0; lives = 3; }
   paddle.x = (width - paddle.width) / 2;
@@ -674,6 +748,7 @@ function collidePaddle(previousY) {
   ball.vx = Math.cos(angle) * speed;
   ball.vy = Math.sin(angle) * speed;
   enforceVerticalVelocity();
+  playSound("paddle");
 }
 
 function collideBricks(previousX, previousY) {
@@ -702,6 +777,7 @@ function collideBricks(previousX, previousY) {
         const gained = (25 + 10 * combo);
         score += gained;
         floatingTexts.push({x:brick.x+brick.width/2,y:brick.y, text:"+"+gained+"  x"+combo, color:"#f0abfc", life:.85,maxLife:.85});
+        playSound("brick");
         spawnBurst(ball.x, ball.y, brick.color, qualityMode ? 5 : 15);
         shakeTime = .18; shakePower = qualityMode ? 2 : 5;
         if (Math.random() < .22) dropCapsule(brick.x + brick.width/2, brick.y + brick.height/2);
@@ -749,7 +825,7 @@ function updateCapsules(delta) {
   for (let i=capsules.length-1;i>=0;i--) {
     const c=capsules[i]; c.y += c.vy*delta; c.spin += delta*4;
     if (c.y+c.r >= paddle.y && c.y-c.r <= paddle.y+paddle.height && c.x>=paddle.x && c.x<=paddle.x+paddle.width) {
-      activatePower(c.type); floatingTexts.push({x:c.x,y:c.y,text:c.type==="life"?"+1 CAN":c.type.toUpperCase(),color:"#67e8f9",life:1,maxLife:1});
+      activatePower(c.type); playSound("power"); floatingTexts.push({x:c.x,y:c.y,text:c.type==="life"?"+1 CAN":c.type.toUpperCase(),color:"#67e8f9",life:1,maxLife:1});
       capsules.splice(i,1); continue;
     }
     if (c.y > height+20) capsules.splice(i,1);
@@ -775,6 +851,7 @@ function fireLaser() {
   if(powerTimers.laser<=0 || laserCooldown>0) return;
   laserCooldown=.22;
   laserBolts.push({x:paddle.x+paddle.width*.25,y:paddle.y-5,vy:-650},{x:paddle.x+paddle.width*.75,y:paddle.y-5,vy:-650});
+  playSound("laser");
 }
 function updateLasers(delta) {
   for(let i=laserBolts.length-1;i>=0;i--){const l=laserBolts[i];l.y+=l.vy*delta;let hit=false;
@@ -844,16 +921,14 @@ function completeLevel() {
   gameState = "transition";
   const bonus = 100 + lives * 35;
   score += bonus;
+  awardLevelXP();
+  playSound("level");
   if (!freePractice && currentLevel >= unlockedLevel && unlockedLevel < LEVELS.length - 1) {
     unlockedLevel = currentLevel + 1;
     try { localStorage.setItem("playtroop_brick_unlocked", String(unlockedLevel)); } catch (error) {}
   }
-  try {
-    if (score > bestScore) {
-      bestScore = score;
-      localStorage.setItem("playtroop_brick_best", String(bestScore));
-    }
-  } catch (error) {}
+  saveGameProgress();
+  sendGameScore();
   updateHud();
   levelTransitionTimer = 1.15;
 }
@@ -869,6 +944,8 @@ function advanceAfterClear() {
 
 function finishGame(won) {
   gameState = won ? "won" : "over";
+  saveGameProgress();
+  sendGameScore();
   try {
     if (score > bestScore) {
       bestScore = score;
@@ -879,7 +956,7 @@ function finishGame(won) {
   gameModalText.textContent = won
     ? "PLAYTROOP neon parkurunun 20 bölümünü de tamamladın. Harika bir performans!"
     : "Canların bitti. Hazırsan yeniden başlayıp rekorunu geliştirebilirsin.";
-  resultScore.textContent = "Skor: " + score.toLocaleString("tr-TR") + "  ·  Rekor: " + bestScore.toLocaleString("tr-TR");
+  resultScore.textContent = "Skor: " + score.toLocaleString("tr-TR") + "  ·  Rekor: " + bestScore.toLocaleString("tr-TR") + "  ·  XP: " + totalXP;
   mainActionBtn.textContent = "Yeniden başlat";
   openLevelsBtn.textContent = "Bölüm seç";
   gameModal.classList.add("open");
@@ -1007,6 +1084,8 @@ function closeExitModal() {
   exitBtn.focus();
 }
 function exitGame() {
+  saveGameProgress();
+  sendGameScore();
   try {
     window.parent.postMessage({ type: "GAME_EXIT", gameId: "brick-breaker" }, "*");
   } catch (error) {
@@ -1021,6 +1100,7 @@ exitModal.addEventListener("click", event => {
 });
 
 resizeCanvas();
+updateSoundButton();
 bricks = buildLevel(0);
 updateHud();
 animationFrame = window.requestAnimationFrame(animate);
