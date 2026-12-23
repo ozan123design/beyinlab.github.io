@@ -30,3 +30,15 @@ body{background:radial-gradient(ellipse at 50% 46%,#235b48 0,#153b32 42%,#0b1d1b
 .hand-card.deal-in:nth-child(2){animation-delay:.055s}.hand-card.deal-in:nth-child(3){animation-delay:.11s}.hand-card.deal-in:nth-child(4){animation-delay:.165s}
 @keyframes deal-pop{0%{opacity:0;transform:translateY(-38px) rotate(-9deg) scale(.82)}72%{opacity:1;transform:translateY(4px) rotate(2deg) scale(1.035)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 .playing-card .suit{display:grid;place-items:center;width:34px;height:34px}.suit-vector{width:100%;height:100%;display:block;overflow:visible}
+/* Stage 3: match target and readable end-of-round breakdown */
+.target-picker{display:flex;align-items:center;gap:4px;color:#c9d5d1;font-size:9px;font-weight:900;letter-spacing:.8px}
+.target-picker select{background:#1b3029;color:#ffd37b;border:1px solid #f2b84b55;border-radius:8px;padding:6px 5px;font-weight:800}
+.hud-actions{gap:6px}
+.round-summary{font-size:12px;color:#d5dfdb;text-align:left;line-height:1.5}
+.round-summary p{margin:8px 0}
+.summary-scores{display:flex;justify-content:space-between;gap:8px;padding:10px;background:#ffffff0b;border-radius:10px}
+.summary-scores b{color:#ffd37b}
+.captured-list{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff20}
+.captured-list small{font-size:9px;letter-spacing:.8px;color:#f2c66b;font-weight:900;margin-top:5px}
+.captured-list span{font-size:10px;line-height:1.7;overflow-wrap:anywhere;color:#e3e9e5}
+@media(max-width:420px){.target-picker{font-size:8px}.target-picker select{padding:5px 3px}.hud-btn{width:31px;height:34px}.hud-actions{gap:4px}.result-card{padding:20px}}
