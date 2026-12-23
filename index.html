@@ -89,7 +89,51 @@
       <h1>Biraz eğlence, bolca <span>oyun!</span></h1>
       <p>Maymun dostumuzla oyun dünyasına dal. Sevdiğin oyunu seç, hemen oynamaya başla!</p>
     </div>
-    <img class="pt-welcome-monkey" src="https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=480&q=85" alt="Yeşillikler arasında oturan sevimli makak maymunu" loading="eager">
+    <div class="pt-monkey-trio" role="img" aria-label="Güneş gözlüklü üç havalı maymun illüstrasyonu">
+      <svg viewBox="0 0 390 230" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mFur" x2="0" y2="1"><stop stop-color="#b87945"/><stop offset="1" stop-color="#63351f"/></linearGradient>
+          <linearGradient id="mFace" x2="0" y2="1"><stop stop-color="#f5d1a6"/><stop offset="1" stop-color="#c78d62"/></linearGradient>
+          <linearGradient id="mLens" x2="1" y2="1"><stop stop-color="#26394e"/><stop offset="1" stop-color="#080d18"/></linearGradient>
+          <filter id="mShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".38"/></filter>
+        </defs>
+        <ellipse cx="195" cy="211" rx="156" ry="13" fill="#080d1b" opacity=".42"/>
+        <g filter="url(#mShadow)" transform="translate(15 46) rotate(-9 75 100)">
+          <path d="M15 187Q5 130 27 102Q42 82 75 82Q108 82 125 108Q145 140 134 187Z" fill="#263d58"/>
+          <circle cx="20" cy="69" r="25" fill="#63351f"/><circle cx="130" cy="69" r="25" fill="#63351f"/>
+          <circle cx="20" cy="69" r="13" fill="#d49a70"/><circle cx="130" cy="69" r="13" fill="#d49a70"/>
+          <ellipse cx="75" cy="75" rx="62" ry="70" fill="url(#mFur)"/>
+          <ellipse cx="75" cy="100" rx="47" ry="43" fill="url(#mFace)"/>
+          <path d="M22 67Q29 39 64 48L73 76H25Z M78 76L88 48Q121 43 128 68L124 78Z" fill="#101b2a" stroke="#d4e2ed" stroke-width="4"/>
+          <path d="M70 63Q75 59 80 63" fill="none" stroke="#101b2a" stroke-width="6"/>
+          <path d="M65 111Q75 118 86 110" fill="none" stroke="#573321" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="75" cy="96" rx="7" ry="5" fill="#75452f"/>
+        </g>
+        <g filter="url(#mShadow)" transform="translate(118 5)">
+          <path d="M12 218Q-1 151 25 115Q48 84 91 84Q137 84 158 120Q178 159 163 218Z" fill="#b94d3d"/>
+          <circle cx="24" cy="75" r="28" fill="#6d3c25"/><circle cx="151" cy="75" r="28" fill="#6d3c25"/>
+          <circle cx="24" cy="75" r="15" fill="#d9a078"/><circle cx="151" cy="75" r="15" fill="#d9a078"/>
+          <ellipse cx="88" cy="83" rx="70" ry="79" fill="url(#mFur)"/>
+          <ellipse cx="88" cy="111" rx="53" ry="48" fill="url(#mFace)"/>
+          <path d="M23 72Q33 43 75 52L84 83H26Z M91 83L101 52Q143 45 153 72L149 84Z" fill="#101820" stroke="#f1c48e" stroke-width="5"/>
+          <path d="M82 67Q88 62 94 67" fill="none" stroke="#101820" stroke-width="7"/>
+          <path d="M69 126Q88 138 108 125" fill="none" stroke="#593321" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="88" cy="108" rx="8" ry="6" fill="#75452f"/>
+          <path d="M55 27Q88 5 120 27" fill="none" stroke="#e8b77d" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g filter="url(#mShadow)" transform="translate(250 47) rotate(9 65 95)">
+          <path d="M3 187Q-6 135 15 105Q31 82 65 82Q100 82 117 109Q136 141 126 187Z" fill="#247b70"/>
+          <circle cx="12" cy="68" r="24" fill="#59321f"/><circle cx="119" cy="68" r="24" fill="#59321f"/>
+          <circle cx="12" cy="68" r="13" fill="#ce956e"/><circle cx="119" cy="68" r="13" fill="#ce956e"/>
+          <ellipse cx="65" cy="75" rx="59" ry="68" fill="#8b542f"/>
+          <ellipse cx="65" cy="100" rx="45" ry="42" fill="url(#mFace)"/>
+          <path d="M15 66Q25 40 57 48L65 77H18Z M70 77L79 48Q111 41 118 67L114 78Z" fill="url(#mLens)" stroke="#d8e7ef" stroke-width="4"/>
+          <path d="M62 62Q66 58 71 62" fill="none" stroke="#101820" stroke-width="6"/>
+          <path d="M50 111Q65 120 81 110" fill="none" stroke="#593321" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="65" cy="96" rx="7" ry="5" fill="#75452f"/>
+        </g>
+      </svg>
+    </div>
   </section>
 
   <!-- OYUNLAR -->
@@ -102,11 +146,10 @@
       <div class="pt-toolbar">
         <input id="gameSearch" class="pt-search" type="search" placeholder="Oyun ara...">
         <div class="pt-cat-row" id="ptCatRow">
-          <button class="pt-cat-btn active" data-cat="all" type="button">Tümü</button>
-          <button class="pt-cat-btn" data-cat="arcade" type="button">Arcade</button>
-          <button class="pt-cat-btn" data-cat="zeka" type="button">Zekâ</button>
-          <button class="pt-cat-btn" data-cat="masa" type="button">Masa</button>
-          <button class="pt-cat-btn" data-cat="duello" type="button">Düello</button>
+          <button class="pt-cat-btn active" data-cat="all" type="button" aria-pressed="true"><span>Tümü</span><b>11</b></button>
+          <button class="pt-cat-btn" data-cat="arcade" type="button" aria-pressed="false"><span>Arcade</span><b>1</b></button>
+          <button class="pt-cat-btn" data-cat="zeka" type="button" aria-pressed="false"><span>Zekâ</span><b>7</b></button>
+          <button class="pt-cat-btn" data-cat="masa" type="button" aria-pressed="false"><span>Masa</span><b>2</b></button>
         </div>
       </div>
     </div>
@@ -365,7 +408,7 @@
     for (const c of cards) {
       const catOk = activeCat === "all" || c.dataset.cat === activeCat;
       const nameOk = !q || (c.dataset.name || "").includes(q) || c.textContent.toLowerCase().includes(q);
-      c.classList.toggle("is-hidden", !(catOk && nameOk));
+      c.hidden = !(catOk && nameOk);
     }
   }
 
@@ -373,7 +416,11 @@
     const btn = e.target.closest(".pt-cat-btn");
     if (!btn) return;
     activeCat = btn.dataset.cat;
-    catRow.querySelectorAll(".pt-cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+    catRow.querySelectorAll(".pt-cat-btn").forEach(b => {
+      const selected = b === btn;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
     applyFilter();
   });
 
