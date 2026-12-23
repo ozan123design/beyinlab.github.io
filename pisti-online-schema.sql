@@ -112,7 +112,7 @@ end $$;
 create or replace function public.pisti_start_next_round(p_room_id uuid, p_seed bigint, p_expected_round integer)
 returns public.pisti_rooms
 language plpgsql security definer set search_path = public
-as $
+as $pisti_round$
 declare r public.pisti_rooms;
 begin
   if auth.uid() is null then raise exception 'Giriş yapmalısın.'; end if;
@@ -129,7 +129,7 @@ begin
         current_turn=host_id, turn_deadline=now()+interval '25 seconds', updated_at=now()
     where id=p_room_id returning * into r;
   return r;
-end $;
+end $pisti_round$;
 
 grant execute on function public.pisti_join_room(text) to authenticated;
 grant execute on function public.pisti_submit_move(uuid,integer,integer) to authenticated;
