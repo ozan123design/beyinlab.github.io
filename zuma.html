@@ -51,8 +51,11 @@ button:active{transform:translateY(1px);filter:brightness(1.2)}
 </div>
 <div class="overlay" id="overlay"><div class="dialog"><div class="eyebrow">PLAYTROOP ARCADE • 3D EXPERIENCE</div><h1 id="dialogTitle">JUNGLE MARBLE</h1><p id="dialogText">Kadim tapınağın taş yolunda ilerleyen mermer zinciri durdur. Aynı renkten üç veya daha fazla küreyi bir araya getir, zincirleme patlamalar oluştur ve altın kafatasına ulaşmalarına izin verme.</p><button class="primary" id="start">MACERAYA BAŞLA</button></div></div>
 <script>window.addEventListener('error',e=>{const o=document.getElementById('overlay'),t=document.getElementById('dialogTitle'),p=document.getElementById('dialogText');if(o&&t&&p){t.textContent='OYUN YÜKLENEMEDİ';p.textContent='3D motoru başlatılamadı. İnternet bağlantını kontrol edip sayfayı yenile.';o.classList.remove('hidden')}});window.addEventListener('unhandledrejection',()=>{const o=document.getElementById('overlay'),t=document.getElementById('dialogTitle'),p=document.getElementById('dialogText');if(o&&t&&p){t.textContent='OYUN YÜKLENEMEDİ';p.textContent='3D kaynakları yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';o.classList.remove('hidden')}});</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 
 const mount=document.getElementById('scene');
