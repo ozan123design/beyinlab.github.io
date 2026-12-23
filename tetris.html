@@ -78,6 +78,40 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-beha
 @media(min-width:700px){.controls{max-width:560px}.control-main{grid-template-columns:100px 190px}.control-main .slam-button{height:90px}.dpad{width:190px}}
 @media(max-height:690px) and (max-width:699px){.dpad{width:min(100%,150px)}.control-main .slam-button{height:66px;min-height:66px}.control-secondary button{min-height:28px}}
 
+
+/* Daha geniş oyun alanı ve kompakt sol aksiyon tuşları */
+.controls{gap:4px}
+.control-secondary{gap:6px}
+.control-secondary button{min-height:29px;padding:3px 10px}
+.control-main{grid-template-columns:minmax(78px,.72fr) minmax(150px,1.18fr);gap:9px;max-width:370px}
+.left-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;justify-content:center}
+.left-actions button{width:100%;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.left-actions button span{display:block;line-height:1.1;font-size:8px;letter-spacing:.03em}
+.left-actions .rotate-button{height:38px;min-height:38px;font-size:18px;background:linear-gradient(145deg,#344875,#172443);border:1px solid #b6c8ff55;box-shadow:inset 0 1px #ffffff20,0 3px 7px #0008}
+.left-actions .rotate-button span{color:#dce6ff}
+.left-actions .slam-button{height:42px;min-height:42px;font-size:19px;background:linear-gradient(145deg,#ffb45f,#ff6e9e);color:#24101b;border:0;box-shadow:0 4px 13px #ff6e9e2c,inset 0 1px #ffffffaa}
+.left-actions .slam-button span{color:#321323}
+.dpad{width:min(100%,158px);aspect-ratio:1;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:5px;padding:6px}
+.dpad .left{grid-column:1;grid-row:2}
+.dpad .down{grid-column:2;grid-row:3}
+.dpad .right{grid-column:3;grid-row:2}
+.dpad .up{display:none}
+@media(max-width:370px){
+ .control-main{grid-template-columns:72px minmax(140px,1fr);gap:7px}
+ .dpad{width:min(100%,145px);gap:4px;padding:5px}
+ .left-actions .rotate-button{height:34px;min-height:34px}
+ .left-actions .slam-button{height:38px;min-height:38px}
+}
+@media(min-width:700px){
+ .control-main{grid-template-columns:88px 158px;max-width:360px}
+ .dpad{width:158px}
+}
+@media(max-height:690px) and (max-width:699px){
+ .control-main{grid-template-columns:70px minmax(135px,1fr)}
+ .dpad{width:min(100%,138px)}
+ .left-actions .rotate-button{height:31px;min-height:31px}
+ .left-actions .slam-button{height:35px;min-height:35px}
+}
 </style>
 </head>
 <body>
@@ -102,9 +136,11 @@ html,body{width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-beha
  <section class="controls" aria-label="Klasik Tetris dokunmatik kontrolleri">
   <div class="control-secondary"><button id="holdBtn">⇄<span>HOLD</span></button><button id="pauseBtn">Ⅱ<span>DURAKLAT</span></button><button id="restartBtn">↻<span>YENİ OYUN</span></button></div>
   <div class="control-main">
-   <button class="slam-button" data-act="drop">⤓<span>ANINDA BIRAK</span></button>
+   <div class="left-actions">
+    <button class="rotate-button" data-act="rotate">↻<span>ŞEKLİ DÖNDÜR</span></button>
+    <button class="slam-button" data-act="drop">⤓<span>ANINDA BIRAK</span></button>
+   </div>
    <div class="dpad" aria-label="Yön tuşları">
-    <button class="up" data-act="rotate" aria-label="Döndür">▲</button>
     <button class="left" data-act="left" aria-label="Sola">◀</button>
     <button class="down" data-act="down" aria-label="Hızlı aşağı">▼</button>
     <button class="right" data-act="right" aria-label="Sağa">▶</button>
