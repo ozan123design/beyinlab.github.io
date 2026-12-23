@@ -45,7 +45,7 @@ window.addEventListener('pisti:reaction',e=>{
  document.body.appendChild(el);el.animate([{transform:'translate(-50%,12px) scale(.6)',opacity:0},{transform:'translate(-50%,-20px) scale(1.25)',opacity:1,offset:.35},{transform:'translate(-50%,-70px) scale(1)',opacity:0}],{duration:1350,easing:'ease-out'}).onfinish=()=>el.remove();
 });
 window.addEventListener('pisti:remote-move',e=>{if(!onlineMode||!game)return;const side=e.detail.side,cardId=Number(e.detail.card_id),hand=game[side==='human'?'hand':'cpu'],index=hand.findIndex(card=>card.id===cardId);if(index<0||turn!==side)return;play(index,side,true);});
-window.addEventListener('pisti:timeout',()=>{if(onlineMode&&turn===mySide&&!locked){const hand=game[mySide==='human'?'hand':'cpu'];if(hand.length)play(0,mySide);}});
+// Online süre dolumu hiçbir koşulda oyuncunun yerine kart atmaz.
 window.addEventListener('offline',()=>{if(onlineMode){locked=true;toast('Bağlantı koptu. Masa donduruldu.');}});
 window.addEventListener('online',()=>{if(onlineMode){locked=false;render();toast('Bağlantı yeniden kuruldu.');}});
 })();
