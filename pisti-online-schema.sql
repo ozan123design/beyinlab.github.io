@@ -60,6 +60,8 @@ begin
   if not found or r.status <> 'playing' then raise exception 'Oyun odası aktif değil.'; end if;
   if auth.uid() not in (r.host_id,r.guest_id) then raise exception 'Bu odada oyuncu değilsin.'; end if;
   if auth.uid() <> r.current_turn then raise exception 'Sıra sende değil.'; end if;
+  if p_card_id < 0 or p_card_id > 51 then raise exception 'Geçersiz kart kimliği.'; end if;
+  if p_move_no < 1 then raise exception 'Geçersiz hamle numarası.'; end if;
   if p_move_no <> jsonb_array_length(r.moves)+1 then raise exception 'Hamle sırası uyuşmuyor.'; end if;
   expected := case when auth.uid()=r.host_id then r.guest_id else r.host_id end;
   update public.pisti_rooms set moves=moves||jsonb_build_array(jsonb_build_object(
