@@ -134,7 +134,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   let score=0,lives=3,level=1,running=false,state="menu",left=false,right=false,pointer=false,last=0,muted=false,unlocked=0;
   let paddle={x:0,y:0,w:120,baseW:120,h:14};
   let ball={x:0,y:0,r:8,vx:0,vy:0};
-  let wideTimer=0,slowTimer=0,fireTimer=0,fireCooldown=0,hitCount=0,combo=0,comboTimer=0;
+  let wideTimer=0,slowTimer=0,fireTimer=0,fireCooldown=0,hitCount=0,destroyedBricks=0,combo=0,comboTimer=0;
   try{unlocked=Number(localStorage.getItem("playtroop_brick_unlocked")||0)||0;}catch(e){}
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -186,7 +186,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   }
   function newGame(n=1){
     level=clamp(n,1,20);score=0;lives=3;state="ready";running=true;
-    wideTimer=slowTimer=fireTimer=fireCooldown=hitCount=combo=comboTimer=0;drops=[];particles=[];bullets=[];
+    wideTimer=slowTimer=fireTimer=fireCooldown=hitCount=destroyedBricks=combo=comboTimer=0;drops=[];particles=[];bullets=[];
     paddle.w=paddle.baseW;layoutBricks();paddle.x=(w-paddle.w)/2;attach();
     modal.classList.remove("open");levelsModal.classList.remove("open");
     updateHud();launch();
@@ -205,8 +205,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=rnd(45,170);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.25,.55),max:.55,color});}
   }
   function spawnDrop(x,y){
+    // Aynı anda tek hediye düşsün; hediyeler yalnızca her 8. kırılan tuğlada çıkar.
+    if(drops.length)return;
     const t=powerTypes[Math.floor(Math.random()*powerTypes.length)];
-    drops.push({x:x-13,y,size:26,vy:145,type:t});
+    drops.push({x:clamp(x-13,4,w-30),y,size:26,vy:125,type:t});
   }
   function activate(t){
     if(t==="wide"){wideTimer=12;paddle.w=Math.min(paddle.baseW*1.55,w*.48);paddle.x=clamp(paddle.x,0,w-paddle.w);}
@@ -221,8 +223,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     burst(ball.x,ball.y,b.color);
     if(b.hp<=0){
       const idx=bricks.indexOf(b);if(idx>=0)bricks.splice(idx,1);
-      // Ödül düşürme: yok edilen tuğlalarda ortalama %38, her 4. tuğlada garanti.
-      if(hitCount%4===0||Math.random()<.38)spawnDrop(b.x+b.w/2,b.y+b.h);
+      // Güçlendirme yalnızca her 8. tamamen kırılan tuğlada çıkar.
+      destroyedBricks++;
+      if(destroyedBricks%8===0)spawnDrop(b.x+b.w/2,b.y+b.h);
     }
   }
   function update(dt){
@@ -274,7 +277,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
           brick.hp--;score+=brick.hp<=0?25:8;burst(q.x,q.y,brick.color);
           if(brick.hp<=0){
             bricks.splice(j,1);hitCount++;
-            if(hitCount%4===0||Math.random()<.38)spawnDrop(brick.x+brick.w/2,brick.y+brick.h);
+            destroyedBricks++;
+            if(destroyedBricks%8===0)spawnDrop(brick.x+brick.w/2,brick.y+brick.h);
           }
           struck=true;break;
         }
