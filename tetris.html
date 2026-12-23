@@ -92,7 +92,7 @@ button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--
 (()=>{
 'use strict';
 const COLS=10,ROWS=20,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const fx=$('fx'),fxctx=fx.getContext('2d'),boardWrap=document.querySelector('.board-wrap'),announce=$('announce');
+const fx=document.getElementById('fx'),fxctx=fx.getContext('2d'),boardWrap=document.querySelector('.board-wrap'),announce=document.getElementById('announce');
 let particles=[],combo=-1,lastRotate=false,lastKick=0,soundOn=true,audio=null,swipeStart=null;
 function tone(freq=440,duration=.07,type='sine',volume=.035){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}catch(e){}}
 function soundLine(n){tone(n===4?880:n===3?720:560,.18,'triangle',.055);setTimeout(()=>tone(n===4?1180:850,.2,'sine',.035),65)}
