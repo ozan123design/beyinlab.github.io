@@ -138,21 +138,36 @@
 
   <!-- OYUNLAR -->
   <section class="section games-section" id="oyunlar">
-    <div class="section-heading">
+    <div class="section-heading pt-games-heading">
       <div>
         <h2>Ne oynamak <em>istersin?</em></h2>
+        <p class="pt-games-subtitle">Önce kategorini seç, sana uygun oyunları hemen listeleyelim.</p>
       </div>
-
-      <div class="pt-toolbar">
-        <input id="gameSearch" class="pt-search" type="search" placeholder="Oyun ara...">
-        <div class="pt-cat-row" id="ptCatRow">
-          <button class="pt-cat-btn active" data-cat="all" type="button" aria-pressed="true"><span>Tümü</span><b>11</b></button>
-          <button class="pt-cat-btn" data-cat="arcade" type="button" aria-pressed="false"><span>Arcade</span><b>1</b></button>
-          <button class="pt-cat-btn" data-cat="zeka" type="button" aria-pressed="false"><span>Zekâ</span><b>7</b></button>
-          <button class="pt-cat-btn" data-cat="masa" type="button" aria-pressed="false"><span>Masa</span><b>2</b></button>
-        </div>
-      </div>
+      <input id="gameSearch" class="pt-search pt-games-search" type="search" placeholder="Oyun ara..." aria-label="Oyun ara">
     </div>
+
+    <nav class="pt-category-deck" id="ptCategoryNav" aria-label="Oyun kategorileri">
+      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true">
+        <span class="pt-category-icon pt-icon-all">✦</span>
+        <span class="pt-category-copy"><strong>Tüm Oyunlar</strong><small>Hepsini keşfet</small></span>
+        <span class="pt-category-count">11 oyun <b>→</b></span>
+      </button>
+      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false">
+        <span class="pt-category-icon pt-icon-brain">◎</span>
+        <span class="pt-category-copy"><strong>Zekâ Oyunları</strong><small>Akıl, hafıza ve mantık</small></span>
+        <span class="pt-category-count">8 oyun <b>→</b></span>
+      </button>
+      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false">
+        <span class="pt-category-icon pt-icon-board">▦</span>
+        <span class="pt-category-copy"><strong>Masa Oyunları</strong><small>Klasik rekabet</small></span>
+        <span class="pt-category-count">2 oyun <b>→</b></span>
+      </button>
+      <button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false">
+        <span class="pt-category-icon pt-icon-arcade">⚡</span>
+        <span class="pt-category-copy"><strong>Arcade</strong><small>Hız ve refleks</small></span>
+        <span class="pt-category-count">1 oyun <b>→</b></span>
+      </button>
+    </nav>
 
     <div class="game-grid" id="gameGrid">
 
@@ -399,32 +414,35 @@
 <script>
 (() => {
   const search = document.getElementById("gameSearch");
-  const catRow = document.getElementById("ptCatRow");
+  const categoryNav = document.getElementById("ptCategoryNav");
+  const gamesSection = document.getElementById("oyunlar");
   const cards = [...document.querySelectorAll("#gameGrid .game-card")];
   let activeCat = "all";
 
   function applyFilter() {
-    const q = (search?.value || "").trim().toLowerCase();
-    for (const c of cards) {
-      const catOk = activeCat === "all" || c.dataset.cat === activeCat;
-      const nameOk = !q || (c.dataset.name || "").includes(q) || c.textContent.toLowerCase().includes(q);
-      c.hidden = !(catOk && nameOk);
+    const q = (search?.value || "").trim().toLocaleLowerCase("tr-TR");
+    for (const card of cards) {
+      const catOk = activeCat === "all" || card.dataset.cat === activeCat;
+      const haystack = ((card.dataset.name || "") + " " + card.textContent).toLocaleLowerCase("tr-TR");
+      card.hidden = !(catOk && (!q || haystack.includes(q)));
     }
   }
 
-  catRow?.addEventListener("click", (e) => {
-    const btn = e.target.closest(".pt-cat-btn");
-    if (!btn) return;
-    activeCat = btn.dataset.cat;
-    catRow.querySelectorAll(".pt-cat-btn").forEach(b => {
-      const selected = b === btn;
-      b.classList.toggle("active", selected);
-      b.setAttribute("aria-pressed", String(selected));
+  categoryNav?.addEventListener("click", (event) => {
+    const button = event.target.closest(".pt-category-card");
+    if (!button) return;
+    activeCat = button.dataset.cat;
+    categoryNav.querySelectorAll(".pt-category-card").forEach(item => {
+      const selected = item === button;
+      item.classList.toggle("is-selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
     });
     applyFilter();
+    gamesSection?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   search?.addEventListener("input", applyFilter);
+  applyFilter();
 })();
 </script>
 
