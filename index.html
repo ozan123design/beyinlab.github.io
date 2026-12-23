@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070b16">
+  <meta name="theme-color" content="#070910">
   <meta name="description" content="PlayTroop: oyun, zihin ve rekabet için yeni nesil dijital oyun alanı.">
   <title>PlayTroop — Oyun alanı</title>
 
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="platform.css">
   <link rel="stylesheet" href="total-redesign.css?v=3">
   <link rel="stylesheet" href="neo-brutalist.css?v=1">
+  <link rel="stylesheet" href="cyber-esports.css?v=1">
 </head>
 
 <body>
@@ -65,22 +66,32 @@
   <section class="section games-section" id="oyunlar">
     <div class="section-heading pt-games-heading">
       <div>
-        <h2>SIRADAKİ HAMLE <em>SENİN.</em></h2>
-        <p class="pt-games-subtitle">Kategorini belirle, oyununu seç ve kaldığın yerden devam et.</p>
+        <h2>POPÜLER OYUNLAR <em> / PLAY</em></h2>
+        <p class="pt-games-subtitle">Modunu seç. Arenaya gir. Rekorunu kır.</p>
       </div>
       <input id="gameSearch" class="pt-search pt-games-search" type="search" placeholder="Oyun ara..." aria-label="Oyun ara">
     </div>
 
     <nav class="pt-category-deck" id="ptCategoryNav" aria-label="Oyun kategorileri">
-      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true"><span class="pt-category-icon">✦</span><span class="pt-category-copy"><strong>Tüm oyunlar</strong><small>12 oyunun tamamı</small></span><span class="pt-category-count">12 oyun</span></button>
-      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false"><span class="pt-category-icon">⌘</span><span class="pt-category-copy"><strong>Zekâ &amp; mantık</strong><small>Strateji ve problem çözme</small></span><span class="pt-category-count">5 oyun</span></button>
-      <button class="pt-category-card" data-cat="kelime" type="button" aria-pressed="false"><span class="pt-category-icon">Aa</span><span class="pt-category-copy"><strong>Kelime oyunları</strong><small>Harfler ve sözcükler</small></span><span class="pt-category-count">1 oyun</span></button>
-      <button class="pt-category-card" data-cat="hafiza" type="button" aria-pressed="false"><span class="pt-category-icon">◈</span><span class="pt-category-copy"><strong>Hafıza</strong><small>Odaklan ve hatırla</small></span><span class="pt-category-count">2 oyun</span></button>
-      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false"><span class="pt-category-icon">▦</span><span class="pt-category-copy"><strong>Masa oyunları</strong><small>Klasik rekabet</small></span><span class="pt-category-count">2 oyun</span></button>
-      <button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false"><span class="pt-category-icon">◉</span><span class="pt-category-copy"><strong>Arcade &amp; macera</strong><small>Hız ve keşif</small></span><span class="pt-category-count">2 oyun</span></button>
+      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true"><span class="pt-category-icon">✦</span><span class="pt-category-copy"><strong>HEPSİ</strong></span></button>
+      <button class="pt-category-card" data-cat="kelime" type="button" aria-pressed="false"><span class="pt-category-icon">Aa</span><span class="pt-category-copy"><strong>KELİME</strong></span></button>
+      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false"><span class="pt-category-icon">♟</span><span class="pt-category-copy"><strong>MASA</strong></span></button>
+      <button class="pt-category-card" data-cat="hafiza" type="button" aria-pressed="false"><span class="pt-category-icon">▣</span><span class="pt-category-copy"><strong>KARTLAR</strong></span></button>
+      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false"><span class="pt-category-icon">⌘</span><span class="pt-category-copy"><strong>BULMACA</strong></span></button>
     </nav>
 
     <div class="game-grid" id="gameGrid">
+      <a class="game-card game-batak coming-soon" data-cat="masa" data-name="batak" href="#oyunlar" aria-disabled="true" tabindex="-1">
+        <div class="game-art-box"><div class="cyber-game-art batak-art"><span>♠</span><b>♣</b><i>♥</i><em>♦</em></div></div>
+        <span class="game-ribbon">MASA · KART</span><span class="game-card-title">Batak</span>
+        <span class="game-card-desc">Kozunu seç, masanın hakimi ol.</span><span class="game-play">ÇOK YAKINDA</span>
+      </a>
+      <a class="game-card game-pisti coming-soon" data-cat="masa" data-name="pişti" href="#oyunlar" aria-disabled="true" tabindex="-1">
+        <div class="game-art-box"><div class="cyber-game-art pisti-art"><span>♠</span><b>7</b><i>J</i></div></div>
+        <span class="game-ribbon">MASA · KART</span><span class="game-card-title">Pişti</span>
+        <span class="game-card-desc">Doğru anda kartı kap, puanları topla.</span><span class="game-play">ÇOK YAKINDA</span>
+      </a>
+
 
       <a class="game-card game-brick" data-cat="arcade" data-name="tuğla kırıcı neon" href="tugla.html">
         <div class="game-art-box">
@@ -264,7 +275,7 @@
     </div>
   </section>
 
-  <section class="daily-section" id="gunun-gorevi">
+  <section class="daily-section" id="turnuvalar"><section class="daily-section" id="gunun-gorevi">
     <div class="daily-card">
       <div class="daily-text">
         <span class="eyebrow">GÜNLÜK ÖDÜL </span>
@@ -276,7 +287,7 @@
         <span class="daily-gift" aria-hidden="true"></span>
       </div>
     </div>
-  </section>
+  </section></section>
 
   <section class="section profile-section" id="profil">
     <div class="profile-card">
@@ -312,11 +323,11 @@
   <span>© <b id="year"></b> PlayTroop</span>
 </footer>
 
-<nav class="mobile-nav">
-  <a href="#"><span>01</span><small>Ana sayfa</small></a>
-  <a href="#oyunlar"><span>02</span><small>Oyunlar</small></a>
-  <a href="#gunun-gorevi"><span>03</span><small>Ödül</small></a>
-  <a href="#profil"><span>04</span><small>Profil</small></a>
+<nav class="mobile-nav cyber-bottom-nav" aria-label="Alt menü">
+  <a href="#" class="is-active"><span>⌂</span><small>Ana Sayfa</small></a>
+  <a href="#oyunlar"><span>▦</span><small>Oyunlar</small></a>
+  <a href="#turnuvalar"><span>♜</span><small>Turnuvalar</small></a>
+  <a href="#profil"><span>◉</span><small>Profil</small></a>
 </nav>
 
 <div id="authModal" class="auth-modal hidden">
