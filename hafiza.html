@@ -322,7 +322,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     soundEnabled=!soundEnabled;localStorage.setItem("pt_mem_sound",soundEnabled?"on":"off");syncSoundButton();
     if(soundEnabled)playSound("flip");
   });
-  function visibleCards(){return Array.from(board.querySelectorAll(".card:not(.anchor)"));}
+  function allGridCards(){return Array.from(board.querySelectorAll(".card"));}
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){
       if(focusMode&&!document.fullscreenElement&&!document.webkitFullscreenElement){focusMode=false;syncFocusUi();}
@@ -330,14 +330,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     }
     if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
     if(winModal.classList.contains("show")||levelIntro.classList.contains("show"))return;
-    const cards=visibleCards();if(!cards.length)return;
+    const cards=allGridCards();if(!cards.length||!cfg)return;
     const active=document.activeElement,index=Math.max(0,cards.indexOf(active));
     const col=index%cfg.size,row=Math.floor(index/cfg.size);let next=index;
     if(e.key==="ArrowLeft")next=row*cfg.size+Math.max(0,col-1);
     if(e.key==="ArrowRight")next=row*cfg.size+Math.min(cfg.size-1,col+1);
     if(e.key==="ArrowUp")next=Math.max(0,row-1)*cfg.size+col;
     if(e.key==="ArrowDown")next=Math.min(cfg.size-1,row+1)*cfg.size+col;
-    next=Math.min(cards.length-1,next);e.preventDefault();cards[next].focus();
+    const step=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key==="ArrowUp"?-cfg.size:cfg.size;
+    while(cards[next]&&cards[next].classList.contains("anchor")&&next!==index){
+      const candidate=next+step;if(candidate<0||candidate>=cards.length)break;next=candidate;
+    }
+    if(cards[next]&&!cards[next].classList.contains("anchor")){e.preventDefault();cards[next].focus();}
   });
   document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.addEventListener("click",()=>startLevel(i+1,"free",i)));
   document.getElementById("restartBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
