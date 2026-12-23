@@ -1,0 +1,139 @@
+/* PlayTroop vivid, friendly visual refresh — keeps game logic and cards intact */
+:root{
+  --pt-bg:#0b1020;
+  --pt-cyan:#39e6dc;
+  --pt-violet:#9b7bff;
+  --pt-pink:#ff78b7;
+  --pt-yellow:#ffd166;
+  --pt-orange:#ff9b54;
+}
+html{background:var(--pt-bg)!important}
+body{
+  background:
+    radial-gradient(ellipse at 12% 5%,rgba(57,230,220,.13),transparent 34%),
+    radial-gradient(ellipse at 88% 12%,rgba(255,120,183,.13),transparent 32%),
+    linear-gradient(180deg,#10162b 0%,#0b1020 58%,#090e1c 100%)!important;
+  color:#f8faff!important;
+}
+.topbar{
+  background:rgba(10,15,30,.91)!important;
+  border-bottom:1px solid rgba(139,157,255,.22)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.22);
+}
+.topbar .pt-brand-monkey{
+  background:linear-gradient(145deg,#39e6dc,#9b7bff)!important;
+  box-shadow:0 0 22px rgba(57,230,220,.2);
+}
+.topbar .pt-brand-meta strong{
+  background:linear-gradient(90deg,#39e6dc,#fff 48%,#ff91c8);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.desktop-nav a{color:#d8e2ff!important}
+.desktop-nav a:hover{color:var(--pt-cyan)!important}
+.icon-btn,.header-stats span{
+  background:rgba(27,38,67,.9)!important;
+  border:1px solid rgba(139,157,255,.25)!important;
+  color:#fff!important;
+}
+.login-btn{
+  background:linear-gradient(110deg,var(--pt-cyan),#8b8cff,var(--pt-pink))!important;
+  color:#11152a!important;box-shadow:0 7px 20px rgba(139,140,255,.22);
+}
+.pt-welcome-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,42px);
+  width:min(1100px,calc(100% - 36px));margin:28px auto 30px;
+  padding:clamp(20px,3.5vw,34px);
+  min-height:190px;border-radius:26px;
+  border:1px solid rgba(143,158,255,.28);
+  background:linear-gradient(112deg,rgba(25,43,76,.97),rgba(39,32,79,.94) 55%,rgba(72,34,79,.91));
+  box-shadow:0 22px 55px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08);
+  text-align:left;
+}
+.pt-welcome-hero:before,.pt-welcome-hero:after{
+  content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none
+}
+.pt-welcome-hero:before{width:230px;height:230px;left:-100px;top:-130px;background:rgba(57,230,220,.18)}
+.pt-welcome-hero:after{width:240px;height:240px;right:-100px;bottom:-160px;background:rgba(255,120,183,.18)}
+.pt-welcome-copy{max-width:560px}
+.pt-welcome-kicker{
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:9px;
+  color:#7ff4e8;font-size:11px;font-weight:900;letter-spacing:1.8px
+}
+.pt-welcome-copy h1{
+  margin:0 0 8px;color:#fff;font:900 clamp(25px,4vw,39px)/1.08 Outfit,sans-serif;
+  letter-spacing:-.7px
+}
+.pt-welcome-copy h1 span{
+  background:linear-gradient(90deg,#4ce9dc,#c1a5ff,#ff9ac8);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
+}
+.pt-welcome-copy p{margin:0;color:#c5d0ec;font-size:clamp(13px,1.6vw,15px);line-height:1.65}
+.pt-welcome-monkey{
+  flex:0 0 auto;width:clamp(112px,16vw,148px);height:clamp(112px,16vw,148px);
+  object-fit:cover;object-position:center 38%;border-radius:25px;
+  border:3px solid rgba(255,255,255,.78);
+  box-shadow:0 12px 32px rgba(0,0,0,.3),0 0 0 7px rgba(255,255,255,.07);
+  background:#28314c
+}
+.games-section{padding-top:8px}
+.section-heading h2{color:#fff!important}
+.section-heading h2 em{color:#55eadd!important}
+.pt-toolbar .pt-search,.pt-search-wrap{
+  background:#171f38!important;border:1px solid rgba(139,157,255,.3)!important;color:#fff!important
+}
+.pt-cat-btn{
+  background:#19223d!important;border:1px solid rgba(139,157,255,.27)!important;color:#d9e2ff!important
+}
+.pt-cat-btn.active,.pt-cat-btn:hover{
+  background:linear-gradient(110deg,#39dcd6,#8c83ff)!important;color:#10152b!important;border-color:transparent!important
+}
+.game-card{
+  background:linear-gradient(150deg,#1a2441,#151b32)!important;
+  border:1px solid rgba(139,157,255,.26)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.2)!important;
+}
+.game-card:nth-child(4n+1){border-top:3px solid #39dcd6!important}
+.game-card:nth-child(4n+2){border-top:3px solid #ff85b8!important}
+.game-card:nth-child(4n+3){border-top:3px solid #9c89ff!important}
+.game-card:nth-child(4n){border-top:3px solid #ffc96b!important}
+.game-card:hover{
+  transform:translateY(-4px);border-color:rgba(91,235,224,.75)!important;
+  box-shadow:0 18px 34px rgba(0,0,0,.3),0 0 22px rgba(57,220,214,.09)!important
+}
+.game-card-title{color:#fff!important}
+.game-card-desc{color:#bdc9e5!important}
+.game-ribbon{color:#fff!important;background:linear-gradient(90deg,#765df0,#e66eae)!important}
+.game-play{color:#6cebe1!important}
+.daily-card,.profile-card{
+  background:linear-gradient(120deg,#1c2948,#292044)!important;
+  border:1px solid rgba(139,157,255,.25)!important;color:#fff!important
+}
+.daily-card p,.profile-info,.progress-label{color:#c6d2ec!important}
+.daily-btn,.primary-btn{
+  background:linear-gradient(100deg,#39dcd6,#a28aff,#ff8fba)!important;color:#10152b!important
+}
+footer{color:#aebbd8!important}
+.mobile-nav{
+  background:rgba(10,15,30,.97)!important;border-top:1px solid rgba(139,157,255,.24)!important
+}
+.mobile-nav a{color:#dce5ff!important}
+#playSection:not(.hidden){
+  background:radial-gradient(ellipse at 50% 0%,#202b55,#090e1c 75%)!important
+}
+#playSection .game-panel{
+  background:linear-gradient(145deg,#151f39,#0e1529)!important;
+  border:1px solid rgba(139,157,255,.28)!important
+}
+@media(max-width:640px){
+  .pt-welcome-hero{width:calc(100% - 24px);margin:16px auto 22px;padding:18px 15px;gap:14px;border-radius:20px;min-height:145px}
+  .pt-welcome-monkey{width:104px;height:104px;border-radius:19px}
+  .pt-welcome-copy h1{font-size:24px}
+  .pt-welcome-copy p{font-size:12px;line-height:1.5}
+  .pt-welcome-kicker{font-size:9px;letter-spacing:1.2px}
+}
+@media(max-width:390px){
+  .pt-welcome-hero{gap:10px;padding:15px 12px}
+  .pt-welcome-monkey{width:88px;height:88px}
+  .pt-welcome-copy h1{font-size:21px}
+}
