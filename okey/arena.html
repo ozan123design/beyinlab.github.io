@@ -162,6 +162,7 @@ class GameState{
     this.currentPlayer=(player+1)%4;this.phase="draw";this.status=this.currentPlayer===0?"Sıra sende · desteden çek veya sol rakibin attığını al":this.players[this.currentPlayer].name+" oynuyor";return true;
   }
   groupShortcut(index){if(index<0||index>=this.hand.length)return false;this.save();const tile=this.hand[index];const group=this.hand.filter(t=>t.color===tile.color&&!t.fake).sort((a,b)=>a.number-b.number);const rest=this.hand.filter(t=>t.color!==tile.color||t.fake);this.hand=rest.concat(group);this.selected=-1;return true}
+  checkWin(hand){return this.canWin(hand)}
   canWin(hand){
     if(hand.length!==14)return false;
     if(this.isSevenPairs(hand))return true;
