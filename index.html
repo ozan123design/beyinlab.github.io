@@ -22,7 +22,7 @@
 
 <header class="topbar">
   <a class="pt-brand-link" href="#" aria-label="PlayTroop Ana Sayfa">
-    <span class="pt-brand-symbol" aria-hidden="true">PT</span>
+    
     <span class="pt-brand-meta">
       <strong>PLAYTROOP</strong>
     </span>
@@ -56,9 +56,8 @@
     <h1>OYUNUNU SEÇ.<br><span>RİTMİNİ YAKALA.</span></h1>
     <p>Kısa bir mola, yeni bir rekor ya da biraz zihinsel antrenman. Aradığın oyun burada.</p>
     <a class="pt-hero-cta" href="#oyunlar">OYUNLARI KEŞFET <b>↗</b></a>
-    <div class="pt-hero-meta"><span>11+ SEÇENEK</span><span>ÜCRETSİZ OYNA</span><span>HEMEN BAŞLA</span></div>
+    <div class="pt-hero-meta"><span>12 OYUN</span><span>ÜCRETSİZ OYNA</span><span>HEMEN BAŞLA</span></div>
   </div>
-  <div class="pt-hero-art" aria-hidden="true"><div class="pt-orbit pt-orbit-one"></div><div class="pt-orbit pt-orbit-two"></div><div class="pt-hero-mark">PT</div><div class="pt-hero-caption">PLAY<br>WITHOUT<br>LIMITS</div><span class="pt-hero-line"></span></div>
 </section>
 
   <!-- OYUNLAR -->
@@ -72,26 +71,12 @@
     </div>
 
     <nav class="pt-category-deck" id="ptCategoryNav" aria-label="Oyun kategorileri">
-      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true">
-        <span class="pt-category-icon pt-icon-all"></span>
-        <span class="pt-category-copy"><strong>Tüm oyunlar</strong><small>Kütüphanenin tamamı</small></span>
-        <span class="pt-category-count">11 oyun <b>→</b></span>
-      </button>
-      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false">
-        <span class="pt-category-icon pt-icon-brain">◎</span>
-        <span class="pt-category-copy"><strong>Zekâ ve mantık</strong><small>Düşün, çöz, ilerle</small></span>
-        <span class="pt-category-count">8 oyun <b>→</b></span>
-      </button>
-      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false">
-        <span class="pt-category-icon pt-icon-board">▦</span>
-        <span class="pt-category-copy"><strong>Masa oyunları</strong><small>Klasik oyunlar</small></span>
-        <span class="pt-category-count">2 oyun <b>→</b></span>
-      </button>
-      <button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false">
-        <span class="pt-category-icon pt-icon-arcade"></span>
-        <span class="pt-category-copy"><strong>Arcade</strong><small>Hızlı oyunlar</small></span>
-        <span class="pt-category-count">1 oyun <b>→</b></span>
-      </button>
+      <button class="pt-category-card is-selected" data-cat="all" type="button" aria-pressed="true"><span class="pt-category-icon">✦</span><span class="pt-category-copy"><strong>Tüm oyunlar</strong><small>12 oyunun tamamı</small></span><span class="pt-category-count">12 oyun</span></button>
+      <button class="pt-category-card" data-cat="zeka" type="button" aria-pressed="false"><span class="pt-category-icon">⌘</span><span class="pt-category-copy"><strong>Zekâ &amp; mantık</strong><small>Strateji ve problem çözme</small></span><span class="pt-category-count">5 oyun</span></button>
+      <button class="pt-category-card" data-cat="kelime" type="button" aria-pressed="false"><span class="pt-category-icon">Aa</span><span class="pt-category-copy"><strong>Kelime oyunları</strong><small>Harfler ve sözcükler</small></span><span class="pt-category-count">1 oyun</span></button>
+      <button class="pt-category-card" data-cat="hafiza" type="button" aria-pressed="false"><span class="pt-category-icon">◈</span><span class="pt-category-copy"><strong>Hafıza</strong><small>Odaklan ve hatırla</small></span><span class="pt-category-count">2 oyun</span></button>
+      <button class="pt-category-card" data-cat="masa" type="button" aria-pressed="false"><span class="pt-category-icon">▦</span><span class="pt-category-copy"><strong>Masa oyunları</strong><small>Klasik rekabet</small></span><span class="pt-category-count">2 oyun</span></button>
+      <button class="pt-category-card" data-cat="arcade" type="button" aria-pressed="false"><span class="pt-category-icon">◉</span><span class="pt-category-copy"><strong>Arcade &amp; macera</strong><small>Hız ve keşif</small></span><span class="pt-category-count">2 oyun</span></button>
     </nav>
 
     <div class="game-grid" id="gameGrid">
@@ -117,7 +102,7 @@
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-word" data-cat="zeka" data-name="kelime bul" href="kelime.html">
+      <a class="game-card game-word" data-cat="kelime" data-name="kelime bul" href="kelime.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#131933"/>
@@ -156,7 +141,7 @@
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 
-      <a class="game-card game-memory" data-cat="zeka" data-name="hafıza kartları" href="hafiza.html">
+      <a class="game-card game-memory" data-cat="hafiza" data-name="hafıza kartları" href="hafiza.html">
         <div class="game-art-box">
           <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">
             <rect width="400" height="180" fill="#231f4d"/>
@@ -239,7 +224,7 @@
         <span class="game-ribbon">SAYI ZEKA</span><span class="game-card-title">15 Puzzle</span>
         <span class="game-card-desc">Sayıları sıralamak için taşları kaydır.</span><span class="game-play">Oyna <b>↗</b></span>
       </a>
-      <a class="game-card brain-new-card" data-cat="zeka" data-name="renkli hafıza simon" href="zeka.html?game=simon">
+      <a class="game-card brain-new-card" data-cat="hafiza" data-name="renkli hafıza simon" href="zeka.html?game=simon">
         <div class="game-art-box"><div class="brain-art simon-art"><span></span><span></span><span></span><span></span></div></div>
         <span class="game-ribbon">HAFIZA</span><span class="game-card-title">Renk Dizisi</span>
         <span class="game-card-desc">Işık sırasını hatırla ve tekrar et.</span><span class="game-play">Oyna <b>↗</b></span>
@@ -321,7 +306,6 @@
 
 <footer>
   <a class="brand footer-brand" href="#">
-    <span class="footer-mark">PT</span>
     <span>PLAYTROOP</span>
   </a>
   <span>© <b id="year"></b> PlayTroop</span>
@@ -337,7 +321,7 @@
 <div id="authModal" class="auth-modal hidden">
   <div class="auth-card">
     <button id="authCloseBtn" class="auth-close" aria-label="Kapat">×</button>
-    <div class="auth-mascot">PT</div>
+    
     <h2>Oyuncu kulübüne katıl!</h2>
     <p>İlerlemeni kaydet, ödüllerini topla.</p>
     <div class="auth-tabs">
