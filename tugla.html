@@ -202,7 +202,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   }
   function launch(){
     if(state!=="ready")return;
-    const a=-Math.PI/2+(Math.random()-.5)*.38,speed=(slowTimer>0?300:390)+level*7;
+    const a=-Math.PI/2+(Math.random()-.5)*.38,speed=(slowTimer>0?300:405)+level*7;
     ball.vx=Math.cos(a)*speed;ball.vy=Math.sin(a)*speed;state="playing";
   }
   function move(x){paddle.x=clamp(x-paddle.w/2,0,w-paddle.w);if(state==="ready")attach();}
@@ -239,7 +239,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     if(state!=="playing")return;
     if(left!==right)paddle.x=clamp(paddle.x+(right?1:-1)*760*dt,0,w-paddle.w);
     if(wideTimer>0){wideTimer=Math.max(0,wideTimer-dt);if(!wideTimer){paddle.w=paddle.baseW;paddle.x=clamp(paddle.x,0,w-paddle.w);}}
-    if(slowTimer>0){slowTimer=Math.max(0,slowTimer-dt);if(!slowTimer){const sp=Math.hypot(ball.vx,ball.vy);if(sp){const ns=390+level*7;ball.vx*=ns/sp;ball.vy*=ns/sp;}}}
+    if(slowTimer>0){slowTimer=Math.max(0,slowTimer-dt);if(!slowTimer){const sp=Math.hypot(ball.vx,ball.vy);if(sp){const ns=405+level*7;ball.vx*=ns/sp;ball.vy*=ns/sp;}}}
     if(fireTimer>0){
       fireTimer=Math.max(0,fireTimer-dt);fireCooldown-=dt;
       if(fireCooldown<=0){
