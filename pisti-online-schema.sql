@@ -17,7 +17,7 @@ create index if not exists pisti_rooms_waiting_idx on public.pisti_rooms(status,
 alter table public.pisti_rooms enable row level security;
 drop policy if exists "Pişti players can read their rooms" on public.pisti_rooms;
 create policy "Pişti players can read their rooms" on public.pisti_rooms for select to authenticated
-using (auth.uid() = host_id or auth.uid() = guest_id);
+using (status = 'waiting' or auth.uid() = host_id or auth.uid() = guest_id);
 drop policy if exists "Players can create own Pişti room" on public.pisti_rooms;
 create policy "Players can create own Pişti room" on public.pisti_rooms for insert to authenticated
 with check (auth.uid() = host_id);
@@ -71,3 +71,6 @@ begin
 end $$;
 grant execute on function public.pisti_join_room(text) to authenticated;
 grant execute on function public.pisti_submit_move(uuid,integer,integer) to authenticated;
+
+-- Prevent direct browser edits; room mutations go through checked RPCs.
+revoke update on public.pisti_rooms from authenticated;
