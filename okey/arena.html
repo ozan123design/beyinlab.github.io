@@ -329,7 +329,7 @@ class OkeyApp{
     document.getElementById("drawBtn").addEventListener("click",()=>this.userDraw(false));
     document.getElementById("takeBtn").addEventListener("click",()=>this.userDraw(true));
     document.getElementById("newGameBtn").addEventListener("click",()=>{document.getElementById("winModal").classList.remove("open");document.getElementById("winModal").setAttribute("aria-hidden","true");this.state.round++;this.state.startGame();this.sync();this.show("Yeni el başladı")});
-    document.getElementById("resetScoresBtn").addEventListener("click",()=>{this.scores=[0,0,0,0];this.roundRows=[];this.renderScores();this.show("Tüm skorlar sıfırlandı")});
+    document.getElementById("resetScoresBtn").addEventListener("click",()=>{this.scores=[0,0,0,0];this.roundRows=[];this.state.round=0;this.renderScores();this.show("Tüm skorlar sıfırlandı")});
     window.addEventListener("resize",()=>this.renderer.resize());
   }
   userCanArrange(){if(this.state.currentPlayer!==0||this.state.phase!=="discard"){this.show("Sıra sende değil veya önce taş çekmelisin");return false}return true}
