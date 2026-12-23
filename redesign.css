@@ -1,5 +1,3 @@
-
-
 /* Mobile: show exactly two game cards side by side. */
 @media screen and (max-width: 700px) {
   body #gameGrid,
@@ -16,4 +14,128 @@
     min-width: 0 !important;
     max-width: 100% !important;
   }
+}
+
+/* PLAYTROOP game gallery: preserve every game/link/script; refresh card presentation only. */
+#oyunlar #gameGrid,
+body #oyunlar .game-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  align-items: stretch;
+  gap: clamp(12px, 2vw, 20px) !important;
+  width: 100% !important;
+}
+#oyunlar #gameGrid > .game-card {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  padding: 10px !important;
+  gap: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(155deg, #191c22 0%, #101114 72%) !important;
+  box-shadow: 0 9px 24px rgba(0,0,0,.25);
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+#oyunlar #gameGrid > .game-card:active { transform: scale(.985); }
+#oyunlar #gameGrid > .game-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,145,65,.65) !important;
+  box-shadow: 0 14px 30px rgba(0,0,0,.38), 0 0 0 1px rgba(255,145,65,.12);
+}
+#oyunlar .game-art-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(105px, 16vw, 155px);
+  min-height: 105px;
+  margin: 0 0 3px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 15%, #35445a, #151923 72%);
+  isolation: isolate;
+}
+#oyunlar .game-art-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgba(0,0,0,.24));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.09);
+}
+#oyunlar .game-art-box > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+#oyunlar .game-card:hover .game-art-box > svg { transform: scale(1.045); }
+#oyunlar .brain-new-card .game-art-box { height: clamp(105px, 16vw, 155px); }
+#oyunlar .brain-new-card .brain-art { width: 100%; min-height: 100%; height: 100%; }
+#oyunlar .game-ribbon {
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 8px;
+  letter-spacing: .55px;
+  background: rgba(255,145,65,.10);
+  border: 1px solid rgba(255,145,65,.22);
+  color: #ffbd82 !important;
+}
+#oyunlar .game-card-title {
+  display: block;
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(14px, 1.55vw, 19px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+#oyunlar .game-card-desc {
+  display: block;
+  min-height: 2.7em;
+  margin: 0;
+  color: #aeb4c0 !important;
+  font-size: clamp(10px, 1.05vw, 12px);
+  line-height: 1.35;
+}
+#oyunlar .game-play {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 7px 0 1px;
+  color: #ff9b50 !important;
+  font-size: 11px;
+  font-weight: 800;
+}
+#oyunlar .game-play b {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: rgba(255,145,65,.13);
+  color: #ffad70;
+}
+@media (max-width: 700px) {
+  #oyunlar #gameGrid { gap: 10px !important; }
+  #oyunlar #gameGrid > .game-card { padding: 8px !important; border-radius: 13px !important; }
+  #oyunlar .game-art-box, #oyunlar .brain-new-card .game-art-box { height: clamp(92px, 29vw, 125px); min-height: 92px; border-radius: 9px; }
+  #oyunlar .game-card-title { font-size: clamp(13px, 3.7vw, 16px); }
+  #oyunlar .game-card-desc { font-size: 10px; min-height: 2.6em; }
+  #oyunlar .game-ribbon { font-size: 7px; padding: 3px 6px; }
+  #oyunlar .game-play { font-size: 10px; padding-top: 5px; }
+  #oyunlar .game-play b { width: 22px; height: 22px; }
 }
