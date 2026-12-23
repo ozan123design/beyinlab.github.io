@@ -168,10 +168,11 @@ class GameState{
       if(remaining.length===0)return canPartitionWild(wildCount);
       if(remaining.length+wildCount<3)return false;
       const anchor=remaining[0];
+      const anchorValue=this.effective(anchor);
       const rest=remaining.slice(1);
       const tryPattern=(targets)=>{
         const selected=[anchor];
-        const pick=(position,used)=>{
+        const pick=(position)=>{
           if(position===targets.length){
             const needed=targets.length-selected.length;
             if(needed>wildCount)return false;
@@ -180,32 +181,42 @@ class GameState{
             return search(next,wildCount-needed);
           }
           const target=targets[position];
-          if(target.color===anchorValue.color&&target.number===anchorValue.number)return pick(position+1,used);
+          if(target.color===anchorValue.color&&target.number===anchorValue.number)return pick(position+1);
           for(let i=0;i<rest.length;i++){
             const candidate=rest[i];
             if(selected.some(t=>t.id===candidate.id))continue;
-            const value=this.effective(candidate);\n            if(value.color===target.color&&value.number===target.number){
+            const value=this.effective(candidate);
+            if(value.color===target.color&&value.number===target.number){
               selected.push(candidate);
-              if(pick(position+1,used))return true;
+              if(pick(position+1))return true;
               selected.pop();
             }
           }
-          return pick(position+1,used);
+          return pick(position+1);
         };
-        return pick(0,0);
+        return pick(0);
       };
       for(const size of [3,4]){
         const otherColors=["red","blue","black","yellow"].filter(color=>color!==anchorValue.color);
         const chooseColors=(arr,start,left,chosen)=>{
-          if(left===0){const targets=[{color:anchorValue.color,number:anchorValue.number},...chosen.map(color=>({color,number:anchorValue.number}))];if(tryPattern(targets))return true;return false}
-          for(let i=start;i<=arr.length-left;i++){chosen.push(arr[i]);if(chooseColors(arr,i+1,left-1,chosen))return true;chosen.pop()}
+          if(left===0){
+            const targets=[{color:anchorValue.color,number:anchorValue.number},...chosen.map(color=>({color,number:anchorValue.number}))];
+            if(tryPattern(targets))return true;
+            return false;
+          }
+          for(let i=start;i<=arr.length-left;i++){
+            chosen.push(arr[i]);
+            if(chooseColors(arr,i+1,left-1,chosen))return true;
+            chosen.pop();
+          }
           return false;
         };
         if(chooseColors(otherColors,0,size-1,[]))return true;
-        const minStart=Math.max(1,anchor.number-size+1);
-        const maxStart=Math.min(anchor.number,14-size);
+        const minStart=Math.max(1,anchorValue.number-size+1);
+        const maxStart=Math.min(anchorValue.number,14-size);
         for(let sequenceStart=minStart;sequenceStart<=maxStart;sequenceStart++){
-          const targets=[];for(let n=sequenceStart;n<sequenceStart+size;n++)targets.push({color:anchor.color,number:n});
+          const targets=[];
+          for(let n=sequenceStart;n<sequenceStart+size;n++)targets.push({color:anchorValue.color,number:n});
           if(tryPattern(targets))return true;
         }
       }
