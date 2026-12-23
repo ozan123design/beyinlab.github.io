@@ -1,51 +1,353 @@
-/* PLAYTROOP — eski mavi temayı koruyan kart düzeni */
-.games-section { padding-top: 12px !important; }
-.section-heading { display:flex; flex-direction:column; align-items:stretch; gap:14px; margin-bottom:22px; }
-.pt-toolbar { display:flex; flex-direction:column; gap:10px; width:100%; }
-.pt-search { width:100%; min-height:44px; padding:0 15px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); }
-.pt-search::placeholder { color:var(--muted); }
-.pt-cat-row { display:flex; gap:8px; overflow-x:auto; flex-wrap:nowrap; padding:2px 0 7px; scrollbar-width:none; }
-.pt-cat-row::-webkit-scrollbar { display:none; }
-.pt-cat-btn { flex:0 0 auto; min-height:36px; padding:0 15px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-weight:700; white-space:nowrap; }
-.pt-cat-btn.active { background:#245b9c; border-color:#438bd5; color:#fff; }
-.game-grid { display:block !important; width:100%; }
-.pt-category-block { width:100%; margin:25px 0 34px; }
-.pt-category-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
-.pt-category-heading h3 { color:var(--text); font-size:19px; font-weight:800; }
-.pt-category-heading p { color:var(--muted); font-size:12px; margin-top:3px; }
-.pt-category-heading>span { flex:0 0 auto; color:#b9d9ff; background:#1c3d65; border:1px solid #315b89; border-radius:20px; padding:5px 9px; font-size:11px; font-weight:800; }
-.pt-category-grid { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:15px !important; align-items:stretch; width:100%; }
-.pt-category-grid>.game-card { position:relative; display:flex !important; flex-direction:column !important; width:100%; min-width:0; min-height:0 !important; height:100%; padding:11px !important; gap:8px !important; border-radius:15px !important; background:var(--surface) !important; border:1px solid var(--border) !important; color:var(--text) !important; overflow:hidden; box-shadow:0 7px 22px rgba(0,0,0,.16); }
-.pt-category-grid>.game-card:hover { background:var(--surface-2) !important; border-color:#568bc4 !important; transform:translateY(-3px); }
-.pt-category-grid>.game-card[hidden] { display:none !important; }
-.pt-category-grid .game-art-box { position:relative; display:block; width:100%; height:auto !important; aspect-ratio:16/9; min-height:0; overflow:hidden; border-radius:11px !important; background:#18365a !important; border:1px solid rgba(150,195,240,.22) !important; }
-.pt-category-grid .game-art-box svg { display:none !important; }
-.pt-category-grid .game-art-box::after { content:""; position:absolute; inset:0; background-size:cover; background-position:center; background-repeat:no-repeat; filter:saturate(1.08); }
-.pt-category-grid .game-card[data-cat="arcade"] .game-art-box::after,
-.pt-category-grid .game-card[data-category="arcade"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-cat="zeka"] .game-art-box::after,
-.pt-category-grid .game-card[data-category="zeka"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-cat="masa"] .game-art-box::after,
-.pt-category-grid .game-card[data-category="board"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-category="race"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-category="skill"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-category="social"] .game-art-box::after { background-image:linear-gradient(0deg,rgba(5,18,39,.12),rgba(5,18,39,.04)),url("https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-card[data-name*="satranc"] .game-art-box::after { background-image:url("https://images.unsplash.com/photo-1611996575749-79a3a250f948?auto=format&fit=crop&w=900&q=85"); }
-.pt-category-grid .game-ribbon { align-self:flex-start; max-width:100%; padding:4px 9px; border-radius:7px; background:#1d416b !important; border:1px solid #315f91 !important; color:#c9e3ff !important; font-size:9px; font-weight:800; }
-.pt-category-grid .game-card-title { display:block; color:var(--text) !important; font-size:15px !important; line-height:1.25; }
-.pt-category-grid .game-card-desc { display:block; color:var(--text-2) !important; font-size:11.5px !important; line-height:1.4; }
-.pt-category-grid .game-play { display:block; margin-top:auto; padding-top:6px; color:#8fc4ff !important; font-size:12px; font-weight:800; }
-.pt-category-grid .game-ribbon { position:absolute; top:18px; right:17px; z-index:2; }
-@media(max-width:1000px) { .pt-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px !important; } }
-@media(max-width:700px) {
- .games-section { padding-top:4px !important; }
- .pt-category-block { margin:21px 0 27px; }
- .pt-category-heading h3 { font-size:17px; }
- .pt-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
- .pt-category-grid>.game-card { padding:8px !important; border-radius:12px !important; }
- .pt-category-grid .game-art-box { aspect-ratio:1.5/1; }
- .pt-category-grid .game-card-title { font-size:13px !important; }
- .pt-category-grid .game-card-desc { font-size:10.5px !important; }
- .pt-category-grid .game-play { font-size:11px; }
- .pt-category-grid .game-ribbon { top:14px; right:13px; font-size:8px; padding:2px 6px; }
+:root {
+  --bg-top: #070b16;
+  --bg-mid: #0c1426;
+  --surface: rgba(15, 23, 42, 0.88);
+  --surface-strong: rgba(20, 30, 54, 0.96);
+  --line: rgba(148, 163, 184, 0.16);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #38bdf8;
+  --violet: #8b5cf6;
+  --amber: #f59e0b;
+}
+
+.hero-sun,
+.monkey-shadow,
+.monkey-caption,
+.hero-bottom-note,
+.art-star,
+.pt-brand-meta small,
+.section-sticker {
+  display: none !important;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 65% 35% at 50% 8%, rgba(56, 189, 248, 0.13), transparent 65%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-top) 100%) !important;
+  color: var(--ink) !important;
+  overflow-x: hidden;
+}
+
+/* Üst bar */
+.topbar {
+  backdrop-filter: blur(16px);
+  background: rgba(7, 11, 22, 0.92) !important;
+  border-bottom: 1px solid var(--line) !important;
+  min-height: 58px;
+}
+
+.pt-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.pt-brand-monkey {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.pt-brand-monkey svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pt-brand-meta strong {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+/* Ortada küçük, minimal ve gerçekçi maymun rozeti */
+.pt-center-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px 16px 6px;
+}
+
+.pt-center-logo-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.pt-center-monkey {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 0 0 32px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1b130f;
+}
+
+.pt-center-monkey svg {
+  width: 32px !important;
+  height: 32px !important;
+  display: block;
+}
+
+.pt-center-logo-box span {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Eski JS'lerin ürettiği kategori şeritlerini tek satıra kilitle */
+.category-bar,
+.filter-pills,
+.filters,
+.pt-filters,
+[class*="category-list"],
+[class*="filter-row"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  padding: 4px 0 8px !important;
+  margin: 0 !important;
+  scrollbar-width: none;
+}
+
+.category-bar::-webkit-scrollbar,
+.filter-pills::-webkit-scrollbar,
+.filters::-webkit-scrollbar,
+.pt-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.category-bar > *,
+.filter-pills > *,
+.filters > *,
+.pt-filters > * {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  position: static !important;
+  transform: none !important;
+}
+
+/* Başlık, arama ve tek satır kategori */
+.games-section {
+  padding-top: 4px !important;
+}
+
+.section-heading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.15;
+}
+
+.pt-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.pt-search {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--ink);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.pt-search:focus {
+  border-color: var(--cyan);
+}
+
+.pt-cat-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.pt-cat-row::-webkit-scrollbar {
+  display: none;
+}
+
+.pt-cat-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pt-cat-btn.active {
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Hızlı vitrin */
+.pt-spotlight {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pt-spot-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.pt-spot-item strong {
+  display: block;
+  font-size: 13px;
+}
+
+.pt-spot-item small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Oyun gridi */
+.game-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.game-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  text-decoration: none;
+  color: var(--ink) !important;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.game-card.is-hidden {
+  display: none !important;
+}
+
+.game-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(125, 211, 252, 0.5) !important;
+}
+
+.game-art-box {
+  width: 100%;
+  height: 124px;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b1222;
+}
+
+.game-art-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-ribbon {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.game-card-title { font-size: 16.5px; font-weight: 800; }
+.game-card-desc { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.game-play { margin-top: auto; font-size: 12.5px; font-weight: 800; color: var(--cyan); }
+
+[data-theme="light"] {
+  --bg-top: #f1f5f9;
+  --bg-mid: #e2e8f0;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-strong: #ffffff;
+  --line: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --muted: #475569;
+}
+
+@media (max-width: 720px) {
+  .pt-spotlight {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Kartlar ekrana sığdığı kadar yan yana; mevcut mavi tasarım korunur */
+#gameGrid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)) !important; align-items:stretch; }
+#gameGrid > .game-card { min-width:0; width:100%; min-height:100%; }
+#gameGrid .game-art-box { display:block !important; width:100%; height:auto !important; aspect-ratio:16/9; min-height:100px; }
+#gameGrid .game-art-box svg { display:block !important; width:100% !important; height:100% !important; }
+#gameGrid .game-card-title, #gameGrid .game-card-desc, #gameGrid .game-play { display:block !important; }
+#gameGrid .game-card.is-hidden { display:none !important; }
+@media (max-width:700px) {
+  #gameGrid { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)) !important; gap:10px !important; }
+  #gameGrid > .game-card { padding:9px !important; gap:7px !important; border-radius:13px !important; }
+  #gameGrid .game-art-box { min-height:88px; aspect-ratio:1.35/1; }
+  #gameGrid .game-card-title { font-size:14px !important; line-height:1.25; }
+  #gameGrid .game-card-desc { font-size:11px !important; line-height:1.35; }
+  #gameGrid .game-ribbon { font-size:9px !important; }
 }
