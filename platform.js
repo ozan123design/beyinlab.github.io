@@ -41,7 +41,7 @@
   });
   const categoryById={sudoku:'zeka','2048':'zeka',memory:'zeka',word:'zeka',minesweeper:'zeka',nonogram:'zeka',chess:'board',okey:'board',snake:'arcade',brick:'arcade',reflex:'arcade',matrix:'arcade',tetris:'arcade',bubbles:'arcade',traffic:'race',drift:'race',stack:'skill',duel:'social'};
   const cards=[...grid.querySelectorAll('.game-card')];
-  cards.forEach(card=>{const id=card.dataset.game; const href=card.getAttribute('href')||''; card.dataset.category=card.dataset.category||categoryById[id]||(href.includes('duello')?'social':'other'); card.dataset.search=card.textContent.toLocaleLowerCase('tr-TR');});
+  cards.forEach(card=>{const id=card.dataset.game; const href=card.getAttribute('href')||''; const raw=card.dataset.category||card.dataset.cat||''; card.dataset.category=raw==='masa'?'board':(raw||categoryById[id]||(href.includes('duello')?'social':'other')); card.dataset.search=card.textContent.toLocaleLowerCase('tr-TR');});
 
   // Üretilen kartlara kategoriye uygun, hafif SVG oyun illüstrasyonu ekle.
   function makeGameArtwork(category, id) {
