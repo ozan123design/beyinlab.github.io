@@ -135,3 +135,22 @@ body.theme-ruby .table-area{background:radial-gradient(ellipse at center,#713b48
  .online-heading b{font-size:11px}
  .online-heading span{font-size:8px}
 }
+
+/* Online Pişti: daha belirgin kart derinliği ve hızlı emoji tepkileri */
+.player-hand .hand-card{
+ background:linear-gradient(145deg,#fffef8 0%,#f7f0df 58%,#e8dfcc 100%);
+ border:1px solid #fff8e8;
+ box-shadow:0 10px 18px #00140f88,0 2px 3px #fff9 inset,0 -3px 5px #9b8b6b33 inset;
+}
+.player-hand .hand-card:after{
+ content:"";position:absolute;inset:3px;border:1px solid #d8cdb8;border-radius:6px;
+ pointer-events:none;opacity:.8;
+}
+.player-hand .hand-card.valid{box-shadow:0 12px 22px #00140f99,0 0 0 2px #f2b84b,0 0 16px #f2b84b66}
+.emoji-reactions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff18}
+.emoji-reactions>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#a9beb5}
+.emoji-reaction-list{display:flex;gap:7px;flex-wrap:wrap}
+.emoji-reaction-list button{width:36px;height:34px;padding:0;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0c;font-size:20px;cursor:pointer;transition:transform .15s,background .15s}
+.emoji-reaction-list button:active{transform:scale(1.2);background:#f2b84b25}
+.pisti-reaction-pop{position:fixed;z-index:80;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(46px,12vw,76px);filter:drop-shadow(0 8px 12px #0009);pointer-events:none}
+@media(max-width:520px){.emoji-reactions{gap:6px}.emoji-reaction-list{gap:5px}.emoji-reaction-list button{width:33px;height:32px;font-size:18px}}
