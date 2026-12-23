@@ -137,3 +137,54 @@ footer{color:#aebbd8!important}
   .pt-welcome-monkey{width:88px;height:88px}
   .pt-welcome-copy h1{font-size:21px}
 }
+
+
+/* Three cool monkeys: hero illustration */
+.pt-monkey-trio{
+  flex:0 0 auto;
+  width:clamp(190px,29vw,310px);
+  height:clamp(145px,20vw,190px);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:22px;
+  background:radial-gradient(ellipse at 50% 85%,rgba(67,232,245,.22),transparent 65%),linear-gradient(145deg,#263a5a,#171d34 62%,#342344);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 15px 35px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);
+}
+.pt-monkey-trio svg{width:100%;height:100%;display:block}
+.pt-cat-row{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin-top:10px;padding:5px 0;
+}
+.pt-cat-btn{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:9px;
+  min-height:39px;padding:7px 13px!important;border-radius:999px!important;
+  font-size:12px!important;font-weight:800!important;letter-spacing:.1px;
+  background:linear-gradient(145deg,#171e32,#111727)!important;
+  border:1px solid rgba(139,157,255,.24)!important;
+  color:#dce5ff!important;cursor:pointer;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.pt-cat-btn b{
+  display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;
+  border-radius:999px;background:rgba(255,255,255,.09);
+  color:#aebcdb;font-size:10px;font-weight:900;
+}
+.pt-cat-btn:hover{transform:translateY(-2px);border-color:rgba(57,230,220,.65)!important}
+.pt-cat-btn.active{
+  background:linear-gradient(110deg,#39e6dc,#8d83ff)!important;
+  border-color:transparent!important;color:#10152b!important;
+  box-shadow:0 6px 18px rgba(57,230,220,.18);
+}
+.pt-cat-btn.active b{background:rgba(10,20,40,.14);color:#10152b}
+#gameGrid>.game-card[hidden]{display:none!important}
+@media(max-width:640px){
+  .pt-monkey-trio{width:clamp(112px,34vw,145px);height:clamp(110px,33vw,138px);border-radius:17px}
+  .pt-cat-row{gap:7px;margin-top:8px}
+  .pt-cat-btn{min-height:36px;padding:6px 10px!important;gap:6px;font-size:11px!important}
+  .pt-cat-btn b{min-width:19px;height:19px;font-size:9px}
+}
+@media(max-width:390px){
+  .pt-monkey-trio{width:102px;height:105px}
+  .pt-cat-row{gap:5px}
+  .pt-cat-btn{padding:6px 8px!important}
+}
