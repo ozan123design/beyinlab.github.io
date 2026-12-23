@@ -232,7 +232,8 @@ class GameState{
     return singles===0&&(pairs*2+wildUsed+remainingWild)===14&&remainingWild%2===0;
   }
 }
-function popcount(n){let c=0;while(n){n&=n-1;c++}return c}\nfunction canPartitionWild(n){if(n===0)return true;if(n<0)return false;return canPartitionWild(n-3)||canPartitionWild(n-4)}
+function popcount(n){let c=0;while(n){n&=n-1;c++}return c}
+function canPartitionWild(n){if(n===0)return true;if(n<0)return false;return canPartitionWild(n-3)||canPartitionWild(n-4)}
 
 class RackManager{
   constructor(state){this.state=state;this.rects=[];this.drag=null;this.tileW=36;this.tileH=54;this.rackBounds=null}
