@@ -20,7 +20,7 @@
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=864,H=1536,TAU=Math.PI*2,R=22.5,GAP=47;
 const COLORS=[{name:'KIRMIZI',base:'#f52e36',dark:'#720c1b',light:'#fff0d2',symbol:'✥'},{name:'MAVİ',base:'#078ff0',dark:'#06366f',light:'#e4fbff',symbol:'✦'},{name:'YEŞİL',base:'#16c85d',dark:'#064c2c',light:'#f0ffd2',symbol:'❖'},{name:'ALTIN',base:'#f1bd22',dark:'#75430a',light:'#fff4bd',symbol:'✺'},{name:'MOR',base:'#bd35f4',dark:'#501071',light:'#ffe5ff',symbol:'❋'}];
-const bg=new Image();bg.src='./assets/bg.jpg';let bgOK=false;bg.onload=()=>bgOK=true;
+
 let dpr=1,scale=1,ox=0,oy=0,score=0,level=1,chain=[],shots=[],particles=[],active=0,next=1,playing=false,paused=false,last=0,aim={x:432,y:760},audio=null;
 const shooter={x:432,y:760};
 const points=[
@@ -31,6 +31,70 @@ function buildPath(){path=[];pathLength=0;let prev=null;for(let i=0;i<points.len
 buildPath();
 function at(d){d=Math.max(0,Math.min(pathLength,d));let lo=0,hi=path.length-1;while(lo<hi){const m=(lo+hi)>>1;if(path[m].d<d)lo=m+1;else hi=m;}const b=path[lo],a=path[Math.max(0,lo-1)],f=(d-a.d)/Math.max(.001,b.d-a.d);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,angle:Math.atan2(b.y-a.y,b.x-a.x)};}
 function resize(){const w=innerWidth,h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);scale=Math.max(w/W,h/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2;}addEventListener('resize',resize);resize();
+
+function makeTempleScene(){
+ const s=document.createElement('canvas');s.width=W;s.height=H;const g=s.getContext('2d');
+ const rand=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+ let bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#68443a');bg.addColorStop(.48,'#3b2422');bg.addColorStop(1,'#70483a');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const glow=g.createRadialGradient(430,690,80,430,690,850);glow.addColorStop(0,'#b77c58aa');glow.addColorStop(1,'#160e10aa');g.fillStyle=glow;g.fillRect(0,0,W,H);
+ // Koyu taş çerçeve ve oyma köşe panelleri
+ g.lineJoin='round';g.strokeStyle='#1b1111';g.lineWidth=30;g.strokeRect(18,18,W-36,H-36);
+ g.strokeStyle='#b17a55';g.lineWidth=8;g.strokeRect(27,27,W-54,H-54);
+ for(let y=42;y<H-42;y+=82){for(let x=42;x<W-42;x+=82){
+  const v=rand(x+y*2);g.fillStyle=v>.5?'#855344':'#56352f';g.fillRect(x,y,74,74);
+  g.strokeStyle='#2c1b1b';g.lineWidth=5;g.strokeRect(x+3,y+3,68,68);
+  g.strokeStyle='#bd8961';g.lineWidth=2;g.strokeRect(x+9,y+9,56,56);
+  g.strokeStyle='#d0a07866';g.lineWidth=2;g.beginPath();g.moveTo(x+15,y+18);g.lineTo(x+54,y+18);g.moveTo(x+18,y+18);g.lineTo(x+18,y+53);g.stroke();
+  if(v>.64){g.strokeStyle='#d0a078';g.lineWidth=4;g.beginPath();g.moveTo(x+26,y+26);g.lineTo(x+49,y+26);g.lineTo(x+49,y+43);g.lineTo(x+31,y+43);g.stroke();}
+ }}
+ // Taş yol: gölgeli kanal, kızıl taş kenarları ve iç yürüyüş yüzeyi
+ g.beginPath();g.moveTo(path[0].x,path[0].y);for(let i=1;i<path.length;i++)g.lineTo(path[i].x,path[i].y);
+ g.strokeStyle='#160d0d';g.lineWidth=116;g.stroke();
+ g.strokeStyle='#241514';g.lineWidth=105;g.stroke();
+ g.strokeStyle='#a56c52';g.lineWidth=91;g.stroke();
+ g.strokeStyle='#50312e';g.lineWidth=78;g.stroke();
+ g.strokeStyle='#8d5c49';g.lineWidth=65;g.stroke();
+ g.strokeStyle='#c18b63';g.lineWidth=3;g.stroke();
+ // Yol boyunca taş plakalar
+ for(let d=12;d<pathLength-12;d+=40){const p=at(d),a=p.angle+Math.PI/2;g.save();g.translate(p.x,p.y);g.rotate(a);g.fillStyle='#6f493d';g.fillRect(-15,-30,30,60);g.strokeStyle='#bd8967';g.lineWidth=2;g.strokeRect(-13,-28,26,56);g.strokeStyle='#2a1918';g.lineWidth=2;g.beginPath();g.moveTo(-7,-20);g.lineTo(7,-20);g.moveTo(-7,20);g.lineTo(7,20);g.stroke();g.restore();}
+ // Eski tapınak duvarlarında çatlaklar ve aşınma izleri
+ for(let i=0;i<95;i++){let x=55+rand(i+4)*754,y=55+rand(i+140)*1426;g.strokeStyle=i%2?'#d6a07844':'#1c111166';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rand(i+300)-.5)*24,y+8+rand(i+500)*22);g.lineTo(x+(rand(i+700)-.5)*34,y+18+rand(i+800)*35);g.stroke();}
+ // Altın kakmalı sembol plakaları
+ function gem(x,y,r){g.save();g.translate(x,y);g.rotate(Math.PI/4);let q=g.createLinearGradient(-r,-r,r,r);q.addColorStop(0,'#fff0a0');q.addColorStop(.4,'#d49a35');q.addColorStop(1,'#6c3d16');g.fillStyle=q;g.fillRect(-r,-r,r*2,r*2);g.strokeStyle='#392018';g.lineWidth=4;g.strokeRect(-r,-r,r*2,r*2);g.fillStyle='#f8d36d';g.fillRect(-r*.45,-r*.45,r*.9,r*.9);g.restore();}
+ gem(430,44,24);gem(430,1490,24);gem(190,770,13);gem(674,770,13);gem(430,260,12);gem(430,1270,12);
+ // Üstteki güneş/kafatası kabartması
+ g.save();g.translate(430,430);
+ for(let i=0;i<12;i++){g.rotate(TAU/12);g.fillStyle='#bd873d';g.strokeStyle='#4a291b';g.lineWidth=7;g.beginPath();g.moveTo(-15,-72);g.lineTo(0,-125);g.lineTo(15,-72);g.closePath();g.fill();g.stroke();}
+ let halo=g.createRadialGradient(-18,-25,8,0,0,105);halo.addColorStop(0,'#f2cb73');halo.addColorStop(.65,'#9b642d');halo.addColorStop(1,'#392019');g.fillStyle=halo;g.beginPath();g.arc(0,0,88,0,TAU);g.fill();g.strokeStyle='#e2b45b';g.lineWidth=8;g.stroke();
+ g.fillStyle='#d9bd83';g.beginPath();g.ellipse(0,5,57,68,0,0,TAU);g.fill();g.strokeStyle='#55351f';g.lineWidth=6;g.stroke();
+ g.fillStyle='#281719';g.beginPath();g.ellipse(-23,-12,15,20,-.2,0,TAU);g.ellipse(23,-12,15,20,.2,0,TAU);g.fill();
+ g.fillStyle='#e9c985';g.beginPath();g.moveTo(-9,8);g.lineTo(0,35);g.lineTo(9,8);g.closePath();g.fill();
+ g.fillStyle='#35201a';g.fillRect(-35,45,70,16);for(let x=-25;x<=25;x+=17){g.fillStyle='#fff0c1';g.fillRect(x,43,10,20);}
+ g.restore();
+ // Merkezde kurbağa heykelinin dairesel tapınağı
+ const cx=430,cy=760;
+ for(let r=190;r>=145;r-=15){g.beginPath();g.arc(cx,cy,r,0,TAU);g.fillStyle=r%30?'#75483b':'#a36a4d';g.fill();g.strokeStyle='#2b1918';g.lineWidth=8;g.stroke();g.strokeStyle='#d2a078';g.lineWidth=3;g.beginPath();g.arc(cx,cy,r-6,0,TAU);g.stroke();}
+ for(let i=0;i<24;i++){let a=i*TAU/24;g.save();g.translate(cx+169*Math.cos(a),cy+169*Math.sin(a));g.rotate(a);g.fillStyle='#4a2c27';g.fillRect(-12,-10,24,20);g.strokeStyle='#d0a06c';g.lineWidth=2;g.strokeRect(-9,-7,18,14);g.restore();}
+ // Kurbağa gövdesi, gözler, mücevherli taç ve gülümseme
+ let body=g.createRadialGradient(385,690,12,cx,cy,120);body.addColorStop(0,'#d4d18a');body.addColorStop(.45,'#57965d');body.addColorStop(.8,'#22513e');body.addColorStop(1,'#142b25');
+ g.fillStyle='#18352b';g.beginPath();g.ellipse(cx,cy+5,116,102,0,0,TAU);g.fill();g.fillStyle=body;g.beginPath();g.ellipse(cx,cy,103,88,0,0,TAU);g.fill();g.strokeStyle='#d2ad65';g.lineWidth=7;g.stroke();
+ // yanaklar
+ g.fillStyle='#8bc17a';g.beginPath();g.ellipse(cx-68,cy+27,36,31,-.3,0,TAU);g.ellipse(cx+68,cy+27,36,31,.3,0,TAU);g.fill();
+ // göz yuvaları
+ for(const side of [-1,1]){g.fillStyle='#24513b';g.beginPath();g.ellipse(cx+side*43,cy-37,35,42,side*-.18,0,TAU);g.fill();g.fillStyle='#d8d18b';g.beginPath();g.ellipse(cx+side*43,cy-42,27,31,0,0,TAU);g.fill();g.fillStyle='#f0d66f';g.beginPath();g.arc(cx+side*43,cy-42,18,0,TAU);g.fill();g.fillStyle='#14251f';g.beginPath();g.ellipse(cx+side*43,cy-42,8,16,0,0,TAU);g.fill();g.fillStyle='#fff4ce';g.beginPath();g.arc(cx+side*48,cy-51,5,0,TAU);g.fill();}
+ g.fillStyle='#d9d08b';g.beginPath();g.ellipse(cx,cy+24,73,49,0,0,TAU);g.fill();g.strokeStyle='#31533a';g.lineWidth=5;g.stroke();
+ g.strokeStyle='#40251f';g.lineWidth=9;g.beginPath();g.arc(cx,cy+8,48,.18*Math.PI,.82*Math.PI);g.stroke();
+ g.fillStyle='#e9c37a';g.beginPath();g.arc(cx-17,cy+12,5,0,TAU);g.arc(cx+17,cy+12,5,0,TAU);g.fill();
+ // alın mücevheri ve küçük altın süsler
+ gem(cx,cy-100,12);for(let i=0;i<7;i++){let a=i*TAU/7;gem(cx+Math.cos(a)*125,cy+Math.sin(a)*125,7);}
+ // Sağ alt giriş deliği: koyu derinlik, taş halka, altın perçinler
+ g.save();g.translate(742,1385);let hole=g.createRadialGradient(0,0,12,0,0,72);hole.addColorStop(0,'#050505');hole.addColorStop(.65,'#100b09');hole.addColorStop(1,'#76502c');g.fillStyle=hole;g.beginPath();g.arc(0,0,69,0,TAU);g.fill();g.strokeStyle='#2b1a12';g.lineWidth=15;g.stroke();g.strokeStyle='#c18a3c';g.lineWidth=9;g.stroke();g.strokeStyle='#f1cf76';g.lineWidth=3;g.beginPath();g.arc(0,0,53,0,TAU);g.stroke();for(let i=0;i<12;i++){let a=i*TAU/12;g.fillStyle='#f2cf76';g.beginPath();g.arc(59*Math.cos(a),59*Math.sin(a),4,0,TAU);g.fill();}g.restore();
+ // Hafif vignette, sahneye derinlik verir
+ let vig=g.createRadialGradient(432,760,420,432,760,1030);vig.addColorStop(0,'#00000000');vig.addColorStop(1,'#100707aa');g.fillStyle=vig;g.fillRect(0,0,W,H);
+ return s;
+}
+const templeScene=makeTempleScene();
+
 function orb(g,c,x,y,r){const z=COLORS[c];g.save();g.shadowColor=z.base;g.shadowBlur=9;g.fillStyle='#080609';g.beginPath();g.arc(x,y,r+2,0,TAU);g.fill();g.shadowBlur=0;const grad=g.createRadialGradient(x-r*.38,y-r*.48,1,x,y,r*1.18);grad.addColorStop(0,z.light);grad.addColorStop(.2,z.base);grad.addColorStop(.7,z.dark);grad.addColorStop(1,'#08070a');g.fillStyle=grad;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.strokeStyle='#fff4d788';g.lineWidth=1.2;g.stroke();g.fillStyle='#fff8dc';g.font='bold '+(r*1.05)+'px Georgia';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#fff';g.shadowBlur=3;g.fillText(z.symbol,x,y+1);g.restore();}
 function mini(id,c){const g=document.getElementById(id).getContext('2d');g.clearRect(0,0,68,68);orb(g,c,34,34,25);}
 function hud(){document.getElementById('score').textContent=String(score).padStart(6,'0');document.getElementById('level').textContent=String(level).padStart(2,'0');document.getElementById('activeLabel').textContent=COLORS[active].name;document.getElementById('nextLabel').textContent=COLORS[next].name;mini('activeIcon',active);mini('nextIcon',next);}
@@ -55,7 +119,7 @@ function update(dt){if(!playing||paused)return;const move=level===1?31:31+level*
 if(chain.length&&chain[chain.length-1].d>=pathLength-10)finish(false);
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.08,dt);p.vy=p.vy*Math.pow(.08,dt)+65*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
 }
-function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#170d0c';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);if(bgOK)ctx.drawImage(bg,0,0,W,H);
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#170d0c';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);ctx.drawImage(templeScene,0,0,W,H);
 for(const b of chain){const p=at(b.d);orb(ctx,b.c,p.x,p.y,R);if(b.flash>0){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,R+3,0,TAU);ctx.stroke();}}
 for(const q of shots)orb(ctx,q.c,q.x,q.y,R*.88);
 for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=COLORS[p.c].light;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();}ctx.globalAlpha=1;
