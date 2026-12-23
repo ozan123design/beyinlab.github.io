@@ -81,9 +81,12 @@ refreshProgress();
 async function submitMove(cardId){if(!room||!user)throw new Error('Aktif online oda yok.');const moveNo=lastMoveNo+1;const {data,error}=await supabase.rpc('pisti_submit_move',{p_room_id:room.id,p_card_id:Number(cardId),p_move_no:moveNo});if(error)throw error;lastMoveNo=moveNo;room=data;return data;}
 async function nextRound(seed,expectedRound){
  if(!room||!user)throw new Error('Aktif online oda yok.');
- const {data,error}=await supabase.rpc('pisti_start_next_round',{p_room_id:room.id,p_seed:Number(seed),p_expected_round:Number(expectedRound)});
- if(error)throw error;
- showRoom(data);return data;
+ for(let attempt=0;attempt<6;attempt++){
+  const {data,error}=await supabase.rpc('pisti_start_next_round',{p_room_id:room.id,p_seed:Number(seed),p_expected_round:Number(expectedRound)});
+  if(!error){showRoom(data);return data;}
+  if(!String(error.message||'').includes('Bu el henüz tamamlanmadı.')||attempt===5)throw error;
+  await new Promise(resolve=>setTimeout(resolve,450));
+ }
 }
 async function sendReaction(emoji){
  if(!room||!channel)throw new Error('Önce online masaya katıl.');
