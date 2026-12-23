@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b18">
+<title>Neon Tetris | Playtroop</title>
+<style>
+:root{color-scheme:dark;--bg:#080b18;--glass:rgba(19,25,49,.72);--line:rgba(151,170,255,.19);--cyan:#55f6ff;--violet:#a78bfa;--pink:#ff5edb;--text:#f3f5ff;--muted:#929bbd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);overscroll-behavior:none}
+body{height:100dvh;min-height:100dvh;background:radial-gradient(ellipse at 15% 10%,rgba(74,82,190,.25),transparent 42%),radial-gradient(ellipse at 90% 85%,rgba(0,217,230,.13),transparent 40%),#080b18}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#app{height:100dvh;width:100%;max-width:920px;margin:auto;padding: max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.12em;font-size:clamp(15px,3vw,20px)}
+.brand-mark{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#55f6ff,#8b72ff);color:#08101c;box-shadow:0 0 22px #55f6ff55;font-size:17px}
+.top-actions{display:flex;gap:7px}.top-actions button{padding:9px 12px;font-size:12px;font-weight:750;background:var(--glass);backdrop-filter:blur(16px)}
+#fullscreenBtn{border-color:#55f6ff55;color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:15px;padding:8px 10px;backdrop-filter:blur(16px);min-width:0}
+.stat small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.stat strong{display:block;font-size:clamp(17px,4vw,23px);font-variant-numeric:tabular-nums;margin-top:2px}
+.game-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,130px);gap:9px}
+.board-wrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;border-radius:22px;border:1px solid rgba(115,140,255,.24);background:linear-gradient(145deg,rgba(24,31,63,.85),rgba(8,13,30,.9));box-shadow:inset 0 1px 0 #ffffff12,0 12px 40px #0006;overflow:hidden}
+.board-wrap:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 90deg,transparent,#55f6ff0b,transparent,#a78bfa12,transparent);animation:orbit 18s linear infinite;pointer-events:none}
+@keyframes orbit{to{transform:rotate(360deg)}}
+#game{position:relative;z-index:1;display:block;height:100%;width:auto;max-width:100%;aspect-ratio:1/2;border-radius:10px;box-shadow:0 0 24px #55f6ff12;background:#080d1d}
+.side{display:flex;flex-direction:column;gap:9px;min-height:0}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:9px;backdrop-filter:blur(16px)}
+.panel h3{margin:0 0 7px;font-size:9px;letter-spacing:.15em;color:var(--muted)}
+.preview{width:100%;height:76px;display:block}
+#holdPreview{height:66px}
+.help{font-size:10px;line-height:1.55;color:var(--muted)}
+.help b{color:#e9edff}
+.side-actions{display:grid;gap:7px;margin-top:auto}
+.side-actions button{padding:10px 5px;font-size:11px;font-weight:800}
+#pauseBtn{color:var(--cyan);border-color:#55f6ff44}
+.controls{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.controls button{min-height:47px;font-size:19px;font-weight:850;background:linear-gradient(145deg,#20294b,#121a34);box-shadow:inset 0 1px #ffffff12}
+.controls button span{display:block;font-size:8px;color:var(--muted);font-weight:750;letter-spacing:.04em;margin-top:1px}
+.footer-note{text-align:center;color:#6f7899;font-size:9px;letter-spacing:.08em}
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:#030613bb;backdrop-filter:blur(12px)}
+.overlay.show{display:flex}
+.modal{width:min(100%,340px);padding:23px;border-radius:22px;border:1px solid #8da5ff3d;background:linear-gradient(145deg,#1a2244f5,#0b1025f7);box-shadow:0 20px 80px #000a,0 0 35px #6c7dff18;text-align:center}
+.modal h2{margin:0 0 8px;font-size:22px}.modal p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.5}
+.modal-actions{display:flex;gap:9px}.modal-actions button{flex:1;padding:12px 9px;font-size:12px;font-weight:850}
+.primary{background:linear-gradient(120deg,#55eaff,#9d83ff);color:#07101e;border:0}
+.danger{border-color:#ff668855;color:#ff9cba}
+@media(min-width:650px){#app{padding:18px 22px}.game-layout{grid-template-columns:minmax(0,1fr) 150px;gap:14px}.panel{padding:12px}.preview{height:95px}#holdPreview{height:82px}.controls{max-width:520px;margin:0 auto;width:100%}}
+@media(max-height:620px){#app{gap:6px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}.topbar{min-height:36px}.brand-mark{width:26px;height:26px}.stat{padding:5px 8px}.panel{padding:6px}.preview{height:55px}#holdPreview{height:48px}.controls button{min-height:39px}.footer-note{display:none}}
+@media(max-width:370px){#app{padding-left:7px;padding-right:7px}.game-layout{grid-template-columns:minmax(0,1fr) 86px;gap:6px}.panel{padding:7px}.help{font-size:9px}.top-actions button{padding:8px 9px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="topbar">
+  <div class="brand"><span class="brand-mark">✦</span><span>PLAYTROOP <span style="color:var(--cyan)">/ TETRIS</span></span></div>
+  <div class="top-actions"><button id="fullscreenBtn">⛶ Tam Ekran</button><button id="exitBtn">Çıkış</button></div>
+ </header>
+ <section class="stats">
+  <div class="stat"><small>Skor</small><strong id="score">0</strong></div>
+  <div class="stat"><small>En iyi</small><strong id="best">0</strong></div>
+  <div class="stat"><small>Seviye</small><strong id="level">1</strong></div>
+ </section>
+ <main class="game-layout">
+  <section class="board-wrap"><canvas id="game" width="300" height="600" aria-label="Tetris oyun alanı"></canvas></section>
+  <aside class="side">
+   <div class="panel"><h3>HOLD</h3><canvas id="holdPreview" class="preview" width="120" height="72"></canvas></div>
+   <div class="panel"><h3>NEXT</h3><canvas id="nextPreview" class="preview" width="120" height="180"></canvas></div>
+   <div class="panel help"><b>KLAVYE</b><br>← → Hareket<br>↑ Döndür<br>↓ Hızlandır<br>Space Bırak<br>C Hold<br>P Duraklat</div>
+   <div class="side-actions"><button id="holdBtn">↔ HOLD</button><button id="pauseBtn">Ⅱ DURAKLAT</button><button id="restartBtn">↻ YENİ OYUN</button></div>
+  </aside>
+ </main>
+ <section class="controls" aria-label="Dokunmatik kontroller">
+  <button data-act="left">←<span>SOLA</span></button><button data-act="rotate">↻<span>DÖNDÜR</span></button><button data-act="down">↓<span>AŞAĞI</span></button><button data-act="right">→<span>SAĞA</span></button><button data-act="drop">⤓<span>BIRAK</span></button>
+ </section>
+ <div class="footer-note">NEON BLOCKS · PLAY YOUR WAY</div>
+</div>
+<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal"><h2 id="modalTitle">Oyundan çıkılsın mı?</h2><p id="modalText">Ana oyun menüsüne dönmek istediğine emin misin?</p><div class="modal-actions"><button id="cancelModal">Oyuna dön</button><button class="primary" id="confirmModal">Çıkışı onayla</button></div></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const COLS=10,ROWS=20,canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const COLORS={I:'#53f3ff',O:'#ffe66d',T:'#bd83ff',S:'#72f5a1',Z:'#ff6e9e',J:'#6e9cff',L:'#ffad68'};
+const SHAPES={
+ I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+ O:[[1,1],[1,1]],
+ T:[[0,1,0],[1,1,1],[0,0,0]],
+ S:[[0,1,1],[1,1,0],[0,0,0]],
+ Z:[[1,1,0],[0,1,1],[0,0,0]],
+ J:[[1,0,0],[1,1,1],[0,0,0]],
+ L:[[0,0,1],[1,1,1],[0,0,0]]
+};
+let board,bag=[],queue=[],piece,hold=null,holdUsed=false,score=0,lines=0,level=1,dropCounter=0,last=0,raf=0,paused=false,over=false,modalMode='exit';
+let best=Number(localStorage.getItem('pt_tetris_best')||0);
+const $=id=>document.getElementById(id);
+$('best').textContent=best;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function refill(){bag=shuffle(Object.keys(SHAPES));}
+function take(){if(!bag.length)refill();return bag.pop()}
+function fillQueue(){while(queue.length<6)queue.push(take())}
+function matrix(type){return SHAPES[type].map(r=>r.slice())}
+function spawn(){fillQueue();const type=queue.shift();fillQueue();piece={type,m:matrix(type),x:Math.floor((COLS-matrix(type)[0].length)/2),y:0};holdUsed=false;if(collide(piece,0,0)){over=true;showModal('gameover')};drawPreviews()}
+function collide(p,dx,dy,m=p.m){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const nx=p.x+x+dx,ny=p.y+y+dy;if(nx<0||nx>=COLS||ny>=ROWS||(ny>=0&&board[ny][nx]))return true}return false}
+function rotate(m,dir){const n=m.length,out=Array.from({length:n},()=>Array(n).fill(0));for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y][x]=dir>0?m[n-1-x][y]:m[x][n-1-y];return out}
+function move(dx){if(!paused&&!over&&!collide(piece,dx,0))piece.x+=dx}
+function turn(){if(paused||over)return;const m=rotate(piece.m,1);for(const k of [0,-1,1,-2,2])if(!collide(piece,k,0,m)){piece.m=m;piece.x+=k;break}}
+function lock(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v){const yy=piece.y+y;if(yy>=0)board[yy][piece.x+x]=piece.type}}));let cleared=0;for(let y=ROWS-1;y>=0;y--)if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(COLS).fill(0));cleared++;y++}if(cleared){const pts=[0,100,300,500,800][cleared]||800;score+=pts*level;lines+=cleared;level=Math.floor(lines/10)+1;updateStats()}spawn()}
+function stepDown(){if(paused||over)return;if(!collide(piece,0,1))piece.y++;else lock();dropCounter=0}
+function hardDrop(){if(paused||over)return;let d=0;while(!collide(piece,0,1)){piece.y++;d++}score+=d*2;updateStats();lock()}
+function holdPiece(){if(paused||over||holdUsed)return;const old=piece.type;if(hold){const next=hold;hold=old;piece={type:next,m:matrix(next),x:Math.floor((COLS-matrix(next)[0].length)/2),y:0}}else{hold=old;spawn()}holdUsed=true;drawPreviews()}
+function updateStats(){$('score').textContent=score.toLocaleString('tr-TR');$('level').textContent=level;if(score>best){best=score;localStorage.setItem('pt_tetris_best',best);$('best').textContent=best}}
+function ghostY(){let y=piece.y;while(!collide({...piece,y},0,1))y++;return y}
+function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function block(c,x,y,size,color,alpha=1,ghost=false){c.save();c.globalAlpha=alpha;if(ghost){c.strokeStyle=color;c.lineWidth=1.5;c.shadowColor=color;c.shadowBlur=10;c.strokeRect(x+2,y+2,size-4,size-4)}else{c.shadowColor=color;c.shadowBlur=13;c.fillStyle=color;roundedRect(c,x+1.5,y+1.5,size-3,size-3,Math.max(2,size*.16));c.shadowBlur=0;c.fillStyle='#ffffff45';roundedRect(c,x+4,y+3,size-8,Math.max(2,size*.12),2);c.strokeStyle='#ffffff38';c.lineWidth=1;c.strokeRect(x+2,y+2,size-4,size-4)}c.restore()}
+function draw(){const w=canvas.width,h=canvas.height,cell=w/COLS;ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d1d';ctx.fillRect(0,0,w,h);
+ctx.strokeStyle='rgba(137,158,255,.075)';ctx.lineWidth=1;for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,h);ctx.stroke()}for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(w,y*cell);ctx.stroke()}
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(board[y][x])block(ctx,x*cell,y*cell,cell,COLORS[board[y][x]]);
+if(piece&&!over){const gy=ghostY();piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(ctx,(piece.x+x)*cell,(gy+y)*cell,cell,COLORS[piece.type],.8,true)}));piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(ctx,(piece.x+x)*cell,(piece.y+y)*cell,cell,COLORS[piece.type])}))}
+if(paused||over){ctx.fillStyle='#050817aa';ctx.fillRect(0,0,w,h);ctx.textAlign='center';ctx.fillStyle='#f5f7ff';ctx.font='800 25px system-ui';ctx.fillText(over?'OYUN BİTTİ':'DURAKLATILDI',w/2,h/2);ctx.font='12px system-ui';ctx.fillStyle='#9ba8ce';ctx.fillText(over?'Yeniden başlat':'Devam etmek için P',w/2,h/2+25)}}
+function drawMini(c,type,yOffset=0){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!type)return;const m=matrix(type),size=Math.min((c.width-18)/m[0].length,(c.height-12)/m.length);const ox=(c.width-size*m[0].length)/2,oy=(c.height-size*m.length)/2+yOffset;m.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(g,ox+x*size,oy+y*size,size,COLORS[type])}))}
+function drawPreviews(){drawMini($('holdPreview'),hold);const c=$('nextPreview'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);queue.slice(0,3).forEach((t,i)=>{const m=matrix(t),size=17,ox=(c.width-size*m[0].length)/2,oy=i*58+5;m.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(g,ox+x*size,oy+y*size,size,COLORS[t])}))})}
+function loop(t=0){const dt=t-last;last=t;if(!paused&&!over){dropCounter+=dt;if(dropCounter>Math.max(85,800-(level-1)*58))stepDown()}draw();raf=requestAnimationFrame(loop)}
+function reset(){cancelAnimationFrame(raf);board=Array.from({length:ROWS},()=>Array(COLS).fill(0));bag=[];queue=[];hold=null;holdUsed=false;score=0;lines=0;level=1;dropCounter=0;paused=false;over=false;updateStats();spawn();$('pauseBtn').textContent='Ⅱ DURAKLAT';last=0;raf=requestAnimationFrame(loop)}
+function togglePause(){if(over)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ DEVAM':'Ⅱ DURAKLAT'}
+function showModal(mode){modalMode=mode;$('modalTitle').textContent=mode==='exit'?'Oyundan çıkılsın mı?':'Oyun sona erdi';$('modalText').textContent=mode==='exit'?'Ana oyun menüsüne dönmek istediğine emin misin?':'Skorunu kaydettik. Yeniden başlatabilir veya oyundan çıkabilirsin.';$('confirmModal').textContent=mode==='exit'?'Çıkışı onayla':'Çıkış';$('cancelModal').textContent=mode==='exit'?'Oyuna dön':'Oyunda kal';$('modal').classList.add('show')}
+function sendExit(){const message={type:'GAME_EXIT'};try{window.parent.postMessage(message,'*')}catch(e){}try{if(window.opener)window.opener.postMessage(message,'*')}catch(e){}if(window.parent===window){if(history.length>1)history.back()}}
+$('exitBtn').addEventListener('click',()=>{paused=true;showModal('exit')});
+$('cancelModal').addEventListener('click',()=>{$('modal').classList.remove('show');if(modalMode==='exit')paused=false});
+$('confirmModal').addEventListener('click',()=>{if(modalMode==='gameover'){sendExit()}else sendExit()});
+$('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch(e){}});
+document.addEventListener('fullscreenchange',()=>$('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Tam Ekrandan Çık':'⛶ Tam Ekran');
+$('pauseBtn').addEventListener('click',togglePause);$('restartBtn').addEventListener('click',()=>{$('modal').classList.remove('show');reset()});$('holdBtn').addEventListener('click',holdPiece);
+const actions={left:()=>move(-1),right:()=>move(1),down:stepDown,rotate:turn,drop:hardDrop};
+document.querySelectorAll('[data-act]').forEach(b=>{const fn=actions[b.dataset.act];b.addEventListener('pointerdown',e=>{e.preventDefault();fn()})});
+document.addEventListener('keydown',e=>{const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Spacebar','KeyC','KeyP'];if(keys.includes(e.key)||keys.includes(e.code))e.preventDefault();if(e.repeat&&['ArrowUp','KeyC','KeyP',' '].includes(e.code))return;switch(e.code){case'ArrowLeft':move(-1);break;case'ArrowRight':move(1);break;case'ArrowDown':stepDown();break;case'ArrowUp':turn();break;case'Space':hardDrop();break;case'KeyC':holdPiece();break;case'KeyP':togglePause();break;case'Escape':if($('modal').classList.contains('show'))$('modal').classList.remove('show');break}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!over)paused=true});
+reset();
+})();
+</script>
+</body>
+</html>
