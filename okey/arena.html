@@ -45,6 +45,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#06150f;font-family:
 #winModal{position:absolute;z-index:21;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,9,6,.8);backdrop-filter:blur(13px)}
 #winModal.open{display:flex}
 .win-card{width:min(92vw,390px);padding:27px 24px;border:1px solid #f1d18a;border-radius:23px;background:linear-gradient(155deg,#315d3e,#0a2117 75%);box-shadow:0 28px 90px #000b;text-align:center}
+.score-card{width:min(94vw,560px);max-height:88vh;overflow:auto;padding:22px;border:1px solid #f1d18a;border-radius:22px;background:linear-gradient(155deg,#315d3e,#0a2117 75%);box-shadow:0 28px 90px #000b;color:#fff0c9}.score-card h2{text-align:center;font-size:22px}.score-card p{text-align:center;color:#d2ddcf;font-size:12px;margin:8px 0 14px}.score-table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0 18px}.score-table th,.score-table td{padding:9px 5px;text-align:center;border-bottom:1px solid #ffffff20}.score-table th{color:#f4d38a}.score-table td:first-child,.score-table th:first-child{text-align:left}.score-actions{display:flex;gap:8px}.score-actions button{flex:1;padding:12px 5px;font-size:10px}.score-tag{color:#f4d38a;font-weight:800}.quality-pill{position:absolute;z-index:4;right:12px;bottom:12px;padding:5px 8px;border-radius:8px;background:#061b12b8;color:#c9d8c8;font-size:9px;pointer-events:none;opacity:.75}
 .win-card .modal-icon{font-size:28px}.win-card h2{font-size:25px;color:#fff0c9}.win-card p{margin:10px 0 20px;color:#d2ddcf;font-size:13px;line-height:1.5}
 #winModal .ui-btn{width:100%;padding:13px}
 @media(max-width:560px){.toolbar{bottom:clamp(190px,27vh,232px);width:97vw;gap:4px}.toolbar .ui-btn{flex:1 1 29%;font-size:9px;padding:9px 3px}.game-status{font-size:9px;top:calc(max(62px,env(safe-area-inset-top) + 54px))}}
@@ -83,12 +84,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#06150f;font-family:
     </div>
   </div>
 </div>
-<div id="winModal" aria-hidden="true"><div class="win-card"><div class="modal-icon">🏆</div><h2 id="winTitle">El bitti!</h2><p id="winText">Kazanan belli oldu.</p><button class="ui-btn gold" id="newGameBtn" type="button">Yeni El Başlat</button></div></div>
+<div id="winModal" aria-hidden="true"><div class="score-card"><div class="modal-icon">🏆</div><h2 id="winTitle">El bitti!</h2><p id="winText">El sonucu ve puan tablosu</p><div id="scoreTableWrap"></div><div class="score-actions"><button class="ui-btn" id="resetScoresBtn" type="button">Skorları Sıfırla</button><button class="ui-btn gold" id="newGameBtn" type="button">Yeni El</button></div></div></div><div class="quality-pill" id="qualityPill">Görüntü: Yüksek</div>
 </div>
 <script>
 "use strict";
 class TileAssets{
-  constructor(){this.cache={};this.patterns={};this.makeTextures()}
+  constructor(){this.cache={};this.patterns={};this.lowQuality=false;this.makeTextures()}
   makeTextures(){
     const wood=document.createElement("canvas");wood.width=512;wood.height=256;const w=wood.getContext("2d");
     const wg=w.createLinearGradient(0,0,0,256);wg.addColorStop(0,"#b9783c");wg.addColorStop(.22,"#e0ad6c");wg.addColorStop(.55,"#965526");wg.addColorStop(1,"#3f1d0d");w.fillStyle=wg;w.fillRect(0,0,512,256);
@@ -106,6 +107,7 @@ class TileAssets{
   color(code){return ({red:"#d13b35",blue:"#2872c8",black:"#202b2b",yellow:"#c58b12",fake:"#7c4ab2"})[code]||"#202b2b"}
   tile(ctx,tile,x,y,w,h,selected){
     const r=Math.max(5,w*.105);ctx.save();
+    if(tile.goldOkey&&!this.lowQuality){ctx.shadowColor="rgba(255,198,54,.95)";ctx.shadowBlur=18;ctx.shadowOffsetY=0;ctx.fillStyle="rgba(255,208,74,.18)";this.roundRect(ctx,x-3,y-3,w+6,h+6,r+3);ctx.fill()}
     ctx.shadowColor=selected?"rgba(255,207,92,.72)":"rgba(0,0,0,.48)";ctx.shadowBlur=selected?20:9;ctx.shadowOffsetY=selected?8:5;
     const grad=ctx.createLinearGradient(x,y,x+w,y+h);grad.addColorStop(0,"#fffef8");grad.addColorStop(.48,"#f5efdf");grad.addColorStop(1,"#d2c4a8");
     ctx.fillStyle=grad;this.roundRect(ctx,x,y,w,h,r);ctx.fill();
@@ -120,7 +122,7 @@ class TileAssets{
   roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 }
 class GameState{
-  constructor(){this.history=[];this.players=[];this.stock=[];this.discards=[];this.indicator=null;this.okeyTile=null;this.currentPlayer=0;this.phase="deal";this.selected=-1;this.status="Oyun hazırlanıyor";this.winner=-1;this.round=0;this.lastDiscard=null;this.dealer=0;this.started=false}
+  constructor(){this.history=[];this.players=[];this.stock=[];this.discards=[];this.indicator=null;this.okeyTile=null;this.currentPlayer=0;this.phase="deal";this.selected=-1;this.status="Oyun hazırlanıyor";this.winner=-1;this.round=0;this.lastDiscard=null;this.dealer=0;this.started=false;this.lastDiscardAt=0;this.finishType="normal"}
   makeDeck(){
     const deck=[];let id=1;const colors=["red","blue","black","yellow"];
     for(const color of colors)for(let number=1;number<=13;number++)for(let copy=0;copy<2;copy++)deck.push({id:id++,color,number,fake:false,copy});
@@ -132,9 +134,9 @@ class GameState{
   startGame(){
     this.history=[];this.stock=this.shuffle(this.makeDeck());this.discards=[];this.players=[{name:"SEN",hand:[]},{name:"SEDEF",hand:[]},{name:"BARIŞ",hand:[]},{name:"ESRA",hand:[]}];
     this.indicator=this.stock.pop();while(this.indicator.fake){this.stock.unshift(this.indicator);this.shuffle(this.stock);this.indicator=this.stock.pop()}
-    this.okeyTile=this.nextValue(this.indicator);this.dealer=this.round%4;
+    this.okeyTile=this.nextValue(this.indicator);this.stock.forEach(t=>{t.goldOkey=!t.fake&&t.color===this.okeyTile.color&&t.number===this.okeyTile.number});this.dealer=this.round%4;
     for(let p=0;p<4;p++){const count=p===0?15:14;for(let i=0;i<count;i++)this.players[p].hand.push(this.stock.pop())}
-    this.currentPlayer=0;this.phase="discard";this.selected=-1;this.winner=-1;this.lastDiscard=null;this.started=true;this.status="İlk oyuncu sensin · 1 taş at";this.sortHand(0,"run",false);
+    this.currentPlayer=0;this.phase="discard";this.selected=-1;this.winner=-1;this.lastDiscard=null;this.lastDiscardAt=0;this.finishType="normal";this.started=true;this.status="İlk oyuncu sensin · 1 taş at";this.sortHand(0,"run",false);
     return this;
   }
   get hand(){return this.players[0]?.hand||[]}
@@ -155,8 +157,8 @@ class GameState{
   }
   discardTile(player,index){
     if(this.phase!=="discard"||this.currentPlayer!==player)return false;const hand=this.players[player].hand;if(hand.length!==15)return false;
-    const chosen=index>=0&&index<hand.length?index:hand.length-1;if(player===0)this.save();const tile=hand.splice(chosen,1)[0];this.discards.push({tile,player});this.lastDiscard=tile;this.selected=-1;
-    if(this.checkWin(hand)){this.winner=player;this.phase="won";this.status=player===0?"Okey! El senin!":this.players[player].name+" eli bitirdi";return true}
+    const chosen=index>=0&&index<hand.length?index:hand.length-1;if(player===0)this.save();const tile=hand.splice(chosen,1)[0];this.discards.push({tile,player});this.lastDiscard=tile;this.lastDiscardAt=performance.now();this.selected=-1;
+    if(this.checkWin(hand)){this.winner=player;this.finishType=this.isSevenPairs(hand)?"pairs":(tile.goldOkey?"okey":"normal");this.phase="won";this.status=player===0?"Okey! El senin!":this.players[player].name+" eli bitirdi";return true}
     this.currentPlayer=(player+1)%4;this.phase="draw";this.status=this.currentPlayer===0?"Sıra sende · desteden çek veya sol rakibin attığını al":this.players[this.currentPlayer].name+" oynuyor";return true;
   }
   groupShortcut(index){if(index<0||index>=this.hand.length)return false;this.save();const tile=this.hand[index];const group=this.hand.filter(t=>t.color===tile.color&&!t.fake).sort((a,b)=>a.number-b.number);const rest=this.hand.filter(t=>t.color!==tile.color||t.fake);this.hand=rest.concat(group);this.selected=-1;return true}
@@ -258,13 +260,13 @@ class RackManager{
   end(){if(!this.drag)return null;const d=this.drag;this.drag=null;if(d.active&&d.to>=0&&d.from!==d.to){this.state.move(d.from,d.to);return "moved"}return d.from}
 }
 class TableRenderer{
-  constructor(canvas,state,rack,assets){this.canvas=canvas;this.ctx=canvas.getContext("2d");this.state=state;this.rack=rack;this.assets=assets;this.width=0;this.height=0;this.dpr=1;this.frame=0;this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);this.resize();this.loop()}
+  constructor(canvas,state,rack,assets){this.canvas=canvas;this.ctx=canvas.getContext("2d");this.state=state;this.rack=rack;this.assets=assets;this.width=0;this.height=0;this.dpr=1;this.frame=0;this.lowQuality=false;this.fpsFrames=0;this.fpsStart=performance.now();this.lastFrame=performance.now();this.trailUntil=0;this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);this.resize();this.loop()}
   resize(){const r=this.canvas.getBoundingClientRect();this.width=r.width;this.height=r.height;this.dpr=Math.min(window.devicePixelRatio||1,2);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.rack.layout(this.width,this.height);this.draw()}
-  loop(){this.frame++;this.draw();requestAnimationFrame(()=>this.loop())}
+  loop(){const now=performance.now();this.frame++;this.fpsFrames++;if(now-this.fpsStart>1800){const fps=this.fpsFrames*1000/(now-this.fpsStart);this.lowQuality=fps<38;this.assets.lowQuality=this.lowQuality;document.getElementById("qualityPill").textContent=this.lowQuality?"Görüntü: Performans":"Görüntü: Yüksek";this.fpsFrames=0;this.fpsStart=now}this.draw();requestAnimationFrame(()=>this.loop())}
   draw(){const c=this.ctx,w=this.width,h=this.height;if(!w||!h)return;c.clearRect(0,0,w,h);this.drawBackdrop(c,w,h);this.drawTable(c,w,h);this.drawPlayers(c,w,h);this.drawCenter(c,w,h);this.drawRack(c,w,h)}
   drawBackdrop(c,w,h){const g=c.createRadialGradient(w*.5,h*.42,10,w*.5,h*.48,Math.max(w,h)*.8);g.addColorStop(0,"#1d6947");g.addColorStop(.5,"#0b3b2a");g.addColorStop(1,"#04170f");c.fillStyle=g;c.fillRect(0,0,w,h);const glow=c.createRadialGradient(w*.5,h*.5,0,w*.5,h*.5,w*.48);glow.addColorStop(0,"rgba(130,190,126,.08)");glow.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=glow;c.fillRect(0,0,w,h)}
   drawTable(c,w,h){const mobile=w<650;const top=mobile?75:84;const bottom=this.rack.rackBounds?this.rack.rackBounds.y-18:h*.3;const x=mobile?8:w*.055;const tw=w-x*2;const th=Math.max(170,bottom-top);const y=top;
-    c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=32;c.shadowOffsetY=15;const wood=c.createPattern(this.assets.patterns.wood,"repeat");c.fillStyle=wood;this.assets.roundRect(c,x-9,y-9,tw+18,th+18,Math.min(50,w*.08));c.fill();c.restore();
+    c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=this.lowQuality?7:32;c.shadowOffsetY=this.lowQuality?3:15;const wood=c.createPattern(this.assets.patterns.wood,"repeat");c.fillStyle=wood;this.assets.roundRect(c,x-9,y-9,tw+18,th+18,Math.min(50,w*.08));c.fill();c.restore();
     const edge=c.createLinearGradient(x,y,x+tw,y+th);edge.addColorStop(0,"#f4d69a");edge.addColorStop(.2,"#9d5b29");edge.addColorStop(.75,"#55280f");edge.addColorStop(1,"#d59b55");c.strokeStyle=edge;c.lineWidth=3;this.assets.roundRect(c,x-5,y-5,tw+10,th+10,Math.min(45,w*.07));c.stroke();
     const felt=c.createPattern(this.assets.patterns.felt,"repeat");c.fillStyle=felt;this.assets.roundRect(c,x,y,tw,th,Math.min(40,w*.065));c.fill();const inner=c.createRadialGradient(w*.5,y+th*.45,8,w*.5,y+th*.45,tw*.55);inner.addColorStop(0,"rgba(55,143,91,.20)");inner.addColorStop(1,"rgba(0,15,9,.30)");c.fillStyle=inner;this.assets.roundRect(c,x,y,tw,th,Math.min(40,w*.065));c.fill();c.strokeStyle="rgba(244,216,157,.18)";c.lineWidth=1;this.assets.roundRect(c,x+10,y+10,tw-20,th-20,Math.min(32,w*.055));c.stroke();
     const logo="PLAYTROOP  •  OKEY";c.fillStyle="rgba(244,224,177,.14)";c.font="800 "+(mobile?10:13)+"px system-ui";c.textAlign="center";c.fillText(logo,w/2,y+th*.82);
@@ -282,12 +284,12 @@ class TableRenderer{
       c.restore();
     });
   }
-  drawCenter(c,w,h){const t=this.tableRect;if(!t)return;const cx=w/2,cy=t.y+t.h*.48;const radius=Math.min(45,w*.11);const halo=c.createRadialGradient(cx,cy,2,cx,cy,radius*1.7);halo.addColorStop(0,"rgba(247,218,151,.15)");halo.addColorStop(1,"rgba(247,218,151,0)");c.fillStyle=halo;c.beginPath();c.arc(cx,cy,radius*1.7,0,Math.PI*2);c.fill();c.strokeStyle="rgba(244,218,163,.28)";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
+  drawCenter(c,w,h){const t=this.tableRect;if(!t)return;const cx=w/2,cy=t.y+t.h*.48;const radius=Math.min(45,w*.11);const halo=c.createRadialGradient(cx,cy,2,cx,cy,radius*1.7);halo.addColorStop(0,this.lowQuality?"rgba(247,218,151,.05)":"rgba(247,218,151,.15)");halo.addColorStop(1,"rgba(247,218,151,0)");c.fillStyle=halo;c.beginPath();c.arc(cx,cy,radius*1.7,0,Math.PI*2);c.fill();c.strokeStyle="rgba(244,218,163,.28)";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
     c.fillStyle="rgba(246,225,183,.8)";c.textAlign="center";c.font="800 8px system-ui";c.fillText("TAŞ HAVUZU",cx,cy-radius-10);
     if(this.state.indicator)this.assets.tile(c,this.state.indicator,cx-31,cy-22,27,40,false);
     c.fillStyle="#f3dfad";this.assets.roundRect(c,cx+6,cy-22,27,40,5);c.fill();c.strokeStyle="#987c4c";c.stroke();c.fillStyle="#916a30";c.font="900 17px Georgia";c.fillText(String(this.state.stock.length),cx+19,cy+3);
     c.fillStyle="rgba(245,225,185,.78)";c.font="800 8px system-ui";const joker=this.state.okeyTile?this.state.okeyTile.color+" "+this.state.okeyTile.number:"—";c.fillText("OKEY: "+joker,cx,cy+radius+14);
-    if(this.state.discards.length){const d=this.state.discards[this.state.discards.length-1].tile;this.assets.tile(c,d,cx+radius+13,cy-20,27,40,false);c.fillStyle="#f5dfad";c.font="700 7px system-ui";c.fillText("SON ATILAN",cx+radius+27,cy+28)}
+    if(this.state.discards.length){const d=this.state.discards[this.state.discards.length-1].tile;const age=performance.now()-this.state.lastDiscardAt;if(age<520&&!this.lowQuality){c.save();c.globalAlpha=1-age/520;c.strokeStyle="rgba(255,220,145,.85)";c.lineWidth=2;c.beginPath();c.moveTo(cx+radius+5,cy+12);c.quadraticCurveTo(cx+radius+24,cy-30,cx+radius+40,cy-12);c.stroke();c.restore()}this.assets.tile(c,d,cx+radius+13,cy-20,27,40,false);c.fillStyle="#f5dfad";c.font="700 7px system-ui";c.fillText("SON ATILAN",cx+radius+27,cy+28)}
   }
   drawRack(c,w,h){const b=this.rack.rackBounds;if(!b)return;c.save();c.shadowColor="rgba(0,0,0,.55)";c.shadowBlur=22;c.shadowOffsetY=9;const wood=c.createPattern(this.assets.patterns.wood,"repeat");c.fillStyle=wood;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.fill();c.restore();const grad=c.createLinearGradient(b.x,b.y,b.x,b.y+b.h);grad.addColorStop(0,"rgba(255,232,187,.38)");grad.addColorStop(.45,"rgba(80,34,10,.08)");grad.addColorStop(1,"rgba(24,8,2,.45)");c.fillStyle=grad;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.fill();c.strokeStyle="#3a1a09";c.lineWidth=3;this.assets.roundRect(c,b.x,b.y,b.w,b.h,16);c.stroke();
     const ownLast=this.state.discards.slice().reverse().find(d=>d.player===0);if(ownLast){this.assets.tile(c,ownLast.tile,b.x+9,b.y-42,20,30,false);c.fillStyle="#fff0ce";c.font="800 7px system-ui";c.textAlign="left";c.fillText("SON ATTIĞIN",b.x+34,b.y-24)}
@@ -307,11 +309,11 @@ class ExitModal{
   constructor(){this.el=document.getElementById("exitModal");document.getElementById("exitBtn").addEventListener("click",()=>this.open());document.getElementById("stayBtn").addEventListener("click",()=>this.close());document.getElementById("confirmExitBtn").addEventListener("click",()=>this.exit());this.el.addEventListener("click",e=>{if(e.target===this.el)this.close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&this.el.classList.contains("open"))this.close()})}
   open(){this.el.classList.add("open");this.el.setAttribute("aria-hidden","false")}
   close(){this.el.classList.remove("open");this.el.setAttribute("aria-hidden","true")}
-  exit(){if(typeof window.onOkeyExit==="function"){window.onOkeyExit();return}window.location.href="../index.html"}
+  exit(){try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"OKEY_EXIT"},"*")}catch(e){}try{if(typeof window.onOkeyExit==="function")window.onOkeyExit()}catch(e){}if(!window.parent||window.parent===window){try{window.location.href="../index.html"}catch(e){}}}
 }
 class OkeyApp{
   constructor(){
-    this.audio=new OkeyAudio();this.canvas=document.getElementById("tableCanvas");this.state=new GameState();this.assets=new TileAssets();this.rack=new RackManager(this.state);this.renderer=new TableRenderer(this.canvas,this.state,this.rack,this.assets);this.fullscreen=new FullscreenController(document.getElementById("fullscreenBtn"));this.exitModal=new ExitModal();this.toastTimer=0;this.botTimer=null;this.lastTap=null;this.state.startGame();this.bind();this.sync();this.show("106 taş karıştırıldı · gösterge ve okey belirlendi");
+    this.audio=new OkeyAudio();this.canvas=document.getElementById("tableCanvas");this.state=new GameState();this.assets=new TileAssets();this.rack=new RackManager(this.state);this.renderer=new TableRenderer(this.canvas,this.state,this.rack,this.assets);this.fullscreen=new FullscreenController(document.getElementById("fullscreenBtn"));this.exitModal=new ExitModal();this.scores=[0,0,0,0];this.roundRows=[];this.toastTimer=0;this.botTimer=null;this.lastTap=null;this.state.startGame();this.bind();this.sync();this.show("106 taş karıştırıldı · gösterge ve okey belirlendi");
   }
   bind(){
     document.getElementById("muteBtn").addEventListener("click",()=>{const muted=this.audio.toggle(),b=document.getElementById("muteBtn");b.textContent=muted?"♪ Ses kapalı":"♪ Ses açık";b.setAttribute("aria-pressed",String(muted))});
@@ -325,7 +327,8 @@ class OkeyApp{
     document.getElementById("discardBtn").addEventListener("click",()=>this.userDiscard());
     document.getElementById("drawBtn").addEventListener("click",()=>this.userDraw(false));
     document.getElementById("takeBtn").addEventListener("click",()=>this.userDraw(true));
-    document.getElementById("newGameBtn").addEventListener("click",()=>{document.getElementById("winModal").classList.remove("open");this.state.round++;this.state.startGame();this.sync();this.show("Yeni el başladı")});
+    document.getElementById("newGameBtn").addEventListener("click",()=>{document.getElementById("winModal").classList.remove("open");document.getElementById("winModal").setAttribute("aria-hidden","true");this.state.round++;this.state.startGame();this.sync();this.show("Yeni el başladı")});
+    document.getElementById("resetScoresBtn").addEventListener("click",()=>{this.scores=[0,0,0,0];this.roundRows=[];this.renderScores();this.show("Tüm skorlar sıfırlandı")});
     window.addEventListener("resize",()=>this.renderer.resize());
   }
   userCanArrange(){if(this.state.currentPlayer!==0||this.state.phase!=="discard"){this.show("Sıra sende değil veya önce taş çekmelisin");return false}return true}
@@ -373,8 +376,10 @@ class OkeyApp{
     return best;
   }
   showWinner(){
-    this.audio.finish();const winner=this.state.winner;const name=winner===0?"Sen":this.state.players[winner].name;document.getElementById("winTitle").textContent=winner===0?"Okey! Kazandın!":"El bitti";document.getElementById("winText").textContent=winner===0?"14 taşın tamamını geçerli per veya 7 çift olarak tamamladın.":name+" geçerli bir el açarak oyunu bitirdi.";const modal=document.getElementById("winModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+    this.audio.finish();this.applyRoundScore();const winner=this.state.winner;const name=winner===0?"Sen":this.state.players[winner].name;document.getElementById("winTitle").textContent=winner===0?"Okey! Kazandın!":"El bitti";document.getElementById("winText").textContent=winner===0?"14 taşın tamamını geçerli per veya 7 çift olarak tamamladın.":name+" geçerli bir el açarak oyunu bitirdi.";this.renderScores();const modal=document.getElementById("winModal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
   }
+  applyRoundScore(){if(this.roundRows.some(r=>r.round===this.state.round+1))return;const winner=this.state.winner,type=this.state.finishType;const event=type==="okey"?"Okey atma":type==="pairs"?"Çifte gitme":"El açma";const loserPenalty=type==="normal"?2:4;const delta=[0,1,2,3].map(p=>p===winner?loserPenalty*3:-loserPenalty);delta.forEach((v,i)=>this.scores[i]+=v);this.roundRows.push({round:this.state.round+1,winner,event,delta,total:this.scores.slice()})}
+  renderScores(){const names=this.state.players.map(p=>p.name);const latest=this.roundRows[this.roundRows.length-1];const rows=this.roundRows.map(r=>"<tr><td>"+r.round+"</td><td>"+names[r.winner]+"</td><td class=\"score-tag\">"+r.event+"</td>"+r.delta.map(v=>"<td>"+(v>0?"+":"")+v+"</td>").join("")+"</tr>").join("");const totals=this.scores.map(v=>"<td><b>"+(v>0?"+":"")+v+"</b></td>").join("");document.getElementById("scoreTableWrap").innerHTML="<table class=\"score-table\"><thead><tr><th>El</th><th>Kazanan</th><th>Sonuç</th><th>Sen</th><th>Sedef</th><th>Barış</th><th>Esra</th></tr></thead><tbody>"+rows+"</tbody><tfoot><tr><th colspan=\"3\">TOPLAM</th>"+totals+"</tr></tfoot></table>"}
   sync(){
     this.rack.layout(this.renderer.width,this.renderer.height);this.renderer.draw();
     const status=document.getElementById("gameStatus");const phase=this.state.phase==="draw"?"Taş çekme sırası":this.state.phase==="discard"?"Taş atma sırası":this.state.phase==="won"?"El tamamlandı":this.state.status;
