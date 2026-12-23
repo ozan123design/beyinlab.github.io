@@ -226,7 +226,7 @@ class GameState{
   }
   isSevenPairs(hand){
     const wild=hand.filter(t=>this.isOkey(t)).length;const normal=hand.filter(t=>!this.isOkey(t));const counts=new Map();
-    for(const t of normal){const k=t.fake?"fake":t.color+":"+t.number;counts.set(k,(counts.get(k)||0)+1)}
+    for(const t of normal){const value=this.effective(t);const k=value.color+":"+value.number;counts.set(k,(counts.get(k)||0)+1)}
     let singles=0,pairs=0;for(const n of counts.values()){pairs+=Math.floor(n/2);if(n%2)singles++}
     const wildUsed=Math.min(wild,singles);singles-=wildUsed;const remainingWild=wild-wildUsed;
     return singles===0&&(pairs*2+wildUsed+remainingWild)===14&&remainingWild%2===0;
