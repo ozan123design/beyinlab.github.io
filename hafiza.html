@@ -29,10 +29,10 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 .card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .72s cubic-bezier(.2,.85,.25,1.22);will-change:transform}
 .card.flipped .card-inner,.card.matched .card-inner,.card.anchor .card-inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:clamp(4px,1.1vmin,13px);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
-.front{background:radial-gradient(circle at var(--shine-x) var(--shine-y),rgba(125,211,252,.28),transparent 48%),linear-gradient(145deg,rgba(34,55,91,.88),rgba(7,13,29,.96));border:1px solid rgba(210,235,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -12px 22px rgba(0,0,0,.28),0 5px 14px rgba(0,0,0,.25);backdrop-filter:blur(9px)}
+.front{background:radial-gradient(circle at var(--shine-x) var(--shine-y),rgba(125,211,252,.28),transparent 48%),linear-gradient(145deg,rgba(34,55,91,.88),rgba(7,13,29,.96));border:2px solid rgba(191,219,254,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -10px 18px rgba(0,0,0,.3),0 4px 0 rgba(2,6,23,.55),0 7px 16px rgba(0,0,0,.34)}
 .front:before{content:"";position:absolute;inset:4px;border-radius:inherit;border:1px solid rgba(255,255,255,.07);background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 35%,rgba(255,255,255,.025));pointer-events:none}
 .front:after{content:"❔";font-size:var(--emoji-size,clamp(14px,4vmin,34px));color:rgba(220,241,255,.9);text-shadow:0 0 12px rgba(125,211,252,.65)}
-.back{transform:rotateY(180deg);padding:11%;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.95),transparent 48%),linear-gradient(155deg,#f8fbff,#dbe6f4);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -5px 12px rgba(15,23,42,.12),0 5px 13px rgba(0,0,0,.25)}
+.back{transform:rotateY(180deg);padding:11%;background:radial-gradient(circle at 50% 18%,rgba(255,255,255,.95),transparent 48%),linear-gradient(155deg,#f8fbff,#dbe6f4);border:2px solid #fff;box-shadow:inset 0 2px 5px rgba(255,255,255,.98),inset 0 -5px 12px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.18),0 6px 15px rgba(0,0,0,.32)}
 .back:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);border-radius:inherit;pointer-events:none}
 .back{font-size:var(--emoji-size,clamp(14px,4vmin,34px));line-height:1;text-shadow:0 3px 7px rgba(15,23,42,.16)}
 .category-0{--tone:#fb7185}.category-1{--tone:#f59e0b}.category-2{--tone:#34d399}.category-3{--tone:#38bdf8}.category-4{--tone:#a78bfa}.category-5{--tone:#f472b6}
@@ -46,9 +46,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 .card.anchor .back svg{filter:drop-shadow(0 0 8px rgba(255,255,255,.9))}
 .card.anchor .card-inner{animation:golden-glow 2.2s ease-in-out infinite}
 @keyframes golden-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(251,191,36,.3))}50%{filter:drop-shadow(0 0 10px rgba(251,191,36,.85))}}
-.card.wrong .back{border-color:#fb7185;box-shadow:inset 0 0 16px rgba(239,68,68,.25),0 0 0 2px rgba(239,68,68,.65),0 0 16px rgba(239,68,68,.35)}
-.card.wrong .card-inner{animation:shake .38s ease}
-@keyframes shake{0%,100%{translate:0 0}20%,60%{translate:-5px 0}40%,80%{translate:5px 0}}
+.card.wrong .back{border-color:#fb7185;box-shadow:inset 0 0 14px rgba(239,68,68,.16),0 0 0 2px rgba(239,68,68,.48)}
 .confetti-piece{position:fixed;z-index:120;width:6px;height:9px;border-radius:2px;pointer-events:none;animation:confetti-burst .72s ease-out forwards}
 @keyframes confetti-burst{0%{opacity:1;translate:0 0;rotate:0deg;scale:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--rot);scale:.35}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.card-inner{transition:none}.confetti-piece{display:none}}
@@ -131,9 +129,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
   const TOTAL_LEVELS=LEVELS.length;
   function progressionConfig(level){return LEVELS[Math.max(0,Math.min(TOTAL_LEVELS-1,level-1))];}
   function targetSeconds(cfg){return cfg.target;}
-  function emojiFor(index){
-    const emojis=["🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝","🍋","🥥","🍑","🍊","🍐","🫐","🥭","🍈","🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐧","🦉","🦋","🐢","🐙","🦄","🐝","🐬","🦖","🐳","🦩","🦜","🐞"];
-    return emojis[index % emojis.length];
+  const FRUIT_EMOJIS=["🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍒","🍑","🥭","🍍","🥝","🥥","🍈","🍏","🍅"];
+  const OTHER_EMOJIS=["🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐧","🦉","🦋","🐢","🐙","🦄","🐝","🐬","🦖","🐳","🦩","🦜","🐞","🚀","🚗","🚲","✈️","🚁","⛵","⚽","🏀","🎾","🎸","🎹","🎯","🎲","🎮","🎁","🎈","💎","⭐","🌈","☀️","🌙","⚡","🔥","❄️","🌵","🌻","🌹","🍄","🏆","👑","💡","📚","✏️","🧸","🎨","🪁","🛸","🧩"];
+  let levelEmojis=[];
+  function emojiFor(index){return levelEmojis[index]||"❔";}
+  function chooseLevelEmojis(count){
+    const fruitCount=Math.min(FRUIT_EMOJIS.length,Math.max(4,Math.ceil(count*.38)));
+    return shuffle([...shuffle(FRUIT_EMOJIS.slice()).slice(0,fruitCount),...shuffle(OTHER_EMOJIS.slice()).slice(0,count-fruitCount)]);
   }
   function burstConfetti(cards) {
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -223,6 +225,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
     first=null;lock=false;moves=0;matchedPairs=0;totalPairs=cfg.pairs;seconds=0;combo=0;levelXp=0;
     pairsStat.textContent="0/"+totalPairs;movesStat.textContent="0";timeStat.textContent="0s";updateXp();
     statusText.textContent="Seviye "+level+" • "+cfg.label+" — tüm emoji çiftlerini bul.";
+    levelEmojis=chooseLevelEmojis(cfg.pairs);
     const deck=[];for(let i=0;i<cfg.pairs;i++){deck.push({key:i},{key:i});}shuffle(deck);
     board.innerHTML="";resizeBoard();
     deck.forEach(item=>{
@@ -251,7 +254,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3p
       if(matchedPairs===totalPairs)finishLevel();
     }else{
       combo=0;lock=true;const prev=first;first=null;prev.classList.add("wrong");btn.classList.add("wrong");playSound("error");
-      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");prev.setAttribute("aria-pressed","false");btn.setAttribute("aria-pressed","false");prev.setAttribute("aria-label","Kapalı hafıza kartı");btn.setAttribute("aria-label","Kapalı hafıza kartı");lock=false;},620);
+      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");prev.setAttribute("aria-pressed","false");btn.setAttribute("aria-pressed","false");prev.setAttribute("aria-label","Kapalı hafıza kartı");btn.setAttribute("aria-label","Kapalı hafıza kartı");lock=false;},220);
     }
   }
   function finishLevel(){
