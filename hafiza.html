@@ -183,7 +183,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
     timeStat.textContent=seconds+"s";updateXp();
   }
   function showIntro(level,c) {
-    document.getElementById("introTitle").textContent="Seviye "+level;
+    document.getElementById("introTitle").textContent=mode==="free"?"Serbest Mod":"Seviye "+level;
     document.getElementById("introGrid").textContent=c.label+" Izgara"+(c.hasAnchor?" • Bonus Kart":"");
     document.getElementById("introTarget").textContent="Hedef süre: "+targetSeconds(c)+" saniye";
     levelIntro.classList.add("show");
@@ -251,8 +251,8 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
     const completionXp=cfg.xp+timeBonus;
     levelXp+=completionXp;totalXp+=completionXp;localStorage.setItem(STORAGE.xp,String(totalXp));
     if(mode==="progression"){
-      const highest=Math.max(progressionLevel,lvlIndex);
-      progressionLevel=highest;localStorage.setItem(STORAGE.highest,String(highest));
+      progressionLevel=Math.max(progressionLevel,lvlIndex+1);
+      localStorage.setItem(STORAGE.highest,String(progressionLevel));
     }
     if(!bestTime||seconds<bestTime){bestTime=seconds;localStorage.setItem(STORAGE.best,String(bestTime));}
     winStars.textContent="★".repeat(stars)+"☆".repeat(3-stars);
