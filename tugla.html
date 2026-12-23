@@ -134,7 +134,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   let score=0,lives=3,level=1,running=false,state="menu",left=false,right=false,pointer=false,last=0,muted=false,unlocked=0;
   let paddle={x:0,y:0,w:120,baseW:120,h:14};
   let ball={x:0,y:0,r:8,vx:0,vy:0};
-  let wideTimer=0,slowTimer=0,fireTimer=0,fireCooldown=0,hitCount=0,destroyedBricks=0,combo=0,comboTimer=0;
+  let wideTimer=0,slowTimer=0,fireTimer=0,fireCooldown=0,hitCount=0,combo=0,comboTimer=0;
   try{unlocked=Number(localStorage.getItem("playtroop_brick_unlocked")||0)||0;}catch(e){}
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -170,7 +170,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
       if(level>2&&(r+c+level)%8===0)continue;
       const hp=level>4&&(r+c)%6===0?2:1;
-      bricks.push({x:pad+c*(bw+gap),y:Math.max(66,h*.145)+r*(bh+gap),w:bw,h:bh,hp,maxHp:hp,color:palettes[(r+level)%palettes.length][(r+c)%2]});
+      bricks.push({x:pad+c*(bw+gap),y:Math.max(66,h*.145)+r*(bh+gap),w:bw,h:bh,hp,maxHp:hp,color:palettes[(r+level)%palettes.length][(r+c)%2],gift:false});
+    }
+    // Her bölümde yalnızca iki önceden belirlenmiş özel hediye tuğlası.
+    if(bricks.length>=8){
+      const giftIndices=[Math.floor(bricks.length*.28),Math.floor(bricks.length*.72)];
+      giftIndices.forEach(i=>{if(bricks[i])bricks[i].gift=true;});
     }
   }
   function attach(){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-3;ball.vx=0;ball.vy=0;}
@@ -186,7 +191,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   }
   function newGame(n=1){
     level=clamp(n,1,20);score=0;lives=3;state="ready";running=true;
-    wideTimer=slowTimer=fireTimer=fireCooldown=hitCount=destroyedBricks=combo=comboTimer=0;drops=[];particles=[];bullets=[];
+    wideTimer=slowTimer=fireTimer=fireCooldown=hitCount=combo=comboTimer=0;drops=[];particles=[];bullets=[];
     paddle.w=paddle.baseW;layoutBricks();paddle.x=(w-paddle.w)/2;attach();
     modal.classList.remove("open");levelsModal.classList.remove("open");
     updateHud();launch();
@@ -223,9 +228,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     burst(ball.x,ball.y,b.color);
     if(b.hp<=0){
       const idx=bricks.indexOf(b);if(idx>=0)bricks.splice(idx,1);
-      // Güçlendirme yalnızca her 8. tamamen kırılan tuğlada çıkar.
-      destroyedBricks++;
-      if(destroyedBricks%8===0)spawnDrop(b.x+b.w/2,b.y+b.h);
+      // Hediye yalnızca önceden işaretlenmiş özel tuğla kırılınca düşer.
+      if(b.gift)spawnDrop(b.x+b.w/2,b.y+b.h);
     }
   }
   function update(dt){
@@ -277,8 +281,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
           brick.hp--;score+=brick.hp<=0?25:8;burst(q.x,q.y,brick.color);
           if(brick.hp<=0){
             bricks.splice(j,1);hitCount++;
-            destroyedBricks++;
-            if(destroyedBricks%8===0)spawnDrop(brick.x+brick.w/2,brick.y+brick.h);
+            if(brick.gift)spawnDrop(brick.x+brick.w/2,brick.y+brick.h);
           }
           struck=true;break;
         }
@@ -324,7 +327,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       ctx.save();ctx.shadowColor=b.color;ctx.shadowBlur=9;
       const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#ffffff");g.addColorStop(.16,b.color);g.addColorStop(1,b.color);
       rounded(b.x,b.y,b.w,b.h,Math.min(6,b.h*.22));ctx.fillStyle=g;ctx.fill();
-      ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=1;ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle=b.gift?"#fde68a":"rgba(255,255,255,.62)";ctx.lineWidth=b.gift?2.5:1;ctx.stroke();
+      if(b.gift){
+        // Hediye içeren özel tuğlalar altın çerçeve ve küçük hediye simgesiyle ayırt edilir.
+        ctx.save();ctx.shadowColor="#facc15";ctx.shadowBlur=13;ctx.strokeStyle="#fff1a6";ctx.lineWidth=1.5;
+        rounded(b.x+4,b.y+3,b.w-8,b.h-6,4);ctx.stroke();
+        const gx=b.x+b.w/2,gy=b.y+b.h/2;ctx.fillStyle="#fff7cc";ctx.fillRect(gx-4,gy-3,8,6);ctx.fillRect(gx-1,gy-6,2,12);ctx.fillRect(gx-6,gy-1,12,2);ctx.restore();
+      }
       // Üst parlama ve alt gölge tuğla kenarlarını belirginleştirir.
       ctx.fillStyle="rgba(255,255,255,.42)";rounded(b.x+3,b.y+2,b.w-6,Math.max(2,b.h*.16),3);ctx.fill();
       ctx.fillStyle="rgba(0,0,0,.18)";rounded(b.x+2,b.y+b.h*.78,b.w-4,Math.max(2,b.h*.13),3);ctx.fill();
