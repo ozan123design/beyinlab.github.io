@@ -298,6 +298,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
     if(!bricks.length){
       score+=100+lives*25;updateHud();
+      // Bölüm tamamlandığında önceki bölümden kalan hediye ve mermileri temizle.
+      drops.length=0;bullets.length=0;
       if(level>=20){finish(true);return;}
       level++;unlocked=Math.max(unlocked,level-1);try{localStorage.setItem("playtroop_brick_unlocked",String(unlocked));}catch(e){}
       layoutBricks();state="ready";attach();title.textContent="BÖLÜM "+(level-1)+" TAMAMLANDI!";
@@ -320,9 +322,20 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   function draw(){
     ctx.clearRect(0,0,w,h);
     const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#100821");bg.addColorStop(1,"#080512");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="rgba(184,132,255,.055)";ctx.lineWidth=1;
-    for(let x=0;x<w;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-    for(let y=0;y<h;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    // Kare ızgara yerine derinlik hissi veren yumuşak neon ışık bulutları ve sabit yıldız noktaları.
+    const glow1=ctx.createRadialGradient(w*.18,h*.28,2,w*.18,h*.28,Math.max(w,h)*.62);
+    glow1.addColorStop(0,"rgba(124,58,237,.17)");glow1.addColorStop(1,"rgba(124,58,237,0)");ctx.fillStyle=glow1;ctx.fillRect(0,0,w,h);
+    const glow2=ctx.createRadialGradient(w*.86,h*.68,2,w*.86,h*.68,Math.max(w,h)*.55);
+    glow2.addColorStop(0,"rgba(219,39,119,.12)");glow2.addColorStop(1,"rgba(219,39,119,0)");ctx.fillStyle=glow2;ctx.fillRect(0,0,w,h);
+    for(let i=0;i<52;i++){
+      const sx=((i*137.5+31)%997)/997*w,sy=((i*271.3+47)%991)/991*h;
+      const radius=i%9===0?1.7:((i%3)+.55)*.55;
+      ctx.beginPath();ctx.arc(sx,sy,radius,0,Math.PI*2);
+      ctx.fillStyle=i%5===0?"rgba(216,180,254,.52)":"rgba(125,211,252,.25)";ctx.fill();
+    }
+    ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#a855f7";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.ellipse(w*.5,h*.47,w*.43,h*.31,-.18,Math.PI*1.05,Math.PI*1.92);ctx.stroke();
+    ctx.strokeStyle="#22d3ee";ctx.beginPath();ctx.ellipse(w*.5,h*.47,w*.47,h*.36,.22,Math.PI*.08,Math.PI*.82);ctx.stroke();ctx.restore();
     for(const b of bricks){
       ctx.save();ctx.shadowColor=b.color;ctx.shadowBlur=9;
       const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#ffffff");g.addColorStop(.16,b.color);g.addColorStop(1,b.color);
