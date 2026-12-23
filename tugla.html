@@ -41,6 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;pointer-events:none;flex-wrap:wrap;justify-content:flex-end}
 .hud-chip{padding:7px 9px;border:1px solid rgba(201,155,255,.2);border-radius:10px;background:rgba(13,7,26,.76);color:#cbb6e8;font-size:10px;font-weight:850;backdrop-filter:blur(8px)}
 .hud-chip b{color:#fff;margin-left:3px}
+.power-status{position:absolute;left:12px;bottom:12px;z-index:3;display:flex;gap:5px;flex-wrap:wrap;max-width:70%;pointer-events:none}.power-chip{padding:6px 8px;border:1px solid rgba(77,232,255,.3);border-radius:9px;background:rgba(8,8,24,.78);font-size:9px;font-weight:850;color:#a5f3fc}.combo-wrap{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(190px,42%);height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;z-index:3;pointer-events:none}.combo-fill{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#e879f9);box-shadow:0 0 12px #c084fc;transition:width .08s linear}
 .modal-panel{width:min(520px,100%);max-height:min(82%,620px);overflow:auto;padding:22px;border-radius:22px;border:1px solid rgba(216,180,254,.3);background:linear-gradient(155deg,#24133b,#10091e 76%);box-shadow:0 30px 90px rgba(0,0,0,.65);text-align:center}
 .modal-panel h1{font-size:22px;margin-bottom:7px}.modal-panel>p{font-size:12px;line-height:1.6;color:#b9a9cb;margin-bottom:15px}
 .modal-buttons{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
@@ -69,6 +70,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <main class="stage" id="stage" aria-label="Tuğla kırıcı oyun sahnesi">
     <canvas id="gameCanvas" aria-label="Neon oyun sahnesi"></canvas>
     <div class="stage-label"><i></i> PLAYTROOP · NEON ARCADE</div>
+    <div class="combo-wrap"><div class="combo-fill" id="comboFill"></div></div>
+    <div class="power-status" id="powerStatus"></div>
     <div id="hud">
       <span class="hud-chip">BÖLÜM <b id="levelHud">1/20</b></span>
       <span class="hud-chip">SKOR <b id="scoreHud">0</b></span>
@@ -156,6 +159,8 @@ const levelGrid = document.getElementById("levelGrid");
 const levelHud = document.getElementById("levelHud");
 const scoreHud = document.getElementById("scoreHud");
 const livesHud = document.getElementById("livesHud");
+const comboFill = document.getElementById("comboFill");
+const powerStatus = document.getElementById("powerStatus");
 
 let width = 0;
 let height = 0;
@@ -180,6 +185,18 @@ let levelTransitionTimer = 0;
 let shakeTime = 0;
 let shakePower = 0;
 let bestScore = 0;
+let capsules = [];
+let extraBalls = [];
+let laserBolts = [];
+let powerTimers = {wide:0,slow:0,laser:0};
+let laserCooldown = 0;
+let combo = 1;
+let comboTimer = 0;
+let floatingTexts = [];
+let fpsSamples = [];
+let qualityMode = false;
+let qualityCheckTimer = 0;
+let lastLaserShot = 0;
 
 try {
   unlockedLevel = Math.max(0, Math.min(LEVELS.length - 1, Number(localStorage.getItem("playtroop_brick_unlocked") || 0)));
@@ -200,7 +217,7 @@ function resizeCanvas() {
   canvas.height = Math.round(height * pixelRatio);
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-  paddle.width = Math.max(86, Math.min(154, width * 0.23));
+  paddle.width = Math.max(86, Math.min(154, width * 0.23)) * (powerTimers.wide > 0 ? 1.55 : 1);
   paddle.height = Math.max(11, Math.min(15, height * 0.022));
   paddle.y = height - Math.max(34, height * 0.09);
   paddle.x = Math.max(0, Math.min(width - paddle.width, paddle.x || (width - paddle.width) / 2));
@@ -502,8 +519,16 @@ function attachBallToPaddle() {
 }
 
 function updateHud() {
+  comboFill.style.width = Math.max(0, Math.min(1, comboTimer / 2.2)) * 100 + "%";
+  const active = [];
+  if (powerTimers.wide > 0) active.push("GENİŞ PADDLE");
+  if (powerTimers.slow > 0) active.push("YAVAŞ TOP");
+  if (powerTimers.laser > 0) active.push("LAZER");
+  if (extraBalls.length) active.push("ÇOKLU TOP");
+  powerStatus.innerHTML = active.map(name => "<span class=\"power-chip\">" + name + "</span>").join("");
   levelHud.textContent = (currentLevel + 1) + "/20";
   scoreHud.textContent = score.toLocaleString("tr-TR");
+  comboFill.style.width = Math.max(0,Math.min(1,comboTimer/2.2))*100+"%";
   livesHud.textContent = "♥".repeat(Math.max(0, lives)) + "♡".repeat(Math.max(0, 3 - lives));
 }
 
@@ -514,6 +539,13 @@ function resetLevel(levelIndex, resetScore) {
   paddle.targetX = paddle.x;
   bricks = buildLevel(currentLevel);
   particles = [];
+  capsules = [];
+  extraBalls = [];
+  laserBolts = [];
+  floatingTexts = [];
+  powerTimers = {wide:0,slow:0,laser:0};
+  combo = 1; comboTimer = 0;
+  paddle.width = Math.max(86, Math.min(154, width * 0.23));
   gameState = "ready";
   attachBallToPaddle();
   updateHud();
@@ -580,6 +612,7 @@ document.addEventListener("keydown", event => {
     return;
   }
   if (["ArrowLeft","ArrowRight"," "].includes(event.key)) event.preventDefault();
+  if ((event.key.toLowerCase() === "f") && !gameModal.classList.contains("open")) { fireLaser(); return; }
   if (event.key === " " || event.code === "Space") {
     if (!gameModal.classList.contains("open") && !levelModal.classList.contains("open") && !exitModal.classList.contains("open")) launchBall();
     return;
@@ -662,11 +695,21 @@ function collideBricks(previousX, previousY) {
       brick.hp -= 1;
       brick.flash = .14;
       lastBrickHit = performance.now();
-      score += brick.hp <= 0 ? 15 : 5;
-      spawnBurst(ball.x, ball.y, brick.color, brick.hp <= 0 ? 13 : 5);
-      if (brick.hp <= 0) {
+      const destroyed = brick.hp <= 0;
+      if (destroyed) {
+        combo = comboTimer > 0 ? Math.min(8, combo + 1) : 1;
+        comboTimer = 2.2;
+        const gained = (25 + 10 * combo);
+        score += gained;
+        floatingTexts.push({x:brick.x+brick.width/2,y:brick.y, text:"+"+gained+"  x"+combo, color:"#f0abfc", life:.85,maxLife:.85});
+        spawnBurst(ball.x, ball.y, brick.color, qualityMode ? 5 : 15);
+        shakeTime = .18; shakePower = qualityMode ? 2 : 5;
+        if (Math.random() < .22) dropCapsule(brick.x + brick.width/2, brick.y + brick.height/2);
         brick.alive = false;
-        score += 10;
+      } else {
+        score += 5;
+        spawnBurst(ball.x, ball.y, brick.color, qualityMode ? 2 : 5);
+        shakeTime = .08; shakePower = qualityMode ? 1 : 2.5;
       }
       updateHud();
     }
@@ -675,6 +718,71 @@ function collideBricks(previousX, previousY) {
   }
 }
 
+function dropCapsule(x,y) {
+  const types = ["wide","multi","laser","slow","life"];
+  const weights = [24,22,20,22,12];
+  let pick = Math.random() * weights.reduce((a,b)=>a+b,0);
+  let type = types[0];
+  for (let i=0;i<types.length;i++){pick-=weights[i];if(pick<=0){type=types[i];break;}}
+  capsules.push({x,y,vy:125,type,r:10,spin:0});
+}
+function activatePower(type) {
+  if (type === "wide") { powerTimers.wide = 12; paddle.width = Math.min(width*.48, Math.max(86, Math.min(154,width*.23))*1.55); }
+  if (type === "slow") { powerTimers.slow = 10; ball.vx *= .78; ball.vy *= .78; for (const b of extraBalls){b.vx*=.78;b.vy*=.78;} }
+  if (type === "laser") powerTimers.laser = 9;
+  if (type === "life") lives = Math.min(5,lives+1);
+  if (type === "multi") {
+    const sources = [{x:ball.x,y:ball.y,vx:ball.vx||150,vy:ball.vy||-350},...extraBalls].slice(0,3);
+    extraBalls = [];
+    for (const source of sources) {
+      const speed = Math.max(300,Math.hypot(source.vx,source.vy));
+      for (const offset of [-.28,.28]) {
+        const angle = Math.atan2(source.vy,source.vx)+offset;
+        extraBalls.push({x:source.x,y:source.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,radius:ball.radius,trail:[]});
+      }
+    }
+    extraBalls = extraBalls.slice(0,5);
+  }
+  updateHud();
+}
+function updateCapsules(delta) {
+  for (let i=capsules.length-1;i>=0;i--) {
+    const c=capsules[i]; c.y += c.vy*delta; c.spin += delta*4;
+    if (c.y+c.r >= paddle.y && c.y-c.r <= paddle.y+paddle.height && c.x>=paddle.x && c.x<=paddle.x+paddle.width) {
+      activatePower(c.type); floatingTexts.push({x:c.x,y:c.y,text:c.type==="life"?"+1 CAN":c.type.toUpperCase(),color:"#67e8f9",life:1,maxLife:1});
+      capsules.splice(i,1); continue;
+    }
+    if (c.y > height+20) capsules.splice(i,1);
+  }
+}
+function updateExtraBalls(delta) {
+  for (let i=extraBalls.length-1;i>=0;i--) {
+    const b=extraBalls[i]; b.x+=b.vx*delta; b.y+=b.vy*delta;
+    if (b.x-b.radius<0){b.x=b.radius;b.vx=Math.abs(b.vx);} else if(b.x+b.radius>width){b.x=width-b.radius;b.vx=-Math.abs(b.vx);}
+    if(b.y-b.radius<0){b.y=b.radius;b.vy=Math.abs(b.vy);}
+    if(b.vy>0 && circleRectCollision(b,{x:paddle.x,y:paddle.y,width:paddle.width,height:paddle.height})) {
+      const hit=Math.max(-1,Math.min(1,(b.x-(paddle.x+paddle.width/2))/(paddle.width/2)));
+      const angle=-Math.PI/2+hit*Math.PI*.34; const speed=Math.hypot(b.vx,b.vy);
+      b.vx=Math.cos(angle)*speed;b.vy=Math.sin(angle)*speed;
+    }
+    let hitBrick=null;
+    for(const brick of bricks){if(brick.alive&&circleRectCollision(b,brick)){hitBrick=brick;break;}}
+    if(hitBrick){b.vy*=-1;hitBrick.hp--;hitBrick.flash=.12;if(hitBrick.hp<=0){hitBrick.alive=false;score+=Math.round(35*combo);floatingTexts.push({x:hitBrick.x+hitBrick.width/2,y:hitBrick.y,text:"+"+Math.round(35*combo),color:"#a5f3fc",life:.8,maxLife:.8});spawnBurst(b.x,b.y,hitBrick.color,qualityMode?3:9);if(Math.random()<.16)dropCapsule(hitBrick.x+hitBrick.width/2,hitBrick.y);}updateHud();}
+    if(b.y-b.radius>height){extraBalls.splice(i,1);continue;}
+  }
+}
+function fireLaser() {
+  if(powerTimers.laser<=0 || laserCooldown>0) return;
+  laserCooldown=.22;
+  laserBolts.push({x:paddle.x+paddle.width*.25,y:paddle.y-5,vy:-650},{x:paddle.x+paddle.width*.75,y:paddle.y-5,vy:-650});
+}
+function updateLasers(delta) {
+  for(let i=laserBolts.length-1;i>=0;i--){const l=laserBolts[i];l.y+=l.vy*delta;let hit=false;
+    for(const brick of bricks){if(brick.alive&&l.x>=brick.x&&l.x<=brick.x+brick.width&&l.y>=brick.y&&l.y<=brick.y+brick.height){brick.hp--;brick.flash=.12;if(brick.hp<=0){brick.alive=false;score+=Math.round(30*combo);floatingTexts.push({x:l.x,y:l.y,text:"+"+Math.round(30*combo),color:"#fb7185",life:.8,maxLife:.8});spawnBurst(l.x,l.y,brick.color,qualityMode?3:8);}updateHud();hit=true;break;}}
+    if(hit||l.y<0)laserBolts.splice(i,1);
+  }
+}
+function updateFloatingTexts(delta){for(let i=floatingTexts.length-1;i>=0;i--){const f=floatingTexts[i];f.y-=28*delta;f.life-=delta;if(f.life<=0)floatingTexts.splice(i,1);}}
 function loseLife() {
   lives -= 1;
   updateHud();
@@ -709,6 +817,7 @@ function updatePhysics(delta) {
 
   collidePaddle(previousY);
   collideBricks(previousX, previousY);
+  updateExtraBalls(delta);
   if (ball.y - ball.radius > height) {
     loseLife();
     return;
@@ -720,6 +829,12 @@ function updatePhysics(delta) {
 
 function updateEffects(delta) {
   for (const brick of bricks) brick.flash = Math.max(0, brick.flash - delta);
+  if (comboTimer > 0) comboTimer = Math.max(0, comboTimer-delta); else combo=1;
+  for (const key of Object.keys(powerTimers)) powerTimers[key]=Math.max(0,powerTimers[key]-delta);
+  if (powerTimers.wide===0) paddle.width=Math.max(86,Math.min(154,width*.23));
+  laserCooldown=Math.max(0,laserCooldown-delta);
+  if (powerTimers.laser>0) { lastLaserShot+=delta; if(lastLaserShot>=.42){fireLaser();lastLaserShot=0;} }
+  updateCapsules(delta); updateLasers(delta); updateFloatingTexts(delta);
   drawParticles(delta);
   if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - delta);
 }
@@ -838,6 +953,10 @@ function drawScene(time, delta) {
   drawParticles(delta || 0);
   drawPaddle();
   drawBall(time);
+  for(const c of capsules){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.spin);ctx.shadowColor="#67e8f9";ctx.shadowBlur=14;ctx.fillStyle=c.type==="life"?"#fb7185":c.type==="laser"?"#f97316":c.type==="multi"?"#22d3ee":c.type==="wide"?"#c084fc":"#a3e635";roundedRect(ctx,-c.r,-c.r,c.r*2,c.r*2,5);ctx.fill();ctx.fillStyle="#100821";ctx.font="900 11px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(({wide:"W",multi:"3",laser:"L",slow:"S",life:"+"})[c.type],0,0);ctx.restore();}
+  for(const b of extraBalls){ctx.save();ctx.shadowColor="#67e8f9";ctx.shadowBlur=18;ctx.fillStyle="#a5f3fc";ctx.beginPath();ctx.arc(b.x,b.y,b.radius,0,Math.PI*2);ctx.fill();ctx.restore();}
+  for(const l of laserBolts){ctx.save();ctx.strokeStyle="#fb7185";ctx.lineWidth=3;ctx.shadowColor="#fb7185";ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(l.x,l.y);ctx.lineTo(l.x,l.y+15);ctx.stroke();ctx.restore();}
+  for(const f of floatingTexts){ctx.save();ctx.globalAlpha=Math.max(0,f.life/f.maxLife);ctx.fillStyle=f.color;ctx.shadowColor=f.color;ctx.shadowBlur=10;ctx.font="900 13px system-ui";ctx.textAlign="center";ctx.fillText(f.text,f.x,f.y);ctx.restore();}
   ctx.restore();
 }
 
@@ -848,6 +967,9 @@ function animate(time) {
   updatePaddle(delta);
   updatePhysics(delta);
   updateEffects(delta);
+  if (gameState === "playing" && powerTimers.laser>0) fireLaser();
+  fpsSamples.push(delta>0?1/delta:60); if(fpsSamples.length>45)fpsSamples.shift();
+  qualityCheckTimer+=delta; if(qualityCheckTimer>2){const avg=fpsSamples.reduce((a,b)=>a+b,0)/Math.max(1,fpsSamples.length);qualityMode=avg<42;qualityCheckTimer=0;}
   if (gameState === "transition") {
     levelTransitionTimer -= delta;
     if (levelTransitionTimer <= 0) showLevelClear();
