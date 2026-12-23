@@ -15,6 +15,9 @@ create table if not exists public.pisti_rooms (
 );
 create index if not exists pisti_rooms_waiting_idx on public.pisti_rooms(status, created_at);
 alter table public.pisti_rooms enable row level security;
+
+-- Supabase API rol izinleri: RLS politikaları satırları ayrıca sınırlar.
+grant select, insert on table public.pisti_rooms to authenticated;
 drop policy if exists "Pişti players can read their rooms" on public.pisti_rooms;
 create policy "Pişti players can read their rooms" on public.pisti_rooms for select to authenticated
 using (status = 'waiting' or auth.uid() = host_id or auth.uid() = guest_id);
