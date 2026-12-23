@@ -85,3 +85,33 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 @media(max-width:850px){main{padding:0 18px!important}.topbar{padding:9px 18px!important;gap:12px}.desktop-nav{gap:13px}.pt-welcome-hero{padding:34px 28px;min-height:300px}.pt-hero-mark{width:150px;height:150px;font-size:72px}.pt-category-deck{grid-template-columns:repeat(2,minmax(0,1fr))!important}.profile-card{grid-template-columns:60px minmax(0,1fr)}.profile-achievements{grid-column:1/-1;justify-content:center}}
 @media(max-width:650px){body{padding-bottom:70px}.topbar{min-height:62px;padding:8px 12px!important}.pt-brand-symbol{width:36px;height:36px}.pt-brand-meta strong{font-size:17px}.desktop-nav{display:none}.top-actions{gap:5px}.header-stats{display:none}.icon-btn{width:34px;height:34px}.login-btn{padding:9px 10px;font-size:10px}main{padding:0 12px!important}.pt-welcome-hero{grid-template-columns:1fr;min-height:0;margin:15px 0 30px;padding:27px 21px;border-radius:18px}.pt-welcome-copy h1{font-size:clamp(34px,9vw,48px);letter-spacing:-1.5px}.pt-welcome-copy p{font-size:13px}.pt-hero-art{min-height:180px;margin-top:10px}.pt-hero-mark{width:116px;height:116px;border-radius:28px;font-size:58px}.pt-orbit{width:220px;height:220px}.pt-orbit-two{width:280px;height:280px}.pt-hero-caption{right:4%;bottom:0;font-size:8px}.pt-hero-meta{gap:10px;font-size:8px}.pt-games-heading{display:block!important}.pt-games-search{width:100%!important;margin-top:14px}.pt-category-deck{gap:8px!important}.pt-category-card{padding:10px!important}.pt-category-icon{flex-basis:32px;width:32px;height:32px;font-size:16px}.pt-category-copy strong{font-size:10px}.pt-category-copy small{font-size:8px}.pt-category-count{font-size:8px}#gameGrid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}#gameGrid>.game-card{padding:8px!important;border-radius:12px!important;gap:6px}.game-art-box{height:clamp(92px,28vw,125px)!important;min-height:90px!important}.game-card-title{font-size:14px!important}.game-card-desc{font-size:10px!important}.game-ribbon{font-size:7px!important}.game-play{font-size:10px!important}.daily-section{padding:0 12px}.daily-card{padding:22px!important;grid-template-columns:1fr .45fr!important}.daily-text h2{font-size:25px}.daily-gift{transform:scale(.7)}.profile-card{padding:15px!important;gap:12px}.profile-achievements{gap:7px}.profile-achievements>div{width:65px;min-height:72px}.mobile-nav{display:flex!important;justify-content:space-around}.mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:2px}.mobile-nav a span{font-size:9px}footer{padding:24px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* V2 — clean category navigation and redesigned game tiles */
+.pt-welcome-hero{grid-template-columns:minmax(0,1fr);min-height:300px;padding:52px 58px}
+.pt-welcome-copy{max-width:760px}
+.pt-welcome-copy h1{font-size:clamp(42px,6vw,76px)}
+.pt-brand-symbol,.pt-hero-art,.footer-mark,.auth-mascot{display:none!important}
+.pt-category-deck{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0 0 24px!important}
+.pt-category-card{position:relative;min-height:84px;padding:15px 16px!important;border:1px solid #303640!important;border-radius:15px!important;background:linear-gradient(145deg,#1a1f26,#12161b)!important;transition:transform .18s,border-color .18s,background .18s}
+.pt-category-card:hover{transform:translateY(-2px);border-color:#65707d!important}
+.pt-category-card.is-selected{border-color:#ff7138!important;background:linear-gradient(145deg,#302019,#1b1715)!important;box-shadow:inset 0 0 0 1px #ff71382b,0 8px 24px #0003}
+.pt-category-icon{flex:0 0 42px;width:42px;height:42px;border:1px solid #ffffff12;border-radius:12px;background:#242b34;color:#ff9a69;font:800 17px Outfit,sans-serif}
+.pt-category-copy{gap:5px}
+.pt-category-copy strong{font:700 13px Outfit,sans-serif}
+.pt-category-copy small{font-size:10px;line-height:1.3}
+.pt-category-count{display:none}
+#gameGrid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+#gameGrid>.game-card{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto auto 1fr auto;column-gap:14px;row-gap:7px;min-height:174px;padding:16px!important;border:1px solid #303640!important;border-radius:17px!important;background:linear-gradient(135deg,#1b2027 0%,#12161b 75%)!important;box-shadow:0 9px 26px #0003!important;overflow:hidden}
+#gameGrid>.game-card[hidden]{display:none!important}
+#gameGrid>.game-card:hover{transform:translateY(-3px);border-color:#ff8758!important;box-shadow:0 15px 32px #0005!important}
+#gameGrid .game-art-box{grid-column:2;grid-row:1/5;width:112px;height:112px!important;min-height:112px!important;align-self:center;border-radius:13px!important;border:1px solid #ffffff13;background:linear-gradient(145deg,#293443,#171d27)!important}
+#gameGrid .game-art-box svg{width:100%;height:100%;object-fit:cover}
+#gameGrid .game-ribbon{grid-column:1;grid-row:1;order:0;margin:0 0 2px}
+#gameGrid .game-card-title{grid-column:1;grid-row:2;font-size:18px!important;line-height:1.2}
+#gameGrid .game-card-desc{grid-column:1;grid-row:3;align-self:start;font-size:11px!important;line-height:1.55}
+#gameGrid .game-play{grid-column:1;grid-row:4;align-self:end;padding-top:4px}
+#gameGrid .brain-art{width:100%;height:100%;display:grid;place-items:center;color:#ff9b6b;font:800 42px Outfit,sans-serif;background:radial-gradient(circle at 50% 35%,#39485c,#1a222d 70%)}
+#gameGrid .brain-art span{color:#ffad78}
+@media(max-width:760px){.pt-category-deck{grid-template-columns:repeat(2,minmax(0,1fr))!important}#gameGrid,.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#gameGrid>.game-card{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr auto;min-height:0;padding:9px!important;gap:6px}#gameGrid .game-art-box{grid-column:1;grid-row:1;width:100%;height:clamp(82px,25vw,125px)!important;min-height:82px!important;align-self:auto}#gameGrid .game-ribbon{grid-column:1;grid-row:2;font-size:7px!important}#gameGrid .game-card-title{grid-column:1;grid-row:3;font-size:14px!important}#gameGrid .game-card-desc{grid-column:1;grid-row:4;font-size:9px!important;min-height:28px}#gameGrid .game-play{grid-column:1;grid-row:5;font-size:9px!important}.pt-welcome-hero{padding:30px 22px;min-height:0}.pt-welcome-copy h1{font-size:clamp(34px,9vw,48px)}}
+@media(max-width:380px){.pt-category-card{padding:9px!important;gap:7px}.pt-category-icon{flex-basis:32px;width:32px;height:32px}.pt-category-copy strong{font-size:10px}.pt-category-copy small{font-size:8px}}
