@@ -144,15 +144,51 @@ function showDialog(title,msg,button){$('dialogTitle').textContent=title;$('dial
 function aimAt(clientX,clientY){const rect=canvas.getBoundingClientRect();const x=(clientX-rect.left)*canvas.width/rect.width,y=(clientY-rect.top)*canvas.height/rect.height;aim.x=(x-ox)/scale;aim.y=(y-oy)/scale;frog.angle=Math.atan2(aim.y-frog.y,aim.x-frog.x)}
 function shoot(){if(paused||!started||gameOver||shotCooldown>0||remaining<=0)return;const dx=aim.x-frog.x,dy=aim.y-frog.y,len=Math.hypot(dx,dy)||1;projectiles.push({x:frog.x+dx/len*54,y:frog.y+dy/len*54,vx:dx/len*650,vy:dy/len*650,c:current});current=next;next=pick();remaining--;shotCooldown=.28;updateHUD();audioBeep(240,.09,'triangle')}
 function addExplosion(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rand(50,260);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,.75),max:.75,r:rand(2,6),color:colors[c].a})}}
-function insertBall(proj){let best=-1,dist=999;for(let i=0;i<chain.length;i++){if(chain[i].d<0)continue;const p=pathAt(chain[i].d),d=Math.hypot(p.x-proj.x,p.y-proj.y);if(d<dist){dist=d;best=i}}if(best<0){chain.push({d:Math.max(0,chain.length?chain[chain.length-1].d-39:0),c:proj.c});return}const item=chain[best],p=pathAt(item.d),before=Math.hypot(pathAt(item.d-20).x-proj.x,pathAt(item.d-20).y-proj.y),after=Math.hypot(pathAt(item.d+20).x-proj.x,pathAt(item.d+20).y-proj.y);const at=before<after?best:best+1;chain.splice(at,0,{d:item.d+(at===best?19:-19),c:proj.c});for(let i=0;i<chain.length;i++)chain[i].d=chain[0].d-i*39;resolveMatches(at)}
-function resolveMatches(index){if(!chain.length)return;let l=index,r=index;while(l>0&&chain[l-1].c===chain[index].c)l--;while(r<chain.length-1&&chain[r+1].c===chain[index].c)r++;const count=r-l+1;if(count>=3){const p=pathAt(chain[Math.floor((l+r)/2)].d);addExplosion(p.x,p.y,chain[index].c,24+count*4);chain.splice(l,count);score+=count*60*(1+combo*.25);combo++;comboTimer=1.5;say(combo>1?'KOMB0 x'+combo:'EŞLEŞME!');audioBeep(520+combo*90,.18,'sine');for(let i=l;i<chain.length;i++)chain[i].d+=count*39;if(chain.length){let n=index;while(n<chain.length&&chain[n].d<0)n++;if(n<chain.length)resolveMatches(Math.min(l,chain.length-1))}updateHUD();if(chain.length===0){level++;remaining+=30;bombs=Math.min(4,bombs+1);say('SEVİYE '+level+' • TAPINAK TEMİZLENDİ');for(let i=0;i<Math.min(18,12+level*2);i++)chain.push({d:80-i*39,c:pick()});updateHUD()}}}
+function insertBall(proj){
+ if(!chain.length){chain.push({d:Math.max(0,Math.floor(path.length*.35)),c:proj.c});resolveMatches(0);return}
+ let best=0,dist=Infinity;
+ for(let i=0;i<chain.length;i++){const p=pathAt(chain[i].d),d=Math.hypot(p.x-proj.x,p.y-proj.y);if(d<dist){dist=d;best=i}}
+ const bp=pathAt(chain[best].d);
+ const tangent=pathAt(Math.min(path.length-1,chain[best].d+1));
+ const cross=(proj.x-bp.x)*(tangent.y-bp.y)-(proj.y-bp.y)*(tangent.x-bp.x);
+ const at=best+(cross<0?1:0);
+ let d;
+ if(at===0){d=chain[0].d+39}
+ else if(at>=chain.length){d=chain[chain.length-1].d-39}
+ else {d=chain[at-1].d-39}
+ for(let i=at;i<chain.length;i++)chain[i].d-=39;
+ chain.splice(at,0,{d,c:proj.c});
+ resolveMatches(at);
+}
+function resolveMatches(index){
+ let at=Math.max(0,Math.min(index,chain.length-1)),safety=0;
+ while(chain.length&&safety++<12){
+  const color=chain[at].c;let l=at,r=at;
+  while(l>0&&chain[l-1].c===color)l--;
+  while(r<chain.length-1&&chain[r+1].c===color)r++;
+  const count=r-l+1;if(count<3)break;
+  const mid=chain[Math.floor((l+r)/2)],p=pathAt(mid.d);
+  addExplosion(p.x,p.y,color,24+count*4);
+  chain.splice(l,count);score+=count*60*(1+combo*.25);combo++;comboTimer=1.5;
+  say(combo>1?'KOMBO x'+combo:'EŞLEŞME!');audioBeep(520+combo*90,.18,'sine');
+  for(let i=l;i<chain.length;i++)chain[i].d+=count*39;
+  at=Math.min(l,chain.length-1);
+  updateHUD();
+  if(!chain.length)break;
+ }
+ if(!chain.length){
+  if(remaining<=0){gameOver=true;paused=true;showDialog('ZAFER!','Bütün mücevherleri temizledin. Toplam skorun: '+score,'YENİDEN OYNA');}
+  else {level++;remaining+=30;bombs=Math.min(4,bombs+1);say('SEVİYE '+level+' • TAPINAK TEMİZLENDİ');for(let i=0;i<Math.min(18,12+level*2);i++)chain.push({d:80-i*39,c:pick()});}
+  updateHUD();
+ }
+}
 function useBomb(){if(bombs<=0||paused||!started)return;bombs--;const target=chain[Math.floor(chain.length/2)];if(target){const p=pathAt(target.d);addExplosion(p.x,p.y,target.c,55);const start=Math.max(0,Math.floor(chain.length/2)-2);chain.splice(start,Math.min(5,chain.length-start));for(let i=start;i<chain.length;i++)chain[i].d-=80;score+=500;updateHUD();audioBeep(110,.4,'sawtooth')}updateHUD()}
 function loop(now){if(paused||gameOver)return;const dt=Math.min(.035,(now-last)/1000||0);last=now;shotCooldown=Math.max(0,shotCooldown-dt);if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}
 const speed=34+level*3;chain.forEach((b,i)=>{b.d+=speed*dt;if(i>0&&b.d>chain[i-1].d-37)b.d=chain[i-1].d-37});
 for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;let hit=false;for(let j=0;j<chain.length;j++){if(chain[j].d<0)continue;const q=pathAt(chain[j].d);if(Math.hypot(q.x-p.x,q.y-p.y)<31){insertBall(p);hit=true;break}}if(hit||p.x<-40||p.x>1040||p.y<-40||p.y>740)projectiles.splice(i,1)}
 for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
 if(chain.length&&chain[0].d>=path.length-12){gameOver=true;paused=true;showDialog('TAPINAK DÜŞTÜ','Mermer zinciri altın kapıya ulaştı. Skorun: '+score,'YENİDEN DENE');$('pause').textContent='Ⅱ';return}
-if(remaining===0&&chain.length===0){gameOver=true;showDialog('ZAFER!','Bütün küreleri temizledin. Toplam skorun: '+score,'YENİDEN OYNA');return}
+if(remaining===0&&chain.length===0){gameOver=true;paused=true;showDialog('ZAFER!','Bütün mücevherleri temizledin. Toplam skorun: '+score,'YENİDEN OYNA');return}
 draw();requestAnimationFrame(loop)}
 canvas.addEventListener('pointermove',e=>aimAt(e.clientX,e.clientY));canvas.addEventListener('pointerdown',e=>{e.preventDefault();aimAt(e.clientX,e.clientY);shoot()});$('start').addEventListener('click',()=>{if(!started||gameOver){reset();start()}else if(paused){paused=false;$('overlay').classList.add('hidden');$('pause').textContent='Ⅱ';last=performance.now();requestAnimationFrame(loop)}});
 $('pause').addEventListener('click',togglePause);$('sound').addEventListener('click',()=>{muted=!muted;$('sound').textContent=muted?'♫̸':'♫';say(muted?'SES KAPALI':'SES AÇIK')});$('swap').addEventListener('click',()=>{const t=current;current=next;next=t;updateHUD();audioBeep(380,.08)});$('bomb').addEventListener('click',useBomb);$('home').addEventListener('click',()=>{paused=true;started=false;showDialog('ZUMA DELUXE','Antik tapınağa dönmek için hazır olduğunda maceraya yeniden başlayabilirsin.','YENİDEN BAŞLA')});
