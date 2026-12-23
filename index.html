@@ -212,9 +212,9 @@
     <p id="authMessage" role="status"></p>
   </div>
 </div>
+<script src="extra-games.js"></script>
 <script>
 (()=>{const search=document.getElementById("gameSearch"),nav=document.getElementById("ptCategoryNav"),section=document.getElementById("oyunlar"),grid=document.getElementById("gameGrid"),cards=[...document.querySelectorAll("#gameGrid .game-card")];let cat="all";const count=document.createElement("span");count.className="pt-game-count";count.setAttribute("aria-live","polite");if(search?.parentElement)search.parentElement.append(count);function filter(){const q=(search?.value||"").trim().toLocaleLowerCase("tr-TR");let visible=0;cards.forEach(card=>{const cats=(card.dataset.cat||"").split(/\\s+/);const ok=cat==="all"||(cat==="turnuva"?!!card.querySelector(".tournament-live"):cats.includes(cat));const hay=((card.dataset.name||"")+" "+card.textContent).toLocaleLowerCase("tr-TR");card.hidden=!(ok&&(!q||hay.includes(q)));if(!card.hidden)visible++});count.textContent=visible+" oyun aktif"}nav?.addEventListener("click",e=>{const b=e.target.closest(".pt-category-card");if(!b)return;cat=b.dataset.cat;nav.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("is-selected",on);x.setAttribute("aria-pressed",String(on))});filter();section.scrollIntoView({behavior:"smooth",block:"start"})});search?.addEventListener("input",filter);filter();document.getElementById("year").textContent=new Date().getFullYear()})();
 </script>
 <script src="app.js"></script><script src="extras.js"></script><script type="module" src="auth.js"></script>
-<script src="extra-games.js"></script>
 </body></html>
