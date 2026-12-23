@@ -75,6 +75,15 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
 .win-records span{font-size:11px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;color:#dbeafe;background:rgba(255,255,255,.05)}
 #nextLvlBtn:disabled{opacity:.45;cursor:not-allowed}
 
+
+/* Final polish: touch, focus and keyboard accessibility */
+html,body,#screen,.topbar,.mode-strip,.footer-bar,.modal,.intro-card{ -webkit-user-select:none;user-select:none; }
+button,a{touch-action:manipulation;-webkit-touch-callout:none}
+button:focus-visible,a:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
+.card:focus-visible{outline:3px solid #fbbf24;outline-offset:2px;z-index:2}
+#soundBtn[aria-pressed="false"]{opacity:.68}
+@media(hover:none){.card{touch-action:manipulation}}
+
 </style>
 </head>
 <body>
@@ -86,6 +95,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
     <div class="stat-pill">Eş <b id="pairsStat">0/0</b></div>
     <div class="stat-pill">Hamle <b id="movesStat">0</b></div>
     <div class="stat-pill">Süre <b id="timeStat">0s</b></div>
+    <button class="btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sesleri kapat">♫ Ses Açık</button>
     <button class="btn" id="restartBtn" type="button">↻ Yenile</button>
     <button class="btn" id="fsBtn" type="button" aria-pressed="false">⛶ Tam Ekran</button>
   </div>
@@ -171,6 +181,28 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
   let bestTime=Number(localStorage.getItem(STORAGE.best)||"0");
   let mode="progression",lvlIndex=progressionLevel,cfg=null,first=null,lock=false,moves=0,matchedPairs=0,totalPairs=0,seconds=0,timerId=null,introTimer=null;
   let combo=0,levelXp=0,levelRunning=false,levelFinished=false;
+  let soundEnabled=localStorage.getItem("pt_mem_sound")!=="off",audioCtx=null;
+  const soundBtn=document.getElementById("soundBtn");
+  function syncSoundButton(){soundBtn.textContent=soundEnabled?"♫ Ses Açık":"♫ Ses Kapalı";soundBtn.setAttribute("aria-pressed",String(soundEnabled));soundBtn.setAttribute("aria-label",soundEnabled?"Sesleri kapat":"Sesleri aç");}
+  function tone(freq,duration=.11,wave="sine",gain=.045,delay=0){
+    if(!soundEnabled)return;
+    try{
+      const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+      if(!audioCtx)audioCtx=new Ctx();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=wave;o.frequency.setValueAtTime(freq,t);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.02);
+    }catch(e){}
+  }
+  function playSound(kind){
+    if(!soundEnabled)return;
+    if(kind==="flip")tone(520,.065,"sine",.025);
+    else if(kind==="match"){tone(660,.12,"sine",.04);tone(880,.16,"sine",.035,.085);}
+    else if(kind==="error"){tone(210,.13,"triangle",.035);tone(155,.16,"triangle",.025,.09);}
+    else if(kind==="level"){tone(523,.18,"sine",.04);tone(659,.18,"sine",.04,.11);tone(784,.24,"sine",.045,.22);}
+  }
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function updateXp(){xpGain.textContent="Toplam: "+totalXp+" XP";}
   function resizeBoard(){
@@ -212,7 +244,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
     board.innerHTML="";resizeBoard();
     deck.forEach(item=>{
       const btn=document.createElement("button");btn.type="button";
-      btn.className="card category-"+(item.key%6)+(item.anchor?" anchor":"");btn.dataset.key=String(item.key);
+      btn.className="card category-"+(item.key%6)+(item.anchor?" anchor":"");btn.dataset.key=String(item.key);btn.setAttribute("aria-label",item.anchor?"Bonus kart":"Kapalı hafıza kartı");btn.setAttribute("aria-pressed","false");
       btn.innerHTML='<span class="card-inner"><span class="face front"></span><span class="face back">'+(item.anchor?makeBonusSvg():makeSvg(item.key))+'</span></span>';
       if(!item.anchor){
         btn.addEventListener("click",()=>onCardClick(btn));
@@ -225,7 +257,7 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
   function getComboMultiplier(streak){if(streak>=4)return 3;if(streak===3)return 2;if(streak===2)return 1.5;return 1;}
   function onCardClick(btn){
     if(!levelRunning||lock||btn.classList.contains("flipped")||btn.classList.contains("matched"))return;
-    btn.classList.add("flipped");
+    btn.classList.add("flipped");btn.setAttribute("aria-pressed","true");btn.setAttribute("aria-label","Açık kart");playSound("flip");
     if(!first){first=btn;return;}
     moves++;movesStat.textContent=String(moves);
     if(first.dataset.key===btn.dataset.key){
@@ -235,12 +267,12 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
       const multiplier=getComboMultiplier(combo),matchEarned=Math.round(5*multiplier);
       levelXp+=matchEarned;totalXp+=matchEarned;localStorage.setItem(STORAGE.xp,String(totalXp));
       pairsStat.textContent=matchedPairs+"/"+totalPairs;
-      statusText.textContent="Kombo x"+multiplier+"! +"+matchEarned+" XP";
+      statusText.textContent="Kombo x"+multiplier+"! +"+matchEarned+" XP";playSound("match");
       updateXp();
       if(matchedPairs===totalPairs)finishLevel();
     }else{
-      combo=0;lock=true;const prev=first;first=null;prev.classList.add("wrong");btn.classList.add("wrong");
-      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");lock=false;},620);
+      combo=0;lock=true;const prev=first;first=null;prev.classList.add("wrong");btn.classList.add("wrong");playSound("error");
+      setTimeout(()=>{prev.classList.remove("flipped","wrong");btn.classList.remove("flipped","wrong");prev.setAttribute("aria-pressed","false");btn.setAttribute("aria-pressed","false");prev.setAttribute("aria-label","Kapalı hafıza kartı");btn.setAttribute("aria-label","Kapalı hafıza kartı");lock=false;},620);
     }
   }
   function finishLevel(){
@@ -263,14 +295,50 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
     nextLvlBtn.style.display=hasNext?"inline-flex":"none";
     nextLvlBtn.textContent="Sonraki Seviye →";
     statusText.textContent="Seviye tamamlandı • "+stars+" yıldız";
-    updateXp();winModal.classList.add("show");
+    updateXp();playSound("level");winModal.classList.add("show");
   }
   let focusMode=false,nativeFullscreenWasActive=false;
   const fsBtn=document.getElementById("fsBtn");
-  function syncFocusUi(){document.body.classList.toggle("focus-mode",focusMode);fsBtn.setAttribute("aria-pressed",String(focusMode));fsBtn.textContent=focusMode?"⛶ Odak Modu":"⛶ Tam Ekran";requestAnimationFrame(resizeBoard);}
+  function syncFocusUi(){
+    document.body.classList.toggle("focus-mode",focusMode);
+    fsBtn.setAttribute("aria-pressed",String(focusMode));
+    fsBtn.textContent=focusMode?"⛶ Odak Modu":"⛶ Tam Ekran";
+    document.body.style.overflow=focusMode?"hidden":"";
+    document.body.style.position=focusMode?"fixed":"";
+    document.body.style.width=focusMode?"100%":"";
+    requestAnimationFrame(()=>{resizeBoard();if(boardWrap)boardWrap.getBoundingClientRect();});
+  }
   async function enterFocusMode(requestNative=true){focusMode=true;syncFocusUi();if(!requestNative||document.fullscreenElement)return;const target=screen,request=target.requestFullscreen||target.webkitRequestFullscreen;if(!request)return;try{await request.call(target);nativeFullscreenWasActive=true;}catch(e){nativeFullscreenWasActive=false;}}
   async function exitFocusMode(){focusMode=false;syncFocusUi();if(document.fullscreenElement){try{if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}catch(e){}}nativeFullscreenWasActive=false;}
-  document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement){focusMode=true;nativeFullscreenWasActive=true;syncFocusUi();}else if(nativeFullscreenWasActive){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}});
+  document.addEventListener("fullscreenchange",()=>{
+    if(document.fullscreenElement){focusMode=true;nativeFullscreenWasActive=true;syncFocusUi();}
+    else if(nativeFullscreenWasActive){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}
+    else {focusMode=false;syncFocusUi();}
+  });
+  document.addEventListener("webkitfullscreenchange",()=>{
+    if(!document.webkitFullscreenElement){nativeFullscreenWasActive=false;focusMode=false;syncFocusUi();}
+  });
+  soundBtn.addEventListener("click",()=>{
+    soundEnabled=!soundEnabled;localStorage.setItem("pt_mem_sound",soundEnabled?"on":"off");syncSoundButton();
+    if(soundEnabled)playSound("flip");
+  });
+  function visibleCards(){return Array.from(board.querySelectorAll(".card:not(.anchor)"));}
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      if(focusMode&&!document.fullscreenElement&&!document.webkitFullscreenElement){focusMode=false;syncFocusUi();}
+      return;
+    }
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+    if(winModal.classList.contains("show")||levelIntro.classList.contains("show"))return;
+    const cards=visibleCards();if(!cards.length)return;
+    const active=document.activeElement,index=Math.max(0,cards.indexOf(active));
+    const col=index%cfg.size,row=Math.floor(index/cfg.size);let next=index;
+    if(e.key==="ArrowLeft")next=row*cfg.size+Math.max(0,col-1);
+    if(e.key==="ArrowRight")next=row*cfg.size+Math.min(cfg.size-1,col+1);
+    if(e.key==="ArrowUp")next=Math.max(0,row-1)*cfg.size+col;
+    if(e.key==="ArrowDown")next=Math.min(cfg.size-1,row+1)*cfg.size+col;
+    next=Math.min(cards.length-1,next);e.preventDefault();cards[next].focus();
+  });
   document.querySelectorAll(".lvl-btn").forEach((b,i)=>b.addEventListener("click",()=>startLevel(i+1,"free",i)));
   document.getElementById("restartBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
   document.getElementById("replayBtn").addEventListener("click",()=>startLevel(lvlIndex,mode,mode==="free"?Math.max(0,FREE_LEVELS.findIndex(x=>x.size===cfg.size)):0));
@@ -278,7 +346,10 @@ body.focus-mode #screen{position:fixed;inset:0;z-index:50;width:100vw;height:100
   fsBtn.addEventListener("click",()=>focusMode?exitFocusMode():enterFocusMode(true));
   window.addEventListener("resize",resizeBoard);window.addEventListener("orientationchange",()=>setTimeout(resizeBoard,120));
   if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeBoard);
-  startLevel(progressionLevel,"progression");enterFocusMode(true);
+  syncSoundButton();
+  startLevel(progressionLevel,"progression");
+  // Focus mode is entered only after an explicit tap, avoiding an unsolicited
+  // fullscreen request and keeping normal page scroll/layout intact on load.
 })();
 </script>
 </body>
