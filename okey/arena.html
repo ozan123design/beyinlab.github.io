@@ -162,44 +162,56 @@ class GameState{
   canWin(hand){
     if(hand.length!==14)return false;
     if(this.isSevenPairs(hand))return true;
-    const wild=hand.filter(t=>this.isOkey(t)).length;const normal=hand.filter(t=>!this.isOkey(t));
-    if(normal.length===0)return wild%3===2;
-    const counts=new Map();for(const t of normal){const k=t.fake?"fake":t.color+":"+t.number;counts.set(k,(counts.get(k)||0)+1)}
+    const wild=hand.filter(t=>this.isOkey(t)).length;
+    const normal=hand.filter(t=>!this.isOkey(t));
     const search=(remaining,wildCount)=>{
       if(remaining.length===0)return wildCount%3===0;
-      const anchor=remaining[0];const rest=remaining.slice(1);
-      const candidates=[];
+      if(remaining.length+wildCount<3)return false;
+      const anchor=remaining[0];
+      const rest=remaining.slice(1);
+      const tryPattern=(targets)=>{
+        const selected=[anchor];
+        const pick=(position,used)=>{
+          if(position===targets.length){
+            const needed=targets.length-selected.length;
+            if(needed>wildCount)return false;
+            const ids=new Set(selected.map(t=>t.id));
+            const next=remaining.filter(t=>!ids.has(t.id));
+            return search(next,wildCount-needed);
+          }
+          const target=targets[position];
+          if(target.color===anchor.color&&target.number===anchor.number)return pick(position+1,used);
+          for(let i=0;i<rest.length;i++){
+            const candidate=rest[i];
+            if(selected.some(t=>t.id===candidate.id))continue;
+            if(candidate.color===target.color&&candidate.number===target.number){
+              selected.push(candidate);
+              if(pick(position+1,used))return true;
+              selected.pop();
+            }
+          }
+          return pick(position+1,used);
+        };
+        return pick(0,0);
+      };
       for(const size of [3,4]){
-        const need=size-1;
-        for(let mask=0;mask<(1<<rest.length);mask++){
-          if(popcount(mask)!==need)continue;
-          const group=[anchor];for(let i=0;i<rest.length;i++)if(mask&(1<<i))group.push(rest[i]);
-          const usedWild=group.filter(t=>this.isOkey(t)).length;
-          const solid=group.filter(t=>!this.isOkey(t));
-          if(usedWild>wildCount)continue;
-          if(this.validSet(solid,size))candidates.push({group,usedWild});
+        const otherColors=["red","blue","black","yellow"].filter(color=>color!==anchor.color);
+        const chooseColors=(arr,start,left,chosen)=>{
+          if(left===0){const targets=[{color:anchor.color,number:anchor.number},...chosen.map(color=>({color,number:anchor.number}))];if(tryPattern(targets))return true;return false}
+          for(let i=start;i<=arr.length-left;i++){chosen.push(arr[i]);if(chooseColors(arr,i+1,left-1,chosen))return true;chosen.pop()}
+          return false;
+        };
+        if(chooseColors(otherColors,0,size-1,[]))return true;
+        const minStart=Math.max(1,anchor.number-size+1);
+        const maxStart=Math.min(anchor.number,14-size);
+        for(let sequenceStart=minStart;sequenceStart<=maxStart;sequenceStart++){
+          const targets=[];for(let n=sequenceStart;n<sequenceStart+size;n++)targets.push({color:anchor.color,number:n});
+          if(tryPattern(targets))return true;
         }
-      }
-      for(const c of candidates){const ids=new Set(c.group.map(t=>t.id));const next=remaining.filter(t=>!ids.has(t.id));if(search(next,wildCount-c.usedWild))return true}
-      for(const size of [3,4]){
-        const group=[anchor];const chosen=[];
-        const walk=(start,slots)=>{if(slots===0){const solid=group.filter(t=>!this.isOkey(t));const wildUsed=group.length-solid.length;if(wildUsed<=wildCount&&this.validSet(solid,size)){const ids=new Set(group.map(t=>t.id));if(search(remaining.filter(t=>!ids.has(t.id)),wildCount-wildUsed))return true}return false}
-          for(let i=start;i<remaining.length;i++){if(i===0)continue;group.push(remaining[i]);if(walk(i+1,slots-1))return true;group.pop()}return false};
-        if(walk(1,size-1))return true;
       }
       return false;
     };
     return search(normal,wild);
-  }
-  validSet(tiles,size){
-    if(tiles.length===0)return true;
-    if(tiles.length===1)return true;
-    const sameNumber=tiles.every(t=>t.number===tiles[0].number)&&new Set(tiles.map(t=>t.color)).size===tiles.length;
-    if(sameNumber)return true;
-    if(tiles.some(t=>t.color!==tiles[0].color))return false;
-    const nums=tiles.map(t=>t.number).sort((a,b)=>a-b);
-    for(let start=1;start<=14-size;start++){const end=start+size-1;if(nums.every(n=>n>=start&&n<=end)&&new Set(nums).size===nums.length)return true}
-    return false;
   }
   isSevenPairs(hand){
     const wild=hand.filter(t=>this.isOkey(t)).length;const normal=hand.filter(t=>!this.isOkey(t));const counts=new Map();
