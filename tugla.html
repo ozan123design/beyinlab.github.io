@@ -113,121 +113,223 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <footer class="footer"><span>Dokunmatik kontrol alanı hazır</span><strong>STAGE 01 / READY FOR STAGE 02</strong></footer>
 </div>
 <script>
-
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
-  const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
-  const stage = $("stage");
-  const modal = $("gameModal"), levelsModal = $("levelModal"), exitModal = $("exitModal");
-  const title = $("gameModalTitle"), message = $("gameModalText"), result = $("resultScore");
-  const startBtn = $("mainActionBtn"), levelsBtn = $("openLevelsBtn");
-  const levelGrid = $("levelGrid");
-  if (!ctx) { message.textContent = "Tarayıcınız oyun alanını başlatamadı. Sayfayı yenileyin."; return; }
+  const canvas=$("gameCanvas"),ctx=canvas.getContext("2d"),stage=$("stage"),app=$("app");
+  const modal=$("gameModal"),levelsModal=$("levelModal"),exitModal=$("exitModal");
+  const title=$("gameModalTitle"),message=$("gameModalText"),result=$("resultScore");
+  const startBtn=$("mainActionBtn"),levelsBtn=$("openLevelsBtn");
+  if(!ctx){message.textContent="Tarayıcınız oyun alanını başlatamadı.";return;}
 
-  const palettes = [["#a855f7","#d946ef"],["#22d3ee","#818cf8"],["#f97316","#ec4899"],["#34d399","#a78bfa"]];
-  let w=0,h=0, dpr=1, bricks=[], score=0, lives=3, level=1, running=false, state="menu";
-  let paddle={x:0,y:0,w:120,h:13}, ball={x:0,y:0,r:8,vx:0,vy:0};
-  let left=false,right=false,pointer=false,last=0, raf=0, muted=false;
-  let unlocked=0;
-  try { unlocked=Number(localStorage.getItem("playtroop_brick_unlocked")||0)||0; } catch(e) {}
+  const palettes=[["#a855f7","#d946ef"],["#06b6d4","#38bdf8"],["#f97316","#fb7185"],["#10b981","#34d399"],["#6366f1","#818cf8"]];
+  const powerTypes=[
+    {id:"wide",label:"W",name:"GENİŞ RAKET",color:"#4ade80"},
+    {id:"slow",label:"S",name:"YAVAŞ TOP",color:"#60a5fa"},
+    {id:"life",label:"+",name:"EKSTRA CAN",color:"#fb923c"},
+    {id:"fire",label:"F",name:"ATEŞ TOPU",color:"#f472b6"}
+  ];
+  let w=0,h=0,dpr=1,bricks=[],drops=[],particles=[];
+  let score=0,lives=3,level=1,running=false,state="menu",left=false,right=false,pointer=false,last=0,muted=false,unlocked=0;
+  let paddle={x:0,y:0,w:120,baseW:120,h:14};
+  let ball={x:0,y:0,r:8,vx:0,vy:0};
+  let wideTimer=0,slowTimer=0,fireTimer=0,hitCount=0,combo=0,comboTimer=0;
+  try{unlocked=Number(localStorage.getItem("playtroop_brick_unlocked")||0)||0;}catch(e){}
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rnd=(a,b)=>a+Math.random()*(b-a);
 
   function resize(){
-    const rect=stage.getBoundingClientRect();
-    w=Math.max(1,rect.width); h=Math.max(1,rect.height);
-    dpr=Math.min(devicePixelRatio||1,2);
-    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+    const rect=stage.getBoundingClientRect(),nw=Math.max(1,rect.width),nh=Math.max(1,rect.height);
+    const sx=w?nw/w:1,sy=h?nh/h:1;
+    if(w&&h){
+      paddle.x*=sx;paddle.y*=sy;paddle.w*=sx;paddle.baseW*=sx;
+      ball.x*=sx;ball.y*=sy;ball.r=Math.max(6,ball.r*Math.min(sx,sy));
+      ball.vx*=sx;ball.vy*=sy;
+      bricks.forEach(b=>{b.x*=sx;b.y*=sy;b.w*=sx;b.h*=sy;});
+      drops.forEach(p=>{p.x*=sx;p.y*=sy;p.size*=Math.min(sx,sy);});
+      particles.forEach(p=>{p.x*=sx;p.y*=sy;});
+    }else{
+      paddle.w=clamp(nw*.23,88,158);paddle.baseW=paddle.w;paddle.h=14;
+      paddle.x=(nw-paddle.w)/2;paddle.y=nh-Math.max(38,nh*.09);
+      ball.r=8;attach();
+    }
+    w=nw;h=nh;dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    paddle.w=clamp(w*.23,86,154); paddle.h=13; paddle.y=h- Math.max(34,h*.09);
-    paddle.x=clamp(paddle.x||((w-paddle.w)/2),0,w-paddle.w);
-    if(state!=="playing") attach();
-    layoutBricks(); draw();
+    paddle.y=h-Math.max(38,h*.09);paddle.x=clamp(paddle.x,0,w-paddle.w);
+    if(!bricks.length&&state!=="playing")layoutBricks();
+    draw();
   }
   function layoutBricks(){
-    const rows=Math.min(9,4+Math.floor((level-1)/3)), cols=Math.min(12,8+Math.floor((level-1)/4));
-    const gap=5, pad=Math.max(12,w*.035), bw=(w-2*pad-gap*(cols-1))/cols, bh=clamp(h*.043,13,25);
+    const rows=Math.min(9,4+Math.floor((level-1)/3)),cols=Math.min(12,8+Math.floor((level-1)/4));
+    const gap=Math.max(4,Math.min(7,w*.009)),pad=Math.max(13,w*.035);
+    const bw=(w-2*pad-gap*(cols-1))/cols,bh=clamp(h*.045,15,27);
     bricks=[];
-    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-      if(level>2 && (r+c+level)%7===0) continue;
-      bricks.push({x:pad+c*(bw+gap),y:Math.max(58,h*.13)+r*(bh+gap),w:bw,h:bh,hp:level>5&&(r+c)%5===0?2:1,color:palettes[(r+level)%palettes.length][(r+c)%2]});
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      if(level>2&&(r+c+level)%8===0)continue;
+      const hp=level>4&&(r+c)%6===0?2:1;
+      bricks.push({x:pad+c*(bw+gap),y:Math.max(66,h*.145)+r*(bh+gap),w:bw,h:bh,hp,maxHp:hp,color:palettes[(r+level)%palettes.length][(r+c)%2]});
     }
   }
   function attach(){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-3;ball.vx=0;ball.vy=0;}
   function updateHud(){
-    $("levelHud").textContent=level+"/20"; $("scoreHud").textContent=score.toLocaleString("tr-TR");
+    $("levelHud").textContent=level+"/20";$("scoreHud").textContent=score.toLocaleString("tr-TR");
     $("livesHud").textContent="♥".repeat(Math.max(0,lives))+"♡".repeat(Math.max(0,3-lives));
+    $("comboFill").style.width=clamp(combo/5*100,0,100)+"%";
+    const active=[];
+    if(wideTimer>0)active.push("↔ Geniş raket");
+    if(slowTimer>0)active.push("◷ Yavaş top");
+    if(fireTimer>0)active.push("✦ Ateş topu");
+    $("powerStatus").innerHTML=active.map(x=>'<span class="power-chip">'+x+'</span>').join("");
   }
   function newGame(n=1){
-    level=clamp(n,1,20); score=0; lives=3; state="ready"; running=true;
-    layoutBricks(); paddle.x=(w-paddle.w)/2; attach(); modal.classList.remove("open"); levelsModal.classList.remove("open");
-    updateHud(); launch();
+    level=clamp(n,1,20);score=0;lives=3;state="ready";running=true;
+    wideTimer=slowTimer=fireTimer=hitCount=combo=comboTimer=0;drops=[];particles=[];
+    paddle.w=paddle.baseW;layoutBricks();paddle.x=(w-paddle.w)/2;attach();
+    modal.classList.remove("open");levelsModal.classList.remove("open");
+    updateHud();launch();
   }
   function launch(){
-    if(state!=="ready") return;
-    const a=-Math.PI/2+(Math.random()-.5)*.35, speed=390+level*8;
-    ball.vx=Math.cos(a)*speed; ball.vy=Math.sin(a)*speed; state="playing";
+    if(state!=="ready")return;
+    const a=-Math.PI/2+(Math.random()-.5)*.38,speed=(slowTimer>0?300:390)+level*7;
+    ball.vx=Math.cos(a)*speed;ball.vy=Math.sin(a)*speed;state="playing";
   }
   function move(x){paddle.x=clamp(x-paddle.w/2,0,w-paddle.w);if(state==="ready")attach();}
-  function hitRect(x,y,r,rect){
-    const px=clamp(x,rect.x,rect.x+rect.w), py=clamp(y,rect.y,rect.y+rect.h);
+  function hitRect(x,y,r,o){
+    const px=clamp(x,o.x,o.x+o.w),py=clamp(y,o.y,o.y+o.h);
     return (x-px)**2+(y-py)**2<=r*r;
+  }
+  function burst(x,y,color){
+    for(let i=0;i<9;i++){const a=Math.random()*Math.PI*2,s=rnd(45,170);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.25,.55),max:.55,color});}
+  }
+  function spawnDrop(x,y){
+    const t=powerTypes[Math.floor(Math.random()*powerTypes.length)];
+    drops.push({x:x-13,y,size:26,vy:145,type:t});
+  }
+  function activate(t){
+    if(t==="wide"){wideTimer=12;paddle.w=Math.min(paddle.baseW*1.55,w*.48);paddle.x=clamp(paddle.x,0,w-paddle.w);}
+    if(t==="slow"){slowTimer=9;const speed=Math.hypot(ball.vx,ball.vy);if(speed){ball.vx*=.72;ball.vy*=.72;}}
+    if(t==="life"){lives=Math.min(5,lives+1);}
+    if(t==="fire"){fireTimer=8;}
+    burst(paddle.x+paddle.w/2,paddle.y,t.color);updateHud();
+  }
+  function brickHit(b){
+    b.hp--;hitCount++;combo++;comboTimer=2.2;
+    score+=b.hp<=0?25:8;
+    burst(ball.x,ball.y,b.color);
+    if(b.hp<=0){
+      const idx=bricks.indexOf(b);if(idx>=0)bricks.splice(idx,1);
+      // Ödül düşürme: yok edilen tuğlalarda ortalama %38, her 4. tuğlada garanti.
+      if(hitCount%4===0||Math.random()<.38)spawnDrop(b.x+b.w/2,b.y+b.h);
+    }
   }
   function update(dt){
     if(state!=="playing")return;
-    if(left!==right) paddle.x=clamp(paddle.x+(right?1:-1)*720*dt,0,w-paddle.w);
-    const ox=ball.x,oy=ball.y; ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-    if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);}
-    if(ball.x>w-ball.r){ball.x=w-ball.r;ball.vx=-Math.abs(ball.vx);}
-    if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);}
-    if(ball.vy>0 && hitRect(ball.x,ball.y,ball.r,{x:paddle.x,y:paddle.y,w:paddle.w,h:paddle.h}) && oy+ball.r<=paddle.y+paddle.h+8){
-      ball.y=paddle.y-ball.r; const hit=clamp((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2),-1,1);
-      const a=-Math.PI/2+hit*1.15, speed=clamp(Math.hypot(ball.vx,ball.vy)*1.015,370,620);
-      ball.vx=Math.cos(a)*speed;ball.vy=Math.sin(a)*speed;
-    }
-    for(let i=bricks.length-1;i>=0;i--){
-      const b=bricks[i];
-      if(hitRect(ball.x,ball.y,ball.r,{x:b.x,y:b.y,w:b.w,h:b.h})){
-        if(oy+ball.r<=b.y || oy-ball.r>=b.y+b.h) ball.vy*=-1; else ball.vx*=-1;
-        b.hp--;score+=b.hp<=0?25:5;if(b.hp<=0)bricks.splice(i,1);break;
+    if(left!==right)paddle.x=clamp(paddle.x+(right?1:-1)*760*dt,0,w-paddle.w);
+    if(wideTimer>0){wideTimer=Math.max(0,wideTimer-dt);if(!wideTimer){paddle.w=paddle.baseW;paddle.x=clamp(paddle.x,0,w-paddle.w);}}
+    if(slowTimer>0){slowTimer=Math.max(0,slowTimer-dt);if(!slowTimer){const sp=Math.hypot(ball.vx,ball.vy);if(sp){const ns=390+level*7;ball.vx*=ns/sp;ball.vy*=ns/sp;}}}
+    if(fireTimer>0)fireTimer=Math.max(0,fireTimer-dt);
+    if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0;}
+    // Alt adımlar hızlı topun tuğlaların içinden geçmesini önler.
+    const steps=3,step=dt/steps;
+    for(let k=0;k<steps;k++){
+      const ox=ball.x,oy=ball.y;ball.x+=ball.vx*step;ball.y+=ball.vy*step;
+      if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx);}
+      if(ball.x>w-ball.r){ball.x=w-ball.r;ball.vx=-Math.abs(ball.vx);}
+      if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy);}
+      if(ball.vy>0&&hitRect(ball.x,ball.y,ball.r,{x:paddle.x,y:paddle.y,w:paddle.w,h:paddle.h})&&oy+ball.r<=paddle.y+paddle.h+10){
+        ball.y=paddle.y-ball.r;
+        const hit=clamp((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2),-.95,.95);
+        const a=-Math.PI/2+hit*1.08,speed=clamp(Math.hypot(ball.vx,ball.vy)*1.005,340,650);
+        ball.vx=Math.cos(a)*speed;ball.vy=Math.sin(a)*speed;
+      }
+      for(let i=bricks.length-1;i>=0;i--){
+        const b=bricks[i];if(!hitRect(ball.x,ball.y,ball.r,b))continue;
+        if(fireTimer<=0){if(oy+ball.r<=b.y+4||oy-ball.r>=b.y+b.h-4)ball.vy*=-1;else ball.vx*=-1;}
+        brickHit(b);break;
+      }
+      if(ball.y-ball.r>h){
+        lives--;updateHud();
+        if(lives<=0){finish(false);return;}
+        state="ready";attach();return;
       }
     }
-    if(ball.y-ball.r>h){
-      lives--; updateHud();
-      if(lives<=0){finish(false);return;}
-      state="ready";attach();
+    for(let i=drops.length-1;i>=0;i--){
+      const p=drops[i];p.y+=p.vy*dt;
+      if(p.y>h+35){drops.splice(i,1);continue;}
+      if(p.y+p.size>=paddle.y&&p.y<=paddle.y+paddle.h&&p.x+p.size>=paddle.x&&p.x<=paddle.x+paddle.w){
+        activate(p.type);score+=50;drops.splice(i,1);
+      }
     }
-    if(!bricks.length){score+=100+lives*25;updateHud();if(level>=20)finish(true);else{level++;unlocked=Math.max(unlocked,level-1);try{localStorage.setItem("playtroop_brick_unlocked",String(unlocked));}catch(e){}layoutBricks();state="ready";attach();title.textContent="BÖLÜM "+(level-1)+" TAMAMLANDI!";message.textContent="Sıradaki bölüm hazır. Devam etmek için butona dokun.";result.textContent="Skor: "+score.toLocaleString("tr-TR");startBtn.textContent="Sonraki bölüm";modal.classList.add("open");}}
+    for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1);}
+    if(!bricks.length){
+      score+=100+lives*25;updateHud();
+      if(level>=20){finish(true);return;}
+      level++;unlocked=Math.max(unlocked,level-1);try{localStorage.setItem("playtroop_brick_unlocked",String(unlocked));}catch(e){}
+      layoutBricks();state="ready";attach();title.textContent="BÖLÜM "+(level-1)+" TAMAMLANDI!";
+      message.textContent="Sıradaki bölüm hazır. Devam etmek için butona dokun.";
+      result.textContent="Skor: "+score.toLocaleString("tr-TR");startBtn.textContent="Sonraki bölüm";modal.classList.add("open");
+    }
     updateHud();
   }
   function finish(won){
-    state=won?"won":"over";running=false;
-    title.textContent=won?"TEBRİKLER! TÜM BÖLÜMLER TAMAM":"OYUN BİTTİ";
+    state=won?"won":"over";running=false;title.textContent=won?"TEBRİKLER! TÜM BÖLÜMLER TAMAM":"OYUN BİTTİ";
     message.textContent=won?"20 bölümün tamamını geçtin!":"Canların bitti. Yeniden deneyebilirsin.";
-    result.textContent="Skor: "+score.toLocaleString("tr-TR");
-    startBtn.textContent="Yeniden başlat";levelsBtn.textContent="Bölüm seç";modal.classList.add("open");
+    result.textContent="Skor: "+score.toLocaleString("tr-TR");startBtn.textContent="Yeniden başlat";levelsBtn.textContent="Bölüm seç";modal.classList.add("open");
+  }
+  function rounded(x,y,ww,hh,r){
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,y,ww,hh,r);
+    else{ctx.moveTo(x+r,y);ctx.arcTo(x+ww,y,x+ww,y+hh,r);ctx.arcTo(x+ww,y+hh,x,y+hh,r);ctx.arcTo(x,y+hh,x,y,r);ctx.arcTo(x,y,x+ww,y,r);}
+    ctx.closePath();
   }
   function draw(){
     ctx.clearRect(0,0,w,h);
-    const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#100821");bg.addColorStop(1,"#090514");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="rgba(184,132,255,.07)";ctx.lineWidth=1;
+    const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#100821");bg.addColorStop(1,"#080512");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle="rgba(184,132,255,.055)";ctx.lineWidth=1;
     for(let x=0;x<w;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
     for(let y=0;y<h;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-    for(const b of bricks){ctx.save();ctx.shadowColor=b.color;ctx.shadowBlur=12;const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#fff");g.addColorStop(.18,b.color);g.addColorStop(1,b.color);ctx.fillStyle=g;round(b.x,b.y,b.w,b.h,5);ctx.fill();ctx.restore();}
-    ctx.save();ctx.shadowColor="#c084fc";ctx.shadowBlur=22;const pg=ctx.createLinearGradient(paddle.x,paddle.y,paddle.x+paddle.w,paddle.y);pg.addColorStop(0,"#7c3aed");pg.addColorStop(.5,"#e879f9");pg.addColorStop(1,"#8b5cf6");ctx.fillStyle=pg;round(paddle.x,paddle.y,paddle.w,paddle.h,8);ctx.fill();ctx.restore();
-    ctx.save();ctx.shadowColor="#67e8f9";ctx.shadowBlur=22;const g=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r*1.5);g.addColorStop(0,"#fff");g.addColorStop(.45,"#a5f3fc");g.addColorStop(1,"#22d3ee");ctx.fillStyle=g;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
+    for(const b of bricks){
+      ctx.save();ctx.shadowColor=b.color;ctx.shadowBlur=9;
+      const g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#ffffff");g.addColorStop(.16,b.color);g.addColorStop(1,b.color);
+      rounded(b.x,b.y,b.w,b.h,Math.min(6,b.h*.22));ctx.fillStyle=g;ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=1;ctx.stroke();
+      // Üst parlama ve alt gölge tuğla kenarlarını belirginleştirir.
+      ctx.fillStyle="rgba(255,255,255,.42)";rounded(b.x+3,b.y+2,b.w-6,Math.max(2,b.h*.16),3);ctx.fill();
+      ctx.fillStyle="rgba(0,0,0,.18)";rounded(b.x+2,b.y+b.h*.78,b.w-4,Math.max(2,b.h*.13),3);ctx.fill();
+      if(b.hp>1){ctx.fillStyle="#fff";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("Ⅱ",b.x+b.w/2,b.y+b.h/2);}
+      ctx.restore();
+    }
+    for(const p of drops){
+      ctx.save();ctx.shadowColor=p.type.color;ctx.shadowBlur=18;
+      const g=ctx.createLinearGradient(p.x,p.y,p.x+p.size,p.y+p.size);g.addColorStop(0,"#fff");g.addColorStop(.25,p.type.color);g.addColorStop(1,p.type.color);
+      rounded(p.x,p.y,p.size,p.size,8);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();
+      ctx.shadowBlur=0;ctx.fillStyle="#160d25";ctx.font="900 15px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(p.type.label,p.x+p.size/2,p.y+p.size/2+1);ctx.restore();
+    }
+    for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+    ctx.save();ctx.shadowColor="#c084fc";ctx.shadowBlur=20;
+    const pg=ctx.createLinearGradient(paddle.x,paddle.y,paddle.x+paddle.w,paddle.y);pg.addColorStop(0,"#7c3aed");pg.addColorStop(.5,"#f0abfc");pg.addColorStop(1,"#8b5cf6");
+    rounded(paddle.x,paddle.y,paddle.w,paddle.h,8);ctx.fillStyle=pg;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1;ctx.stroke();ctx.restore();
+    ctx.save();ctx.shadowColor=fireTimer>0?"#fb7185":"#67e8f9";ctx.shadowBlur=fireTimer>0?26:20;
+    const g=ctx.createRadialGradient(ball.x-3,ball.y-3,1,ball.x,ball.y,ball.r*1.6);g.addColorStop(0,"#fff");g.addColorStop(.45,fireTimer>0?"#fda4af":"#a5f3fc");g.addColorStop(1,fireTimer>0?"#e11d48":"#22d3ee");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();ctx.restore();
   }
-  function round(x,y,ww,hh,r){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill();}
-  function frame(t){const dt=Math.min(.03,(t-(last||t))/1000);last=t;if(running)update(dt);draw();raf=requestAnimationFrame(frame);}
+  function frame(t){const dt=Math.min(.032,(t-(last||t))/1000);last=t;if(running)update(dt);draw();requestAnimationFrame(frame);}
   function buildLevels(){
-    levelGrid.innerHTML="";
-    for(let i=1;i<=20;i++){const b=document.createElement("button");b.className="level-option "+(i<=unlocked+1?"available":"practice");b.innerHTML="<strong>"+String(i).padStart(2,"0")+" · Bölüm</strong><small>"+(i<=unlocked+1?"Oynamaya hazır":"Serbest deneme")+"</small>";b.addEventListener("click",()=>newGame(i));levelGrid.appendChild(b);}
+    const grid=$("levelGrid");grid.innerHTML="";
+    for(let i=1;i<=20;i++){const b=document.createElement("button");b.className="level-option "+(i<=unlocked+1?"available":"practice");b.innerHTML="<strong>"+String(i).padStart(2,"0")+" · Bölüm</strong><small>"+(i<=unlocked+1?"Oynamaya hazır":"Serbest deneme")+"</small>";b.addEventListener("click",()=>newGame(i));grid.appendChild(b);}
   }
-  startBtn.addEventListener("click",()=>{if(state==="ready" && modal.classList.contains("open")){modal.classList.remove("open");launch();}else newGame(1);});
+  startBtn.addEventListener("click",()=>{if(state==="ready"&&modal.classList.contains("open")){modal.classList.remove("open");launch();}else newGame(1);});
   levelsBtn.addEventListener("click",()=>{modal.classList.remove("open");buildLevels();levelsModal.classList.add("open");});
   $("closeLevelsBtn").addEventListener("click",()=>{levelsModal.classList.remove("open");modal.classList.add("open");});
   $("soundBtn").addEventListener("click",()=>{muted=!muted;$("soundBtn").textContent=muted?"♪ Sessiz":"♪ Ses Açık";});
-  $("fullscreenBtn").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("app").requestFullscreen();else await document.exitFullscreen();}catch(e){}});
+  function toggleFullscreen(){
+    if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});return;}
+    if(app.requestFullscreen){app.requestFullscreen().catch(()=>app.classList.toggle("fallback-fullscreen"));}
+    else app.classList.toggle("fallback-fullscreen");
+  }
+  $("fullscreenBtn").addEventListener("click",toggleFullscreen);
+  document.addEventListener("fullscreenchange",()=>{setTimeout(resize,80);});
   $("exitBtn").addEventListener("click",()=>exitModal.classList.add("open"));
   $("cancelExitBtn").addEventListener("click",()=>exitModal.classList.remove("open"));
   $("confirmExitBtn").addEventListener("click",()=>{location.href="index.html";});
@@ -237,10 +339,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")left=true;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")right=true;if(e.code==="Space"){e.preventDefault();launch();}});
   document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")right=false;});
   window.addEventListener("resize",resize);
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
   resize();updateHud();buildLevels();requestAnimationFrame(frame);
   window.addEventListener("error",e=>{message.textContent="Oyun hatası: "+(e.message||"Bilinmeyen hata");modal.classList.add("open");});
 })();
-
 </script>
 </body>
 </html>
