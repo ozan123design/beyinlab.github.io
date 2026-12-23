@@ -13,3 +13,31 @@ main{max-width:1180px;margin:auto}.hero{min-height:420px;margin:30px 20px 65px;b
 .mobile-nav.cyber-bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;z-index:999!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;padding:8px 4px!important;border:1px solid #c084fc42!important;border-radius:17px!important;background:#160d22ed!important;backdrop-filter:blur(20px);box-shadow:0 8px 30px #0008,0 0 24px #9333ea16}.mobile-nav a{display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;color:#b5a1c8!important;text-decoration:none!important;font-size:19px!important;padding:3px!important}.mobile-nav a small{font-size:9px!important;font-weight:800!important}.mobile-nav a.is-active{color:#e3baff!important}.mobile-nav a.is-active span{filter:drop-shadow(0 0 7px #c084fc)}
 @media(min-width:900px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{margin-top:36px}}
 @media(max-width:700px){.topbar{height:63px!important;padding:0 13px!important}.desktop-nav{display:none!important}.header-stats{display:none!important}.brand-mark{width:35px;height:35px}.pt-brand-meta strong{font-size:17px}.hero{margin:13px 12px 42px;min-height:390px;padding:27px 21px;border-radius:20px}.hero h1{font-size:43px;letter-spacing:-1.6px;margin-top:18px}.hero-copy>p{font-size:13px;max-width:340px}.hero-orb{width:150px;height:150px;right:-12px;top:23%;opacity:.38}.orb-core{width:85px;height:85px;border-radius:26px;font-size:30px}.orb-chip{font-size:7px;padding:6px}.chip-a{right:0}.chip-b{left:-3px}.ring-two{inset:15px}.hero-facts{gap:8px;font-size:8px;flex-wrap:wrap}.games-section{padding:0 12px 35px!important}.section-top{align-items:stretch;flex-direction:column;gap:14px}.section-top h2{font-size:31px}.search-wrap{width:100%}.category-strip{gap:7px}.pt-category-card{min-width:86px;padding:10px 11px!important}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.game-art-box{height:clamp(105px,30vw,145px)!important;min-height:105px!important}.game-ribbon{top:8px;left:8px;font-size:8px!important;padding:5px 7px!important}.game-card-title{font-size:14px!important;padding:10px 10px 2px!important}.game-card-desc{font-size:10px!important;padding:0 10px!important;min-height:42px}.game-play{margin:9px 10px 0!important;padding:7px 9px!important;font-size:9px!important}.game-live-status{padding:6px 10px 0!important;font-size:8px!important}.cyber-tournament,.daily-section,.profile-section{margin:20px 12px!important}footer{margin:20px 12px 0;gap:10px;flex-wrap:wrap}.auth-card{max-width:calc(100vw - 24px)}}
+
+/* CARD ART FIX: show each game's own illustration instead of unrelated stock photos */
+.game-card .game-art-box{
+  background:#211331!important;
+}
+.game-card:nth-child(n) .game-art-box{
+  background:#211331!important;
+}
+.game-card .game-art-box>svg,
+.game-card .game-art-box>.cyber-game-art,
+.game-card .game-art-box>.brain-art{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  object-fit:cover!important;
+}
+.game-card .game-art-box>.cyber-game-art,
+.game-card .game-art-box>.brain-art{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.game-card .game-art-box>svg{position:absolute;inset:0}
+.game-card .game-art-box:after{pointer-events:none}
+@media(max-width:700px){
+  .game-art-box{height:clamp(112px,31vw,150px)!important;min-height:112px!important}
+}
