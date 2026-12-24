@@ -143,3 +143,16 @@ body:has(.game-screen:not([hidden])) .app-shell{width:100%;max-width:none;margin
 }
 @media(max-width:380px){.opponent-left{top:29%}.opponent-right{top:29%}.center-table{top:39%}.piles{gap:18px}.player-hand .playing-card{margin-left:-17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Aşama 3 — gerçek oyun kontrolleri */
+.turn-status{min-height:22px;margin:5px auto 4px;padding:5px 12px;color:#b9f8df;font-size:11px;font-weight:800;text-align:center;letter-spacing:.2px}
+.game-actions{display:flex;justify-content:center;gap:8px;min-height:34px;margin:0 auto 2px}
+.game-action{padding:8px 16px;border-radius:10px;background:linear-gradient(100deg,#ffad54,#f15b3e);color:#24140d;font-size:11px;font-weight:900;box-shadow:0 5px 16px #0003}
+.game-action:disabled{opacity:.4}
+.secondary-action{background:#25494a;color:#e9fff7;border:1px solid #6aa995}
+.restart-action{background:linear-gradient(100deg,#6df0bb,#25b88a);color:#06241c}
+.player-hand .playing-card:disabled{cursor:default;filter:saturate(.72) brightness(.78)}
+.player-hand .playing-card.card-unplayable{opacity:.76}
+.deck-button:disabled{cursor:not-allowed}
+@media(max-width:650px){.turn-status{font-size:10px;padding:3px 8px}.game-action{padding:7px 13px;font-size:10px}.game-actions{min-height:30px}}
