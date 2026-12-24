@@ -82,6 +82,8 @@ const mats={
  window:new THREE.MeshBasicMaterial({color:'#f7c978'}),
  windowBlue:new THREE.MeshBasicMaterial({color:'#8bdfff'})
 };
+function facadeTexture(base,lit){const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,512);for(let y=18;y<500;y+=42)for(let xx=14;xx<250;xx+=38){if(Math.random()<.18)continue;x.fillStyle=Math.random()<.24?lit:'#14283a';x.fillRect(xx,y,18,25);x.strokeStyle='#172b3c';x.lineWidth=3;x.strokeRect(xx-2,y-2,22,29)}x.fillStyle='#ffffff12';for(let y=0;y<512;y+=64)x.fillRect(0,y,256,2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+mats.building1.map=facadeTexture('#344b61','#f2c879');mats.building2.map=facadeTexture('#435567','#9eddf1');mats.building3.map=facadeTexture('#283b50','#f4d18a');Object.values(mats).forEach(m=>{if(m&&m.map)m.needsUpdate=true});
 function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function makeRoadTexture(){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#303741';x.fillRect(0,0,512,512);for(let i=0;i<11000;i++){const v=80+Math.random()*65;x.fillStyle='rgba('+v+','+v+','+(v+8)+','+(Math.random()*.16)+')';x.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1+Math.random()*2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,28);t.colorSpace=THREE.SRGBColorSpace;return t}
 mats.asphalt.map=makeRoadTexture();
@@ -93,7 +95,7 @@ const dashes=[];for(let i=0;i<44;i++)for(const x of[-2,2])dashes.push(box(.11,.0
 const rails=[];for(const side of[-1,1]){const rail=box(.18,.55,340,mats.rail,side*7.15,.42,-130);rails.push(rail);for(let i=0;i<45;i++)box(.25,.95,.28,mats.pole,side*7.15,.3,-i*7.5)}
 // Skyline: detailed building blocks with illuminated window grids.
 const skyline=[];
-function building(x,z,w,h,d,variant){const g=new THREE.Group();const mat=[mats.building1,mats.building2,mats.building3][variant%3];box(w,h,d,mat,0,h/2,0,g);const rows=Math.min(12,Math.floor(h/2.3)),cols=Math.max(2,Math.floor(w/1.25));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(Math.random()<.18)continue;const wx=-w/2+.48+c*(w-.9)/Math.max(1,cols-1),wy=1.1+r*1.8;box(.34,.62,.035,Math.random()<.24?mats.windowBlue:mats.window,wx,wy,d/2+.025,g)}g.position.set(x,0,z);scene.add(g);skyline.push(g);return g}
+function building(x,z,w,h,d,variant){const g=new THREE.Group();const mat=[mats.building1,mats.building2,mats.building3][variant%3];box(w,h,d,mat,0,h/2,0,g);g.position.set(x,0,z);scene.add(g);skyline.push(g);return g}
 for(let i=0;i<28;i++){const z=-i*12-20;const h=10+Math.random()*28;building(-18-Math.random()*9,z,5+Math.random()*5,h,5, i);building(18+Math.random()*9,z-5,5+Math.random()*5,9+Math.random()*30,5,i+1)}
 // Street lamps and illuminated signs.
 const street=[];function lamp(x,z){const g=new THREE.Group();box(.16,5,.16,mats.pole,0,2.5,0,g);box(1.5,.12,.22,mats.pole,x<0?.65:-.65,5,0,g);const light=box(.8,.16,.32,mats.glow,x<0?.95:-.95,4.9,0,g);light.material=new THREE.MeshBasicMaterial({color:'#ffe3a0'});g.position.set(x,0,z);scene.add(g);street.push(g)}
