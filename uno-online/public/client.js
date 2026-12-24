@@ -115,8 +115,9 @@
     $("startGameBtn").hidden = !isHost;
     $("startGameBtn").disabled = room.players.length < 1 || room.started;
     showMessage("lobbyMessage", room.started ? "Oyun başlatıldı." :
-      room.players.length === 1 ? "Tek başına başlayabilirsin; diğer 3 koltuğu botlar dolduracak." :
-      "Oyun başlayınca eksik koltukları botlar dolduracak. İstersen arkadaşını bekleyebilirsin.");
+      room.players.length === 1 ? "Tek başına başlatırsan 3 bot eklenir. Arkadaşların katılırsa yalnızca gerçek oyuncular oynar." :
+      room.players.length < 4 ? "Şu anda " + room.players.length + " gerçek oyuncusunuz. Oyun bu oyuncu sayısıyla başlayacak; bot eklenmeyecek. İsterseniz diğer arkadaşlarınızı da bekleyebilirsiniz." :
+      "4 gerçek oyuncu tamamlandı. Oyunu başlatabilirsiniz.");
   }
   function handleRoomResult(result) {
     if (!result || !result.ok) return showMessage("entryMessage", result?.error || "İşlem gerçekleştirilemedi.");
