@@ -4,8 +4,85 @@
   const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
   const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
   let currentRoom = null, isHost = false, gameState = null, pendingWildId = null;
+  let audioEnabled = true, audioContext = null, lastTurnState = false;
+  const soundKey = "playtroop-uno-sound";
 
-  function showMessage(target, message) { $(target).textContent = message || ""; }
+  function showMessage(target, message) { if ($(target)) $(target).textContent = message || ""; }
+  function audio() {
+    if (!audioEnabled) return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    return audioContext;
+  }
+  function tone(freq, duration = .12, type = "sine", volume = .045, delay = 0) {
+    const ctx = audio(); if (!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + .015);
+    gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + duration + .03);
+  }
+  function playSound(kind) {
+    if (!audioEnabled) return;
+    if (kind === "draw") { tone(260,.09,"triangle"); tone(190,.08,"triangle",.035,.08); }
+    else if (kind === "play") { tone(520,.07,"sine"); tone(760,.1,"sine",.04,.06); }
+    else if (kind === "turn") { tone(660,.12,"sine"); tone(880,.16,"sine",.04,.12); }
+    else if (kind === "plus2" || kind === "plus4" || kind === "penalty") {
+      tone(180,.22,"sawtooth",.035); tone(125,.28,"triangle",.045,.13);
+    } else if (kind === "uno") {
+      tone(620,.13,"square",.035); tone(830,.2,"square",.035,.14);
+    } else if (kind === "win") {
+      [523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.05,i*.14));
+    }
+  }
+  function ensureExtras() {
+    if (!$("soundToggle")) {
+      const toggle = document.createElement("button");
+      toggle.id = "soundToggle"; toggle.className = "sound-toggle";
+      toggle.type = "button"; toggle.textContent = "♫ Ses açık";
+      document.querySelector(".game-topbar").append(toggle);
+      toggle.addEventListener("click", () => {
+        audioEnabled = !audioEnabled; localStorage.setItem(soundKey, audioEnabled ? "1" : "0");
+        toggle.textContent = audioEnabled ? "♫ Ses açık" : "♪ Ses kapalı";
+        if (audioEnabled) { tone(660,.08); }
+      });
+    }
+    if (!$("activityFeed")) {
+      const feed = document.createElement("aside"); feed.id = "activityFeed"; feed.className = "activity-feed";
+      feed.innerHTML = '<div class="feed-title">CANLI AKIŞ</div><ol></ol>';
+      document.querySelector(".table-stage").append(feed);
+    }
+    if (!$("effectBanner")) {
+      const banner = document.createElement("div"); banner.id = "effectBanner"; banner.className = "effect-banner";
+      banner.setAttribute("aria-live","assertive"); document.querySelector(".table-stage").append(banner);
+    }
+    if (!$("connectionBanner")) {
+      const banner = document.createElement("div"); banner.id = "connectionBanner"; banner.className = "connection-banner";
+      banner.setAttribute("role","status"); banner.hidden = true; document.body.append(banner);
+    }
+  }
+  function showEffect(kind, text) {
+    ensureExtras(); const banner = $("effectBanner");
+    banner.textContent = text || "ÖZEL KART!";
+    banner.className = "effect-banner effect-" + kind + " visible";
+    window.clearTimeout(showEffect.timer);
+    showEffect.timer = window.setTimeout(() => banner.classList.remove("visible"), 1650);
+    playSound(kind);
+  }
+  function renderActivity(items) {
+    ensureExtras(); const list = $("activityFeed").querySelector("ol");
+    list.innerHTML = "";
+    (items || []).slice(-6).forEach(item => {
+      const li = document.createElement("li");
+      li.className = "feed-" + (item.type || "normal");
+      li.textContent = item.text;
+      list.append(li);
+    });
+  }
   function playerName() { return $("playerName").value.trim().slice(0, 16); }
   function enterLobby(room) {
     currentRoom = room; entryScreen.hidden = true; startedScreen.hidden = true;
@@ -121,7 +198,11 @@
     pass.textContent = "Sırayı Geç"; pass.hidden = true;
     const restart = document.createElement("button"); restart.id = "restartActionBtn"; restart.className = "game-action restart-action";
     restart.textContent = "Tekrar Oyna"; restart.hidden = true;
-    actions.append(draw, pass, restart);
+    const uno = document.createElement("button"); uno.id = "unoActionBtn"; uno.className = "game-action uno-action";
+    uno.textContent = "UNO!"; uno.hidden = true;
+    const call = document.createElement("button"); call.id = "callUnoBtn"; call.className = "game-action call-uno-action";
+    call.textContent = "UNO DEMEDİ! +2"; call.hidden = true;
+    actions.append(draw, pass, uno, call, restart);
     seat.insertBefore(status, seat.querySelector(".hand-area"));
     seat.insertBefore(actions, seat.querySelector(".hand-help"));
     draw.addEventListener("click", () => socket.emit("drawCard", {}, result => {
@@ -133,6 +214,12 @@
     }));
     restart.addEventListener("click", () => socket.emit("restartGame", {}, result => {
       if (!result?.ok) setStatus(result?.error || "Yeni el başlatılamadı.");
+    }));
+    uno.addEventListener("click", () => socket.emit("sayUno", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "UNO denemesi başarısız.");
+    }));
+    call.addEventListener("click", () => socket.emit("callUno", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "UNO cezası verilemedi.");
     }));
   }
   function setStatus(message) { if ($("turnStatus")) $("turnStatus").textContent = message; }
@@ -152,6 +239,7 @@
       element.style.setProperty("--fly-r", (Math.random() * 20 - 10) + "deg");
       element.classList.add("is-playing");
     }
+    playSound("play");
     socket.emit("playCard", { cardId, chosenColor }, result => {
       if (!result?.ok) {
         if (element) element.classList.remove("is-playing");
@@ -179,7 +267,7 @@
   function renderGame(state) {
     if (!state) return;
     gameState = state;
-    ensureGameControls();
+    ensureGameControls(); ensureExtras();
     $("gameRoomCode").textContent = state.code;
     const me = state.players.find(p => p.id === socket.id);
     $("myPlayerName").textContent = me?.name || playerName() || "Sen";
@@ -222,6 +310,11 @@
     $("passActionBtn").hidden = !state.canPass;
     $("restartActionBtn").hidden = !state.winnerId;
     $("restartActionBtn").disabled = !state.canRestart;
+    $("unoActionBtn").hidden = !state.unoPendingForMe;
+    $("callUnoBtn").hidden = !state.canCallUno;
+    renderActivity(state.activity);
+    if (state.isMyTurn && !lastTurnState) playSound("turn");
+    lastTurnState = state.isMyTurn;
     $("drawPile").disabled = !state.canDraw;
     $("drawPile").setAttribute("aria-label", state.canDraw ? "Desteden kart çek" : "Şu anda kart çekemezsin");
     document.querySelector(".table-label").innerHTML = 'OYUN MASASI <span>•</span> CANLI OYUN';
@@ -232,6 +325,7 @@
   }
 
   $("drawPile").addEventListener("click", () => {
+    playSound("draw");
     socket.emit("drawCard", {}, result => {
       if (!result?.ok) setStatus(result?.error || "Kart çekilemedi.");
       else if (result.playable) setStatus("Çektiğin kartı oynayabilir veya sıranı geçebilirsin.");
@@ -245,13 +339,40 @@
     gameScreen.hidden = false;
   });
   socket.on("gameState", renderGame);
-  socket.on("connect", () => showMessage("entryMessage", ""));
-  socket.on("connect_error", () => showMessage("entryMessage", "Sunucuya bağlanılamadı. Biraz sonra tekrar dene."));
-  socket.on("disconnect", () => {
+  socket.on("gameEffect", effect => showEffect(effect.kind, effect.text));
+  socket.on("connect", () => {
+    ensureExtras();
+    $("connectionBanner").hidden = true;
+    if (socket.recovered) {
+      $("connectionBanner").textContent = "Bağlantı yeniden kuruldu.";
+      $("connectionBanner").hidden = false;
+      window.setTimeout(() => $("connectionBanner").hidden = true, 1800);
+    } else if (currentRoom) {
+      $("connectionBanner").textContent = "Bağlantı kuruldu. Oda bilgisi korunamadı; yeniden katılman gerekebilir.";
+      $("connectionBanner").hidden = false;
+    }
+    showMessage("entryMessage", "");
+  });
+  socket.on("connectionNotice", () => {
+    $("connectionBanner").textContent = "Yeniden bağlandın. Oyuna devam edebilirsin.";
+    $("connectionBanner").hidden = false;
+    window.setTimeout(() => $("connectionBanner").hidden = true, 2200);
+  });
+  socket.on("connect_error", () => {
+    ensureExtras();
+    $("connectionBanner").textContent = "Sunucuya bağlanılamıyor. Yeniden bağlanmayı deniyoruz…";
+    $("connectionBanner").hidden = false;
+  });
+  socket.on("disconnect", reason => {
     if (currentRoom) {
-      lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
-      entryScreen.hidden = false; currentRoom = null; gameState = null;
-      showMessage("entryMessage", "Bağlantı kesildi. Lütfen yeniden bağlan.");
+      ensureExtras();
+      $("connectionBanner").textContent = "Bağlantı kesildi. Oyun koltuğun 90 saniye korunacak; yeniden bağlanılıyor…";
+      $("connectionBanner").hidden = false;
     }
   });
+  socket.io.on("reconnect_failed", () => {
+    if ($("connectionBanner")) $("connectionBanner").textContent = "Bağlantı kurulamadı. Sayfayı yenileyip tekrar dene.";
+  });
+  audioEnabled = localStorage.getItem(soundKey) !== "0";
+  window.addEventListener("pointerdown", () => { if (audioEnabled) audio(); }, { once: true });
 })();
