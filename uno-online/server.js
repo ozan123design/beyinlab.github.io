@@ -6,7 +6,10 @@ const path = require("node:path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN || "*" } });
+const io = new Server(server, {
+  cors: { origin: process.env.CORS_ORIGIN || "*" },
+  connectionStateRecovery: { maxDisconnectionDuration: 90000, skipMiddlewares: true }
+});
 const PORT = Number(process.env.PORT) || 3000;
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, service: "playtroop-uno-online" }));
@@ -353,7 +356,30 @@ io.on("connection", socket => {
   });
 
   socket.on("leaveRoom", () => removePlayer(socket));
-  socket.on("disconnect", () => removePlayer(socket));
+  socket.on("disconnect", reason => {
+    // Brief network drops are recoverable; keep the seat for 90 seconds.
+    if (reason === "server namespace disconnect") { removePlayer(socket); return; }
+    const disconnectedId = socket.id;
+    setTimeout(() => {
+      if (!io.sockets.sockets.has(disconnectedId)) {
+        const roomCode = socketRooms.get(disconnectedId);
+        const room = roomCode && rooms.get(roomCode);
+        if (room) {
+          addActivity(room.game, (room.players.find(p => p.id === disconnectedId)?.name || "Oyuncu") + " bağlantısı kesildi.", "system");
+          removePlayer(socket);
+        }
+      }
+    }, 90000);
+  });
+  if (socket.recovered) {
+    const recoveredCode = socketRooms.get(socket.id);
+    const recoveredRoom = recoveredCode && rooms.get(recoveredCode);
+    if (recoveredRoom) {
+      emitRoom(recoveredRoom);
+      broadcastGame(recoveredRoom);
+      socket.emit("connectionNotice", { recovered: true });
+    }
+  }
 });
 
 server.listen(PORT, () => console.log("PlayTroop UNO Online listening on port " + PORT));
