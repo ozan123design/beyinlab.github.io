@@ -205,10 +205,13 @@
     actions.append(draw, pass, uno, call, restart);
     seat.insertBefore(status, seat.querySelector(".hand-area"));
     seat.insertBefore(actions, seat.querySelector(".hand-help"));
-    draw.addEventListener("click", () => socket.emit("drawCard", {}, result => {
-      if (!result?.ok) setStatus(result?.error || "Kart çekilemedi.");
-      else if (result.playable) setStatus("Çektiğin kartı oynayabilir veya sıranı geçebilirsin.");
-    }));
+    draw.addEventListener("click", () => {
+      playSound("draw");
+      socket.emit("drawCard", {}, result => {
+        if (!result?.ok) setStatus(result?.error || "Kart çekilemedi.");
+        else if (result.playable) setStatus("Çektiğin kartı oynayabilir veya sıranı geçebilirsin.");
+      });
+    });
     pass.addEventListener("click", () => socket.emit("passTurn", {}, result => {
       if (!result?.ok) setStatus(result?.error || "Sıra geçirilemedi.");
     }));
