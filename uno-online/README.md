@@ -44,3 +44,18 @@ Bu aşamada UNO kartları, oyun kuralları ve oyun masası özellikle eklenmemi�
 - Kart seçimi animasyonla atılan kart alanına taşır; deste örnek kart ekler.
 - Joker seçildiğinde renk seçici açılır.
 - Bu aşamadaki kart hareketleri yalnızca tarayıcıdaki görsel demodur. UNO kuralları, gerçek kart dağıtımı, sıra yönetimi ve hamle senkronizasyonu henüz uygulanmamıştır.
+
+
+## Aşama 3 — Sunucu kontrollü UNO oyun motoru
+
+- Standart 108 kartlık deste sunucuda oluşturulur ve karıştırılır; her oyuncuya 7 kart dağıtılır.
+- İlk atılan kart sayı kartı olacak şekilde seçilir.
+- Kartlar yalnızca sırası gelen oyuncu tarafından ve geçerli renk/sembol eşleşmesiyle oynanabilir. Joker kartlarında renk seçimi sunucuda doğrulanır.
+- +2 ve +4 sonraki oyuncuya kart çektirip sırasını geçirir; Engelle sıradaki oyuncuyu atlar; Yön Değiştir yönü tersine çevirir (iki oyuncuda rakibin sırasını atlar).
+- Oyuncunun elinde oynanabilir kart yoksa bir kart çekebilir. Çektiği kart oynanabiliyorsa oynayabilir veya sırasını geçebilir; oynanamıyorsa sıra otomatik geçer.
+- Deste tükenince en üstteki atık kart korunur, diğer atıklar karıştırılarak yeni deste yapılır.
+- Kazanan sunucu tarafından belirlenir. Kazanan veya oda kurucusu yeni eli başlatabilir.
+- Her oyuncuya yalnızca kendi kartları ve rakiplerin kart sayıları gönderilir; hamle doğrulaması istemcide değil sunucudadır.
+
+### Oyun kuralları notları
+Bu sürümde UNO'daki +4 kartı joker gibi her renkte oynanabilir; +4 itirazı, kart biriktirme/stacking, UNO demeyi unutma cezası ve bağlantı kopması sonrası oyuna geri bağlanma henüz kapsamda değildir. Oda sunucusu yeniden başlatılırsa bellekte tutulan odalar ve oyunlar sıfırlanır.
