@@ -121,6 +121,7 @@ function publicGameState(room, viewerId) {
     isMyTurn: currentPlayerId === viewerId,
     canDraw: currentPlayerId === viewerId && !game.turnHasDrawn && !game.winnerId,
     canPass: currentPlayerId === viewerId && game.turnHasDrawn && !game.winnerId,
+    canRestart: !!game.winnerId && (game.winnerId === viewerId || room.hostId === viewerId),
     drawnCardId: currentPlayerId === viewerId ? game.drawnCardId : null
   };
 }
@@ -252,6 +253,9 @@ io.on("connection", socket => {
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
     if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
     if (game.turnHasDrawn) return reply(callback, { ok: false, error: "Bu tur zaten kart çektin." });
+    const handBeforeDraw = game.hands.get(socket.id) || [];
+    if (handBeforeDraw.some(cardInHand => canPlay(cardInHand, game)))
+      return reply(callback, { ok: false, error: "Elinde oynayabileceğin bir kart var; önce onu oyna." });
     const card = drawOne(game);
     if (!card) return reply(callback, { ok: false, error: "Çekilecek kart kalmadı." });
     game.hands.get(socket.id).push(card);
@@ -275,7 +279,8 @@ io.on("connection", socket => {
   socket.on("restartGame", (_payload, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code);
     if (!room?.game?.winnerId) return reply(callback, { ok: false, error: "Yeni el için önce oyun bitmeli." });
-    if (room.game.winnerId !== socket.id) return reply(callback, { ok: false, error: "Yeni eli yalnızca kazanan başlatabilir." });
+    if (room.game.winnerId !== socket.id && room.hostId !== socket.id)
+      return reply(callback, { ok: false, error: "Yeni eli kazanan veya oda kurucusu başlatabilir." });
     dealGame(room);
     broadcastGame(room);
     reply(callback, { ok: true });
