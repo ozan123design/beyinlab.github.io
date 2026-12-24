@@ -438,31 +438,55 @@
     if (effect.kind === "play") playSound("play");
     else showEffect(effect.kind, effect.text);
   });
+  let resumeInFlight = false;
   socket.on("connect", () => {
     ensureExtras();
-    $("connectionBanner").hidden = true;
-    if (!currentRoom) {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(resumeKey) || "null"); } catch { saved = null; }
-      const token = localStorage.getItem("playtroop-uno-resume-token");
-      if (saved?.code && token) {
-        const nameInput = $("playerName");
-        if (nameInput && !nameInput.value) nameInput.value = saved.name || localStorage.getItem("playtroop-uno-name") || "";
-        socket.timeout(10000).emit("resumeRoom", { resumeToken: token }, (error, result) => {
-          if (error || !result?.ok) {
-            $("connectionBanner").textContent = result?.error || "Odaya yeniden bağlanılamadı. Oda kapanmış olabilir.";
-            $("connectionBanner").hidden = false;
-            return;
-          }
-          enterLobby(result.room);
-          if (result.room.started) { lobbyScreen.hidden = true; entryScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = false; }
-        });
-      }
-    }
+    const banner = $("connectionBanner");
     if (socket.recovered) {
-      $("connectionBanner").textContent = "Bağlantı yeniden kuruldu.";
-      $("connectionBanner").hidden = false;
-      window.setTimeout(() => $("connectionBanner").hidden = true, 1800);
+      banner.textContent = "Bağlantı yeniden kuruldu; oyun oturumu korundu.";
+      banner.hidden = false;
+      window.setTimeout(() => { if (banner.textContent.includes("oturumu korundu")) banner.hidden = true; }, 1800);
+      showMessage("entryMessage", "");
+      return;
+    }
+
+    // Socket.IO recovery is not guaranteed after a mobile network switch or a
+    // reconnect outside the recovery window. Always reclaim the seat by token,
+    // even when currentRoom still contains stale client-side data.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(resumeKey) || "null"); } catch { saved = null; }
+    const token = localStorage.getItem("playtroop-uno-resume-token");
+    const savedCode = currentRoom?.code || saved?.code;
+    if (savedCode && token && !resumeInFlight) {
+      resumeInFlight = true;
+      const nameInput = $("playerName");
+      if (nameInput && !nameInput.value) nameInput.value = saved?.name || localStorage.getItem("playtroop-uno-name") || "";
+      banner.textContent = "Bağlantı kuruldu. Oyun odan geri yükleniyor…";
+      banner.hidden = false;
+      socket.timeout(15000).emit("resumeRoom", { resumeToken: token }, (error, result) => {
+        resumeInFlight = false;
+        if (error || !result?.ok) {
+          // Do not pretend the old room is still active. Keep its code visible
+          // so the player can retry joining if the server still has that room.
+          currentRoom = null; gameState = null;
+          if ($("roomCode")) $("roomCode").value = savedCode;
+          lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
+          entryScreen.hidden = false;
+          banner.textContent = result?.error || "Bağlantı kuruldu ancak oda bilgisi sunucuda bulunamadı. Oda koduyla yeniden katılmayı dene.";
+          banner.hidden = false;
+          return;
+        }
+        enterLobby(result.room);
+        if (result.room.started) {
+          lobbyScreen.hidden = true; entryScreen.hidden = true;
+          startedScreen.hidden = true; gameScreen.hidden = false;
+        }
+        banner.textContent = "Oda bağlantısı geri yüklendi.";
+        banner.hidden = false;
+        window.setTimeout(() => { if (banner.textContent === "Oda bağlantısı geri yüklendi.") banner.hidden = true; }, 2200);
+      });
+    } else if (!savedCode) {
+      banner.hidden = true;
     }
     showMessage("entryMessage", "");
   });
