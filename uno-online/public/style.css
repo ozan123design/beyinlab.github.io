@@ -52,6 +52,7 @@ footer span{color:var(--orange)}
 
 /* Table / demo surface */
 body:has(.game-screen:not([hidden])){padding:0;overflow-x:hidden}
+body:has(.game-screen:not([hidden])) .app-shell{width:100%;max-width:none;margin:0}
 .game-screen{width:min(100%,1180px);margin:0 auto;min-height:calc(100vh - 24px)}
 .game-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:12px}
 .game-brand{display:flex;align-items:center;gap:10px}
