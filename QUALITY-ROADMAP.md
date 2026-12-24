@@ -30,3 +30,16 @@
 
 ## Current first rebuild candidate
 Jungle Quest 3D: Three.js is already present, but its character/environment are mostly primitive meshes and procedural textures. The visual upgrade should use a coherent licensed 3D character/environment pack rather than adding more primitives.
+
+
+## Work completed on the quality branch (2026-12-24)
+- Corrected runner collision checks to use the runner's interpolated world position rather than the destination lane. This prevents false hits and missed pickups during lane transitions.
+- Reduced the renderer pixel-ratio cap on narrow/mobile screens and re-applies it after resize.
+- Added a persistent best-distance record to Jungle Quest.
+- Added keyboard Escape pause/resume behavior and automatic pause when the page is backgrounded.
+- Added `assets/README.md` documenting the verified CC0 asset source and the rule that asset packs are building blocks, not ready-made games.
+
+## Current limitations (do not claim otherwise)
+- The Kenney Platformer Kit archive has not yet been imported. Its official page and CC0 license are verified, but the binary archive is not present in the repository.
+- The branch has not been browser-tested on physical Android/iOS devices.
+- None of these branch changes have been published to the live/default branch.
