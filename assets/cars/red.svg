@@ -28,12 +28,12 @@
 <path d="M15 32 29 27 33 31 24 38H9M15 52 29 57 33 53 24 46H9" fill="#ff9c9c" opacity=".65"/>
 <path d="M119 26 132 39 132 45 119 58" fill="none" stroke="#080d14" stroke-width="3"/>
 <!-- headlights / tail lamps -->
-<path d="M7 31 19 34 21 39 8 39Z M7 53 19 50 21 45 8 45Z" fill="#fff6d2" stroke="#fff" stroke-width=".7"/>
-<path d="M126 29 136 39 130 40 121 35Z M126 55 136 45 130 44 121 49Z" fill="#ff3c4f"/>
+<path d="M119 34 132 31 136 39 121 39Z M119 50 132 53 136 45 121 45Z" fill="#fff6d2" stroke="#fff" stroke-width=".7"/>
+<path d="M5 29 15 35 19 40 4 39Z M5 55 15 49 19 44 4 45Z" fill="#ff3c4f"/>
 <!-- mirrors, vents and rear diffuser -->
 <path d="M46 7 55 8 50 13 43 12ZM46 77 55 76 50 71 43 72Z" fill="#111923" stroke="#aab5c2" stroke-width=".8"/>
 <path d="M89 17 100 20 105 27H88ZM89 67 100 64 105 57H88Z" fill="#0a111a" opacity=".9"/>
-<path d="M124 37H136V47H124Z" fill="#111923"/><path d="M127 39H136M127 45H136" stroke="#8995a4" stroke-width="1"/>
+<path d="M4 37H16V47H4Z" fill="#111923"/><path d="M4 39H13M4 45H13" stroke="#8995a4" stroke-width="1"/>
 <path d="M52 18H84M52 66H84" stroke="#ff9c9c" stroke-width="1.8" opacity=".9"/>
 <path d="M57 23H83M57 61H83" stroke="#fff" stroke-opacity=".18"/>
 </svg>
