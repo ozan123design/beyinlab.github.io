@@ -169,7 +169,7 @@ function scheduleBotTurn(room) {
 function botColor(hand) {
   const counts = Object.fromEntries(COLORS.map(color => [color, 0]));
   hand.forEach(card => { if (counts[card.color] !== undefined) counts[card.color]++; });
-  return COLORS.sort((a, b) => counts[b] - counts[a])[0];
+  return [...COLORS].sort((a, b) => counts[b] - counts[a])[0];
 }
 
 function botPlayCard(room, botId, card) {
