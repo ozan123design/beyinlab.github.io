@@ -82,7 +82,7 @@ async function boot(){
   progress(60,'Gerçek araç modeli indiriliyor…');
   const car=await loadGLB(assets.car);carVisual=new THREE.Group();carVisual.add(car.scene);carVisual.scale.setScalar(1);car.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(carVisual);
   if(car.animations?.length){mixer=new THREE.AnimationMixer(car.scene);const wheel=car.animations.find(a=>/wheel-roll/i.test(a.name));if(wheel)mixer.clipAction(wheel).play()}
-  const shape=new CANNON.Box(new CANNON.Vec3(.88,.48,1.95));carBody=new CANNON.Body({mass:1180,material:physicsMats.mat,position:new CANNON.Vec3(27,1.15,0),linearDamping:.08,angularDamping:.86});carBody.addShape(shape);carBody.fixedRotation=true;carBody.updateMassProperties();world.addBody(carBody);
+  const shape=new CANNON.Box(new CANNON.Vec3(.88,.48,1.95));carBody=new CANNON.Body({mass:1180,material:physicsMats.mat,position:new CANNON.Vec3(27,.5,0),linearDamping:.08,angularDamping:.86});carBody.addShape(shape);carBody.fixedRotation=true;carBody.updateMassProperties();world.addBody(carBody);
   camera.position.set(27,6,10);camera.lookAt(27,1,0);
   progress(100,'Sürüşe hazır!');
   loaded=true;show('menu');animate();
@@ -90,7 +90,7 @@ async function boot(){
 }
 function startAudio(){try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();if(!engineOsc){engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=55;engineGain.gain.value=.012;engineOsc.connect(engineGain).connect(audioCtx.destination);engineOsc.start()}}catch(e){}}
 function beep(freq=150,dur=.12){try{if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
-function resetCar(){carBody.position.set(27,1.15,0);carBody.velocity.set(0,0,0);carBody.angularVelocity.set(0,0,0);carBody.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),0);score=0;elapsed=0;distance=0;missionDone=false}
+function resetCar(){carBody.position.set(27,.5,0);carBody.velocity.set(0,0,0);carBody.angularVelocity.set(0,0,0);carBody.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),0);score=0;elapsed=0;distance=0;missionDone=false}
 function begin(){if(!loaded)return;resetCar();startAudio();running=true;ui.hud.style.display='block';show('hud');$('missionText').textContent='Şehirde 500 metre sürüş yap.';clock.getDelta()}
 function pause(){if(!running)return;running=false;show('pause')}
 function resume(){running=true;show('hud');clock.getDelta()}
@@ -116,7 +116,7 @@ function updatePhysics(dt){
  carBody.velocity.y=Math.min(carBody.velocity.y,1);
  world.step(1/60,dt,3);
  if(carBody.position.y<-.5||carBody.position.y>8){resetCar();toast('Araç yola geri alındı')}
- const pos=carBody.position;carVisual.position.set(pos.x,pos.y-.62,pos.z);carVisual.quaternion.set(carBody.quaternion.x,carBody.quaternion.y,carBody.quaternion.z,carBody.quaternion.w);
+ const pos=carBody.position;carVisual.position.set(pos.x,pos.y-.5,pos.z);carVisual.quaternion.set(carBody.quaternion.x,carBody.quaternion.y,carBody.quaternion.z,carBody.quaternion.w);
  const kmh=Math.round(speed*3.6);$('speedValue').textContent=kmh;
  if(engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(48+kmh*2.2,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(running?.018:.002,audioCtx.currentTime,.12)}
  if(speed>2)distance+=speed*dt;
