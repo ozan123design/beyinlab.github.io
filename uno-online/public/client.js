@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
   const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
-  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null;
+  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null;
   let audioEnabled = true, audioContext = null, lastTurnState = false;
   const soundKey = "playtroop-uno-sound";
 
@@ -87,6 +87,22 @@
   function enterLobby(room) {
     currentRoom = room; entryScreen.hidden = true; startedScreen.hidden = true;
     gameScreen.hidden = true; lobbyScreen.hidden = false; renderRoom(room);
+    if (roomSyncTimer) window.clearInterval(roomSyncTimer);
+    // Keep the lobby roster authoritative even if a roomUpdate packet is missed.
+    roomSyncTimer = window.setInterval(() => {
+      if (!currentRoom || !socket.connected) return;
+      socket.timeout(8000).emit("getRoom", {}, (error, result) => {
+        if (error) {
+          showMessage("lobbyMessage", "Sunucu yanıt vermiyor. Bağlantı yeniden deneniyor…");
+          return;
+        }
+        if (!result?.ok) {
+          showMessage("lobbyMessage", result?.error || "Oda bilgisi alınamadı.");
+          return;
+        }
+        if (currentRoom && result.room?.code === currentRoom.code) renderRoom(result.room);
+      });
+    }, 2500);
   }
   function renderRoom(room) {
     if (!room) return;
@@ -119,20 +135,29 @@
       room.players.length < 4 ? "Şu anda " + room.players.length + " gerçek oyuncusunuz. Oyun bu oyuncu sayısıyla başlayacak; bot eklenmeyecek. İsterseniz diğer arkadaşlarınızı da bekleyebilirsiniz." :
       "4 gerçek oyuncu tamamlandı. Oyunu başlatabilirsiniz.");
   }
-  function handleRoomResult(result) {
+  function handleRoomResult(error, result) {
+    if (error) return showMessage("entryMessage", "Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.");
     if (!result || !result.ok) return showMessage("entryMessage", result?.error || "İşlem gerçekleştirilemedi.");
     showMessage("entryMessage", ""); enterLobby(result.room);
+  }
+  function requestRoomAction(eventName, payload) {
+    if (!socket.connected) {
+      showMessage("entryMessage", "UNO sunucusuna bağlanılıyor. Birkaç saniye sonra tekrar dene.");
+      return;
+    }
+    showMessage("entryMessage", "Bağlanıyor…");
+    socket.timeout(12000).emit(eventName, payload, handleRoomResult);
   }
 
   $("createRoomBtn").addEventListener("click", () => {
     if (!playerName()) return showMessage("entryMessage", "Önce oyuncu adını yaz.");
-    socket.emit("createRoom", { name: playerName() }, handleRoomResult);
+    requestRoomAction("createRoom", { name: playerName() });
   });
   $("joinRoomBtn").addEventListener("click", () => {
     const code = $("roomCode").value.trim();
     if (!playerName()) return showMessage("entryMessage", "Önce oyuncu adını yaz.");
     if (!/^\d{4}$/.test(code)) return showMessage("entryMessage", "4 haneli oda kodunu gir.");
-    socket.emit("joinRoom", { name: playerName(), code }, handleRoomResult);
+    requestRoomAction("joinRoom", { name: playerName(), code });
   });
   $("roomCode").addEventListener("input", event => {
     event.target.value = event.target.value.replace(/\D/g, "").slice(0, 4);
@@ -148,6 +173,7 @@
     if (!result?.ok) showMessage("lobbyMessage", result?.error || "Oyun başlatılamadı.");
   }));
   function leaveRoom() {
+    if (roomSyncTimer) { window.clearInterval(roomSyncTimer); roomSyncTimer = null; }
     socket.emit("leaveRoom"); currentRoom = null; gameState = null;
     lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
     entryScreen.hidden = false;
