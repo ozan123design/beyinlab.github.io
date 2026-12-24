@@ -1,0 +1,13 @@
+Kenney Platformer Kit
+=====================
+
+Creator: Kenney (Assets)
+Official asset page: https://kenney-assets.itch.io/platformer-kit
+License: CC0 1.0 Universal
+License text: https://creativecommons.org/publicdomain/zero/1.0/
+
+The official asset page states that the pack contains 140+ models in OBJ, FBX and glTF formats and may be used in commercial projects. Attribution is not required, but appreciated.
+
+Suggested credit (optional): "Platformer Kit by Kenney (kenney.nl), CC0 1.0"
+
+Repository status: the source and license have been verified; the original ZIP has NOT yet been imported into this repository. This file is a provenance record, not a copy of the asset archive.
