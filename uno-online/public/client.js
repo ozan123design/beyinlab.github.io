@@ -60,6 +60,36 @@
       const banner = document.createElement("div"); banner.id = "effectBanner"; banner.className = "effect-banner";
       banner.setAttribute("aria-live","assertive"); document.querySelector(".table-stage").append(banner);
     }
+    if (!$("socialPanel")) {
+      const panel = document.createElement("section");
+      panel.id = "socialPanel"; panel.className = "social-panel";
+      panel.innerHTML = '<div class="reaction-row" aria-label="Hızlı tepkiler"><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="👏">👏</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="😮">😮</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="🔥">🔥</button></div><div class="chat-box"><div class="chat-heading">OYUNCU SOHBETİ</div><ol id="chatMessages" aria-live="polite"></ol><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesaj yaz..."><button type="submit" aria-label="Gönder">➤</button></form></div>';
+      document.querySelector(".table-stage").append(panel);
+      panel.querySelectorAll("[data-emoji]").forEach(button => button.addEventListener("click", () => {
+        socket.emit("sendReaction", { emoji: button.dataset.emoji });
+      }));
+      $("chatForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const input = $("chatInput"), value = input.value.trim();
+        if (!value) return;
+        socket.emit("chatMessage", { text: value }, result => {
+          if (!result?.ok) setStatus(result?.error || "Mesaj gönderilemedi.");
+        });
+        input.value = ""; input.focus();
+      });
+    }
+    if (!$("fullscreenBtn")) {
+      const full = document.createElement("button");
+      full.id = "fullscreenBtn"; full.className = "fullscreen-btn";
+      full.type = "button"; full.textContent = "⛶ Tam ekran";
+      document.querySelector(".game-topbar").insertBefore(full, $("exitGameBtn"));
+      full.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+          else await document.exitFullscreen?.();
+        } catch { setStatus("Tam ekran bu tarayıcıda desteklenmiyor."); }
+      });
+    }
     if (!$("connectionBanner")) {
       const banner = document.createElement("div"); banner.id = "connectionBanner"; banner.className = "connection-banner";
       banner.setAttribute("role","status"); banner.hidden = true; document.body.append(banner);
@@ -372,6 +402,24 @@
     gameScreen.hidden = false;
   });
   socket.on("gameState", renderGame);
+  socket.on("chatMessage", message => {
+    ensureExtras();
+    const list = $("chatMessages");
+    const item = document.createElement("li");
+    const name = document.createElement("b"); name.textContent = message.name + ": ";
+    const body = document.createElement("span"); body.textContent = message.text;
+    item.append(name, body); list.append(item);
+    while (list.children.length > 35) list.firstElementChild.remove();
+    list.scrollTop = list.scrollHeight;
+  });
+  socket.on("playerReaction", reaction => {
+    ensureExtras();
+    const toast = document.createElement("div");
+    toast.className = "reaction-toast";
+    toast.textContent = reaction.emoji + "  " + reaction.name;
+    document.querySelector(".table-stage").append(toast);
+    window.setTimeout(() => toast.remove(), 1800);
+  });
   socket.on("gameEffect", effect => {
     if (effect.kind === "play") playSound("play");
     else showEffect(effect.kind, effect.text);
