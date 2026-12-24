@@ -156,3 +156,38 @@ body:has(.game-screen:not([hidden])) .app-shell{width:100%;max-width:none;margin
 .player-hand .playing-card.card-unplayable{opacity:.76}
 .deck-button:disabled{cursor:not-allowed}
 @media(max-width:650px){.turn-status{font-size:10px;padding:3px 8px}.game-action{padding:7px 13px;font-size:10px}.game-actions{min-height:30px}}
+
+
+/* Aşama 4 — oyun hissiyatı */
+.sound-toggle{margin-left:auto;white-space:nowrap;border:1px solid #75d9b54a;border-radius:10px;padding:9px 12px;background:#10332f;color:#d9fff1;font-size:10px;font-weight:900}
+.game-topbar{gap:10px}
+.activity-feed{position:absolute;z-index:5;right:16px;top:17px;width:min(220px,25%);padding:11px 12px;border:1px solid #ffffff24;border-radius:14px;background:#061c1bd9;backdrop-filter:blur(14px);box-shadow:0 10px 30px #00110d55;pointer-events:none}
+.feed-title{font-size:8px;letter-spacing:2px;font-weight:1000;color:#8ce9c5;margin-bottom:7px}
+.activity-feed ol{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.activity-feed li{font-size:9px;line-height:1.35;color:#d1e8df;padding-left:8px;border-left:2px solid #4b8d78;animation:feedIn .25s ease}
+.activity-feed .feed-special{border-color:#ffb25d;color:#ffe0b6}
+.activity-feed .feed-penalty{border-color:#ff666d;color:#ffc5c5}
+.activity-feed .feed-uno{border-color:#f6d44b;color:#fff0a6}
+.activity-feed .feed-win{border-color:#6fffc2;color:#baffdf}
+@keyframes feedIn{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
+.effect-banner{position:absolute;z-index:15;left:50%;top:46%;transform:translate(-50%,-50%) scale(.7);opacity:0;pointer-events:none;white-space:nowrap;padding:15px 25px;border:1px solid #ffffff80;border-radius:18px;background:linear-gradient(120deg,#122d2bfa,#172d48f5);box-shadow:0 0 35px #6bffcb55,0 15px 50px #0009;color:#fff;font-size:clamp(16px,3vw,25px);font-weight:1000;letter-spacing:2px;text-shadow:0 2px 12px #0008;transition:opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.effect-banner.visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.effect-plus2{border-color:#ffbd65;box-shadow:0 0 40px #ffad4d66,0 15px 50px #0009}
+.effect-plus4,.effect-penalty{border-color:#ff6c73;box-shadow:0 0 45px #ff4c5d88,0 15px 50px #0009}
+.effect-uno{border-color:#ffe66d;box-shadow:0 0 45px #ffdc4d88,0 15px 50px #0009;color:#fff2a4}
+.effect-win{border-color:#70ffd0;box-shadow:0 0 55px #45ffc288,0 15px 50px #0009;color:#baffdf}
+.effect-draw,.effect-play{border-color:#8de7ce}
+.connection-banner{position:fixed;z-index:100;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:11px 16px;border:1px solid #ffc16b77;border-radius:12px;background:#352719ed;color:#ffe1b7;font-size:11px;font-weight:800;text-align:center;box-shadow:0 8px 28px #0008}
+.uno-action{background:linear-gradient(110deg,#ffe96b,#ff9d39);color:#40220a;box-shadow:0 0 18px #ffd84f99;animation:unoGlow .75s ease-in-out infinite alternate}
+.call-uno-action{background:linear-gradient(110deg,#ff686d,#b92f50);color:white;box-shadow:0 0 18px #ff4e6877}
+@keyframes unoGlow{to{transform:scale(1.06);box-shadow:0 0 28px #ffdf55}}
+@media(max-width:650px){
+ .sound-toggle{padding:7px 9px;font-size:9px}
+ .activity-feed{top:10px;right:8px;width:112px;padding:7px 8px;border-radius:10px}
+ .feed-title{font-size:7px;margin-bottom:5px}
+ .activity-feed ol{gap:4px}
+ .activity-feed li{font-size:7px;line-height:1.25;padding-left:5px}
+ .effect-banner{top:42%;max-width:90%;white-space:normal;text-align:center;padding:12px 18px;font-size:17px}
+ .connection-banner{font-size:10px;padding:9px 12px}
+}
+@media(max-width:380px){.activity-feed{width:98px}.activity-feed li{font-size:6.5px}}
