@@ -1,11 +1,24 @@
 (() => {
-  const socket = io();
+  const socket = io({ reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 5000, timeout: 20000 });
   const $ = id => document.getElementById(id);
   const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
   const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
   let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null;
   let audioEnabled = true, audioContext = null, lastTurnState = false;
   const soundKey = "playtroop-uno-sound";
+  const resumeKey = "playtroop-uno-session";
+  function getResumeToken() {
+    let token = localStorage.getItem("playtroop-uno-resume-token");
+    if (!token) {
+      token = (window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+      localStorage.setItem("playtroop-uno-resume-token", token);
+    }
+    return token;
+  }
+  function saveRoomSession(room) {
+    if (room) localStorage.setItem(resumeKey, JSON.stringify({ code: room.code, name: playerName() || localStorage.getItem("playtroop-uno-name") || "Oyuncu" }));
+  }
+  function clearRoomSession() { localStorage.removeItem(resumeKey); localStorage.removeItem("playtroop-uno-resume-token"); }
 
   function showMessage(target, message) { if ($(target)) $(target).textContent = message || ""; }
   function audio() {
@@ -115,7 +128,7 @@
   }
   function playerName() { return $("playerName").value.trim().slice(0, 16); }
   function enterLobby(room) {
-    currentRoom = room; entryScreen.hidden = true; startedScreen.hidden = true;
+    currentRoom = room; saveRoomSession(room); entryScreen.hidden = true; startedScreen.hidden = true;
     gameScreen.hidden = true; lobbyScreen.hidden = false; renderRoom(room);
     if (roomSyncTimer) window.clearInterval(roomSyncTimer);
     // Keep the lobby roster authoritative even if a roomUpdate packet is missed.
@@ -176,7 +189,8 @@
       return;
     }
     showMessage("entryMessage", "Bağlanıyor…");
-    socket.timeout(12000).emit(eventName, payload, handleRoomResult);
+    localStorage.setItem("playtroop-uno-name", playerName());
+    socket.timeout(12000).emit(eventName, { ...payload, resumeToken: getResumeToken() }, handleRoomResult);
   }
 
   $("createRoomBtn").addEventListener("click", () => {
@@ -204,7 +218,7 @@
   }));
   function leaveRoom() {
     if (roomSyncTimer) { window.clearInterval(roomSyncTimer); roomSyncTimer = null; }
-    socket.emit("leaveRoom"); currentRoom = null; gameState = null;
+    socket.emit("leaveRoom"); currentRoom = null; gameState = null; clearRoomSession();
     lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
     entryScreen.hidden = false;
   }
@@ -427,13 +441,28 @@
   socket.on("connect", () => {
     ensureExtras();
     $("connectionBanner").hidden = true;
+    if (!currentRoom) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(resumeKey) || "null"); } catch { saved = null; }
+      const token = localStorage.getItem("playtroop-uno-resume-token");
+      if (saved?.code && token) {
+        const nameInput = $("playerName");
+        if (nameInput && !nameInput.value) nameInput.value = saved.name || localStorage.getItem("playtroop-uno-name") || "";
+        socket.timeout(10000).emit("resumeRoom", { resumeToken: token }, (error, result) => {
+          if (error || !result?.ok) {
+            $("connectionBanner").textContent = result?.error || "Odaya yeniden bağlanılamadı. Oda kapanmış olabilir.";
+            $("connectionBanner").hidden = false;
+            return;
+          }
+          enterLobby(result.room);
+          if (result.room.started) { lobbyScreen.hidden = true; entryScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = false; }
+        });
+      }
+    }
     if (socket.recovered) {
       $("connectionBanner").textContent = "Bağlantı yeniden kuruldu.";
       $("connectionBanner").hidden = false;
       window.setTimeout(() => $("connectionBanner").hidden = true, 1800);
-    } else if (currentRoom) {
-      $("connectionBanner").textContent = "Bağlantı kuruldu. Oda bilgisi korunamadı; yeniden katılman gerekebilir.";
-      $("connectionBanner").hidden = false;
     }
     showMessage("entryMessage", "");
   });
@@ -457,6 +486,8 @@
   socket.io.on("reconnect_failed", () => {
     if ($("connectionBanner")) $("connectionBanner").textContent = "Bağlantı kurulamadı. Sayfayı yenileyip tekrar dene.";
   });
+  const savedName = localStorage.getItem("playtroop-uno-name");
+  if (savedName && $("playerName")) $("playerName").value = savedName;
   audioEnabled = localStorage.getItem(soundKey) !== "0";
   window.addEventListener("pointerdown", () => { if (audioEnabled) audio(); }, { once: true });
 })();
