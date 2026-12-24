@@ -24,6 +24,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const $=id=>document.getElementById(id),host=$('stage');
 let scene,camera,renderer,clock,car,carRoot,loader,playing=false,paused=false,score=0,distance=0,best=Number(localStorage.getItem('ptTurboBest')||0),lane=1,targetLane=1,speed=27,elapsed=0,spawn=0,items=[],roadLines=[],trees=[],modelReady=false;
 const laneX=[-3.1,0,3.1];
@@ -36,7 +37,7 @@ function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#7ca9b7');scene.fog=new THREE.Fog('#7ca9b7',35,150);
  camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);camera.position.set(0,6.2,11.5);camera.lookAt(0,0,-13);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;host.appendChild(renderer.domElement);
- clock=new THREE.Clock();loader=new GLTFLoader();
+ clock=new THREE.Clock();loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
  scene.add(new THREE.HemisphereLight('#eaf8ff','#263b36',2.1));const sun=new THREE.DirectionalLight('#fff0d0',3);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  const glow=new THREE.PointLight('#ff9f43',35,48);glow.position.set(0,5,-22);scene.add(glow);
  const ground=add(new THREE.PlaneGeometry(240,260),M.grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.13,-100);
