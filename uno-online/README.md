@@ -71,3 +71,25 @@ Bu sürümde UNO'daki +4 kartı joker gibi her renkte oynanabilir; +4 itirazı, 
 - Bağlantı hataları ve yeniden bağlanma durumu kullanıcıya bildirilir.
 
 Not: Tarayıcılar ses oynatımını kullanıcı etkileşimine kadar kısıtlayabilir; ilk dokunuş/ses butonu sonrasında sesler açılır. Bağlantı kurtarma için sunucunun aynı süreçte çalışmaya devam etmesi gerekir. Bu oyun sunucusu oda ve oyun verisini bellekte tuttuğundan sunucu yeniden başlatılırsa aktif odalar korunmaz.
+
+
+## Supabase ile kalıcı oda ve oyun kayıtları
+
+UNO sunucusu tek Render instance üzerinde çalışır ve oda/oyun durumunu Supabase Postgres'teki `uno_server_state` tablosuna JSONB snapshot olarak kaydeder. Sunucu yeniden başladığında kayıtlı odalar yüklenir; oyuncular kendi devam anahtarlarıyla `resumeRoom` üzerinden yeni Socket.IO bağlantısına bağlanır.
+
+### Bir defalık Supabase kurulumu
+1. Supabase projesinde **SQL Editor** aç.
+2. Bu klasördeki `supabase/schema.sql` dosyasının tamamını çalıştır.
+3. Supabase **Project Settings → API** bölümünden Project URL ve **service_role** anahtarını al. Secret anahtarı kimseyle paylaşma.
+
+### Render ortam değişkenleri
+Render → `playtroop-uno-online-81pu` → Environment bölümüne şunları ekle:
+- `SUPABASE_URL` = Supabase Project URL
+- `SUPABASE_SERVICE_ROLE_KEY` = Supabase service_role secret
+- `SUPABASE_UNO_TABLE` = `uno_server_state` (isteğe bağlı; varsayılan bu)
+
+Kaydet ve Render deploy'un tamamlanmasını bekle. `/health` yanıtında `persistence: "supabase"` görünmelidir. `persistenceError` değeri null olmalıdır.
+
+**Güvenlik:** service_role anahtarını istemci JavaScript'ine, GitHub deposuna veya sohbet mesajına koyma. Yalnızca Render'ın Environment alanında secret olarak sakla. Supabase tablosuna anon/authenticated erişim politikası ekleme.
+
+**Sınırlar:** Bu sürüm tek UNO sunucu instance'ı için tasarlanmıştır. Aynı anda birden fazla Render instance çalıştırma; Socket.IO adapter/dağıtık kilit eklenmeden çoklu instance oda tutarlılığını bozar. Kayıtlar kısa bir debounce ile yazılır; normal yeniden başlatmalarda kalıcıdır.
