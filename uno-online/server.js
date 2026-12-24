@@ -14,10 +14,92 @@ const io = new Server(server, {
 });
 const PORT = Number(process.env.PORT) || 3000;
 app.use(express.static(path.join(__dirname, "public")));
-app.get("/health", (_req, res) => res.json({ ok: true, service: "playtroop-uno-online" }));
+app.get("/health", (_req, res) => res.json({
+  ok: true, service: "playtroop-uno-online",
+  persistence: SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY ? "supabase" : "memory-only",
+  persistenceError
+}));
 
 const rooms = new Map();
 const socketRooms = new Map();
+
+// Supabase persistence: one authoritative snapshot for this single-instance
+// Socket.IO server. The service-role key is server-only and must be set in Render.
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const SUPABASE_TABLE = process.env.SUPABASE_UNO_TABLE || "uno_server_state";
+let persistTimer = null;
+let persistChain = Promise.resolve();
+let persistenceError = null;
+
+function serializeRoom(room) {
+  const game = room.game ? {
+    ...room.game,
+    hands: [...room.game.hands.entries()],
+    botTimer: undefined
+  } : null;
+  return { ...room, game };
+}
+function restoreRoom(saved) {
+  const room = { ...saved, game: saved.game ? {
+    ...saved.game,
+    hands: new Map(saved.game.hands || []),
+    botTimer: null
+  } : null };
+  return room;
+}
+async function supabaseRequest(method, body) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)
+    throw new Error("SUPABASE_URL veya SUPABASE_SERVICE_ROLE_KEY Render ortamında tanımlı değil.");
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE +
+    (method === "GET" ? "?id=eq.main&select=state" : ""),
+    {
+      method,
+      headers: {
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: "Bearer " + SUPABASE_SERVICE_ROLE_KEY,
+        "Content-Type": "application/json",
+        Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  if (!response.ok) throw new Error("Supabase " + response.status + ": " + (await response.text()).slice(0, 500));
+  return method === "GET" ? response.json() : null;
+}
+function schedulePersist() {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
+  clearTimeout(persistTimer);
+  persistTimer = setTimeout(() => {
+    const snapshot = [...rooms.values()].map(serializeRoom);
+    persistChain = persistChain.then(() =>
+      supabaseRequest("POST", { id: "main", state: snapshot, updated_at: new Date().toISOString() })
+    ).then(() => { persistenceError = null; })
+      .catch(error => { persistenceError = error.message; console.error("[UNO] Supabase kayıt hatası:", error.message); });
+  }, 180);
+}
+async function loadPersistedRooms() {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn("[UNO] Supabase ayarları eksik; odalar yalnızca bellekte tutulacak.");
+    return;
+  }
+  try {
+    const rows = await supabaseRequest("GET");
+    const savedRooms = rows?.[0]?.state;
+    if (Array.isArray(savedRooms)) {
+      for (const saved of savedRooms) {
+        if (saved?.code && Array.isArray(saved.players)) rooms.set(saved.code, restoreRoom(saved));
+      }
+      console.log("[UNO] Supabase üzerinden " + rooms.size + " oda yüklendi.");
+      // Timers are process-local; restart any bot turn after restoring.
+      for (const room of rooms.values()) scheduleBotTurn(room);
+    }
+    persistenceError = null;
+  } catch (error) {
+    persistenceError = error.message;
+    console.error("[UNO] Supabase yükleme hatası:", error.message);
+    throw error;
+  }
+}
 const COLORS = ["red", "blue", "green", "yellow"];
 const VALID_COLORS = new Set(COLORS);
 
@@ -104,7 +186,7 @@ function roomSnapshot(room) {
     players: room.players.map((p, i) => ({ id: p.id, name: p.name, isHost: p.id === room.hostId, isBot: !!p.isBot, seat: i + 1 }))
   };
 }
-function emitRoom(room) { io.to(room.code).emit("roomUpdate", roomSnapshot(room)); }
+function emitRoom(room) { io.to(room.code).emit("roomUpdate", roomSnapshot(room)); schedulePersist(); }
 function publicGameState(room, viewerId) {
   const game = room.game;
   if (!game) return null;
@@ -141,6 +223,7 @@ function addActivity(game, text, type = "normal") {
 function broadcastGame(room) {
   for (const player of room.players) if (!player.isBot) io.to(player.id).emit("gameState", publicGameState(room, player.id));
   scheduleBotTurn(room);
+  schedulePersist();
 }
 function playerName(room, id) { return room.players.find(p => p.id === id)?.name || "Oyuncu"; }
 function applyMissedUnoPenalty(room) {
@@ -265,6 +348,7 @@ function removePlayer(socket) {
   if (!room.players.length || !room.players.some(p => !p.isBot)) {
     if (room.game?.botTimer) clearTimeout(room.game.botTimer);
     rooms.delete(code);
+    schedulePersist();
     return;
   }
   if (room.hostId === socket.id) room.hostId = room.players.find(p => !p.isBot).id;
@@ -561,4 +645,12 @@ io.on("connection", socket => {
   }
 });
 
-server.listen(PORT, () => console.log("PlayTroop UNO Online listening on port " + PORT));
+loadPersistedRooms()
+  .then(() => {
+    server.listen(PORT, () => console.log("PlayTroop UNO Online listening on port " + PORT));
+  })
+  .catch(error => {
+    console.error("[UNO] Supabase başlatma kontrolü başarısız:", error.message);
+    // Fail closed instead of silently starting with an empty room list.
+    process.exit(1);
+  });
