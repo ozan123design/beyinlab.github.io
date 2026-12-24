@@ -13,11 +13,11 @@
 <canvas id="c"></canvas>
 <div id="top"><div class="pill">ELEME<b id="kills">0</b></div><div style="width:1px;height:34px;background:#ffffff22"></div><div class="pill best">REKOR<b id="best">0</b></div></div>
 <button id="snd" aria-label="Sesi kapat">🔊</button>
-<div id="ov"><div class="panel"><div class="kicker">PLAYTROOP ARCADE</div><h1 id="title">TAMPON<br>ARENASI</h1><p id="msg">Rakiplerini tamponla, arenadan aşağı düşür ve son kalan araç ol.</p><div class="instructions" id="stat">◀ SOLA DÖN<br>SAĞA DÖN ▶<br>Parmağını ekranın yarısında basılı tut. Bırakınca düz ilerlersin.</div><button class="cta" id="hint">ARENA'YA GİR&nbsp; ↗</button><p class="sub">DİKKAT: ARENA ZAMANLA KÜÇÜLÜR</p></div></div>
+<div id="ov"><div class="panel"><div class="kicker">PLAYTROOP ARCADE</div><h1 id="title">TAMPON<br>ARENASI</h1><p id="msg">Rakiplerini tamponla, arenadan aşağı düşür ve son kalan araç ol.</p><div class="instructions" id="stat">◀ SOL EKRAN: SOLA DÖN<br>SAĞ EKRAN: SAĞA DÖN<br>Sol yarıya basılı tut: sola dön. Sağ yarıya basılı tut: sağa dön. Parmağını kaldırınca düz ilerlersin.</div><button class="cta" id="hint">ARENA'YA GİR&nbsp; ↗</button><p class="sub">DİKKAT: ARENA ZAMANLA KÜÇÜLÜR</p></div></div>
 <script>
 (()=>{'use strict';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false}),ov=document.getElementById('ov'),titleEl=document.getElementById('title'),msgEl=document.getElementById('msg'),statEl=document.getElementById('stat'),hintEl=document.getElementById('hint'),sndBtn=document.getElementById('snd'),killsEl=document.getElementById('kills'),bestEl=document.getElementById('best');
-const TURN=3,ACC=.8,VMAX=.7,TAU=Math.PI*2,MAX_PARTS=240;
+const TURN=4.6,ACC=1.25,VMAX=.88,TAU=Math.PI*2,MAX_PARTS=260;
 const CAR_SPRITES=['assets/cars/red.svg','assets/cars/blue.svg','assets/cars/green.svg','assets/cars/purple.svg','assets/cars/orange.svg'];
 const playerSprite=new Image();playerSprite.src='assets/cars/player.svg';
 const opponentSprites=CAR_SPRITES.map(src=>{const im=new Image();im.src=src;return im});
@@ -37,7 +37,17 @@ function drop(c){const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);falling.push({
 function saveBest(){if(kills>best){best=kills;bestEl.textContent=best;try{localStorage.setItem('tampon_best',best)}catch(e){}}}
 function die(){state='dying';dyingT=.9;side=0;down=false;drop(P);saveBest();sfx('fall')}
 function gameOver(){state='over';titleEl.innerHTML='ARENA<br>BİTTİ';msgEl.textContent='Başarılı eleme: '+kills;statEl.innerHTML='EN İYİ SKOR: <b style="color:#ffc45b">'+best+'</b><br>Bir tur daha denemeye hazır mısın?';hintEl.textContent='TEKRAR OYNA  ↗';ov.classList.remove('hide')}
-function accel(c,dt){const lim=VMAX*R0*(c.isP?1:.9);c.vx+=Math.cos(c.a)*ACC*R0*dt;c.vy+=Math.sin(c.a)*ACC*R0*dt;const sp=Math.hypot(c.vx,c.vy);if(sp>lim){c.vx*=lim/sp;c.vy*=lim/sp}}
+function accel(c,dt){
+ const lim=VMAX*R0*(c.isP?1:.9),fx=Math.cos(c.a),fy=Math.sin(c.a);
+ c.vx+=fx*ACC*R0*dt;c.vy+=fy*ACC*R0*dt;
+ // Arcade traction: remove sideways drift while preserving forward momentum.
+ const forward=c.vx*fx+c.vy*fy,sideways=c.vx*(-fy)+c.vy*fx;
+ const grip=Math.exp(-(c.isP?7.5:5.2)*dt);
+ c.vx=fx*forward+(-fy)*sideways*grip;
+ c.vy=fy*forward+fx*sideways*grip;
+ const sp=Math.hypot(c.vx,c.vy);
+ if(sp>lim){c.vx*=lim/sp;c.vy*=lim/sp}
+}
 function collide(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(d>=min||d===0)return 0;const nx=dx/d,ny=dy/d,o=(min-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv>=0)return 0;const J=-1.6*rv/2;a.vx-=J*nx;a.vy-=J*ny;b.vx+=J*nx;b.vy+=J*ny;return-rv}
 function spark(x,y,n){for(let i=0;i<n&&parts.length<MAX_PARTS;i++){const a=Math.random()*TAU,s=R0*(.3+Math.random()*.5);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,max:.35,c:Math.random()<.5?'#ffd27a':'#ff7b54'})}}
 function update(dt){t+=dt;R=R0*Math.max(.5,1-t*.005);if(side)P.a+=side*TURN*dt;spawnT-=dt;const maxAI=Math.min(7,3+Math.floor(t/20));if(cars.length-1<maxAI&&spawnT<=0){spawnAI();spawnT=1.5}
@@ -62,8 +72,16 @@ function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioConte
 function tone(f1,f2,dur,type,vol){if(!soundOn||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+dur);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+dur);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+dur+.05)}
 function sfx(k,v=1){v=Math.max(.2,Math.min(1,v));if(k==='hit')tone(160,50,.18,'triangle',.3*v);else if(k==='fall')tone(520,80,.6,'sawtooth',.15*v);else if(k==='start')tone(330,660,.25,'square',.1)}
 function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(state==='play')update(dt);else if(state==='dying'){dyingT-=dt;if(dyingT<=0)gameOver()}stepFx(dt);draw();requestAnimationFrame(frame)}
+let activePointer=null;
 function steer(e){side=e.clientX<W/2?-1:1}
-addEventListener('pointerdown',e=>{if(e.target===sndBtn||state==='dying')return;audio();if(state!=='play')start();down=true;steer(e)},{passive:true});addEventListener('pointermove',e=>{if(down)steer(e)},{passive:true});const release=()=>{down=false;side=0};addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('pointerdown',e=>{
+ if(e.target===sndBtn||state==='dying')return;
+ e.preventDefault();audio();if(state!=='play')start();
+ down=true;activePointer=e.pointerId;steer(e);
+},{passive:false});
+addEventListener('pointermove',e=>{if(down&&e.pointerId===activePointer){e.preventDefault();steer(e)}},{passive:false});
+const release=e=>{if(e&&activePointer!==null&&e.pointerId!==activePointer)return;down=false;side=0;activePointer=null};
+addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',()=>release());addEventListener('contextmenu',e=>e.preventDefault());
 hintEl.addEventListener('click',()=>{audio();if(state!=='play')start()});sndBtn.addEventListener('click',()=>{soundOn=!soundOn;sndBtn.textContent=soundOn?'🔊':'🔇';if(soundOn)audio()});
 resize();requestAnimationFrame(frame);
 })();
