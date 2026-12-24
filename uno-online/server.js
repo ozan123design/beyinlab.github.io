@@ -25,7 +25,7 @@ const socketRooms = new Map();
 
 // Supabase persistence: one authoritative snapshot for this single-instance
 // Socket.IO server. The service-role key is server-only and must be set in Render.
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\\/$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const SUPABASE_TABLE = process.env.SUPABASE_UNO_TABLE || "uno_server_state";
 let persistTimer = null;
