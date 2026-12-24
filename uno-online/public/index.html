@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <title>UNO Online | PlayTroop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <a class="back-link" href="../">← PlayTroop'a dön</a>
+    <header class="brand">
+      <div class="brand-mark">UNO</div>
+      <p>PLAYTROOP ONLINE</p>
+      <h1>Arkadaşlarınla <span>oyna.</span></h1>
+      <div class="subtitle">Odanı kur, kodu paylaş, masayı hazırla.</div>
+    </header>
+
+    <section id="entryScreen" class="panel entry-panel">
+      <label for="playerName">Oyuncu adın</label>
+      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Adını yaz..." />
+      <button id="createRoomBtn" class="primary">＋ Oda Oluştur</button>
+      <div class="or"><span>VEYA</span></div>
+      <label for="roomCode">Oda kodu</label>
+      <input id="roomCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000" />
+      <button id="joinRoomBtn" class="secondary">Odaya Katıl</button>
+      <p id="entryMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="lobbyScreen" class="panel lobby-panel" hidden>
+      <div class="lobby-heading">
+        <div><small>ODA KODU</small><strong id="visibleRoomCode">0000</strong></div>
+        <button id="copyCodeBtn" class="copy-btn">Kodu Kopyala</button>
+      </div>
+      <p class="lobby-hint">Arkadaşların bu kodla odana katılabilir.</p>
+      <div class="players-heading"><h2>Oyuncular</h2><span id="playerCount">1/4</span></div>
+      <ul id="playerList" class="player-list"></ul>
+      <p id="lobbyMessage" class="message" role="status">Diğer oyuncular bekleniyor...</p>
+      <button id="startGameBtn" class="primary start-btn" hidden>Oyunu Başlat →</button>
+      <button id="leaveRoomBtn" class="text-btn">Odadan Ayrıl</button>
+    </section>
+
+    <section id="startedScreen" class="panel started-panel" hidden>
+      <div class="loading-mark">UNO</div>
+      <h2>Oyun Başladı</h2>
+      <p>Masa Hazırlanıyor...</p>
+      <span class="loading-dots">● ● ●</span>
+    </section>
+    <footer>PLAYTROOP <span>✦</span> UNO ONLINE</footer>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
