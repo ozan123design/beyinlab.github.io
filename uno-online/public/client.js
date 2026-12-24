@@ -239,7 +239,6 @@
       element.style.setProperty("--fly-r", (Math.random() * 20 - 10) + "deg");
       element.classList.add("is-playing");
     }
-    playSound("play");
     socket.emit("playCard", { cardId, chosenColor }, result => {
       if (!result?.ok) {
         if (element) element.classList.remove("is-playing");
