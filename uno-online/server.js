@@ -478,6 +478,24 @@ io.on("connection", socket => {
     reply(callback, { ok: true });
   });
 
+  socket.on("chatMessage", (payload = {}, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code);
+    if (!room?.game) return reply(callback, { ok: false, error: "Sohbet yalnızca oyun sırasında açık." });
+    const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 120);
+    if (!message) return reply(callback, { ok: false, error: "Mesaj boş olamaz." });
+    io.to(code).emit("chatMessage", { name: playerName(room, socket.id), text: message, at: Date.now() });
+    reply(callback, { ok: true });
+  });
+
+  socket.on("sendReaction", (payload = {}, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code);
+    const allowed = new Set(["😂", "👏", "😎", "😮", "😭", "🔥"]);
+    if (!room?.game) return reply(callback, { ok: false, error: "Tepkiler oyun sırasında kullanılabilir." });
+    if (!allowed.has(payload.emoji)) return reply(callback, { ok: false, error: "Geçersiz emoji." });
+    io.to(code).emit("playerReaction", { name: playerName(room, socket.id), emoji: payload.emoji });
+    reply(callback, { ok: true });
+  });
+
   socket.on("leaveRoom", () => removePlayer(socket));
   socket.on("disconnect", reason => {
     // Brief network drops are recoverable; keep the seat for 90 seconds.
