@@ -170,6 +170,7 @@ function removePlayer(socket) {
     const gameIndex = game.order.indexOf(socket.id);
     game.order = game.order.filter(id => id !== socket.id);
     game.hands.delete(socket.id);
+    if (game.pendingUno?.playerId === socket.id) game.pendingUno = null;
     if (game.order.length < 2) {
       game.winnerId = game.order[0] || null;
     } else {
@@ -370,7 +371,7 @@ io.on("connection", socket => {
         const roomCode = socketRooms.get(disconnectedId);
         const room = roomCode && rooms.get(roomCode);
         if (room) {
-          addActivity(room.game, (room.players.find(p => p.id === disconnectedId)?.name || "Oyuncu") + " bağlantısı kesildi.", "system");
+          if (room.game) addActivity(room.game, (room.players.find(p => p.id === disconnectedId)?.name || "Oyuncu") + " bağlantısı kesildi.", "system");
           removePlayer(socket);
         }
       }
