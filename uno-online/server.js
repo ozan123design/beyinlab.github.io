@@ -320,11 +320,13 @@ io.on("connection", socket => {
     if (!room) return reply(callback, { ok: false, error: "Önce bir odaya katılmalısın." });
     if (room.hostId !== socket.id) return reply(callback, { ok: false, error: "Oyunu yalnızca oda kurucusu başlatabilir." });
     if (!room.players.some(p => !p.isBot)) return reply(callback, { ok: false, error: "Oyunu başlatmak için odada olmalısın." });
-    const botNames = ["Bot Ada", "Bot Efe", "Bot Mira"];
-    let botIndex = 0;
-    while (room.players.length < 4) {
-      const name = botNames[botIndex++ % botNames.length];
-      room.players.push({ id: "bot-" + randomUUID(), name, isBot: true });
+    // Botlar yalnızca tek kişilik oyunda eklenir. 2-4 gerçek oyuncu
+    // varsa oyun mevcut oyuncu sayısıyla başlar; boş koltuk doldurulmaz.
+    if (room.players.length === 1) {
+      const botNames = ["Bot Ada", "Bot Efe", "Bot Mira"];
+      for (const name of botNames) {
+        room.players.push({ id: "bot-" + randomUUID(), name, isBot: true });
+      }
     }
     dealGame(room);
     emitRoom(room);
