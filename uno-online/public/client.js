@@ -220,7 +220,8 @@
     setStatus(status + "  •  Aktif renk: " + activeColor);
     $("drawActionBtn").hidden = !state.canDraw;
     $("passActionBtn").hidden = !state.canPass;
-    $("restartActionBtn").hidden = !state.winnerId || state.winnerId !== socket.id;
+    $("restartActionBtn").hidden = !state.winnerId;
+    $("restartActionBtn").disabled = !state.canRestart;
     $("drawPile").disabled = !state.canDraw;
     $("drawPile").setAttribute("aria-label", state.canDraw ? "Desteden kart çek" : "Şu anda kart çekemezsin");
     document.querySelector(".table-label").innerHTML = 'OYUN MASASI <span>•</span> CANLI OYUN';
