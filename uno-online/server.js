@@ -8,7 +8,9 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: { origin: process.env.CORS_ORIGIN || "*" },
-  connectionStateRecovery: { maxDisconnectionDuration: 90000, skipMiddlewares: true }
+  connectionStateRecovery: { maxDisconnectionDuration: 300000, skipMiddlewares: true },
+  pingInterval: 25000,
+  pingTimeout: 60000
 });
 const PORT = Number(process.env.PORT) || 3000;
 app.use(express.static(path.join(__dirname, "public")));
@@ -294,7 +296,8 @@ io.on("connection", socket => {
     const name = cleanName(payload.name);
     if (!name) return reply(callback, { ok: false, error: "Lütfen oyuncu adını gir." });
     const code = makeRoomCode();
-    const room = { code, hostId: socket.id, started: false, players: [{ id: socket.id, name }], game: null };
+    const resumeToken = String(payload.resumeToken || "").slice(0, 80) || randomUUID();
+    const room = { code, hostId: socket.id, started: false, players: [{ id: socket.id, name, resumeToken }], game: null };
     rooms.set(code, room); socketRooms.set(socket.id, code); socket.join(code);
     emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
@@ -309,9 +312,44 @@ io.on("connection", socket => {
     if (!room) return reply(callback, { ok: false, error: "Bu kodla açık bir oda bulunamadı." });
     if (room.started) return reply(callback, { ok: false, error: "Bu oyun başlamış." });
     if (room.players.length >= 4) return reply(callback, { ok: false, error: "Oda dolu. En fazla 4 oyuncu katılabilir." });
-    room.players.push({ id: socket.id, name });
+    const resumeToken = String(payload.resumeToken || "").slice(0, 80) || randomUUID();
+    room.players.push({ id: socket.id, name, resumeToken });
     socketRooms.set(socket.id, code); socket.join(code);
     emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
+  });
+
+  socket.on("resumeRoom", (payload = {}, callback) => {
+    const token = String(payload.resumeToken || "").slice(0, 80);
+    if (!token) return reply(callback, { ok: false, error: "Oturum anahtarı bulunamadı." });
+    for (const room of rooms.values()) {
+      const player = room.players.find(p => !p.isBot && p.resumeToken === token);
+      if (!player) continue;
+      const oldId = player.id;
+      if (oldId !== socket.id) {
+        socketRooms.delete(oldId);
+        player.id = socket.id;
+        if (room.hostId === oldId) room.hostId = socket.id;
+        if (room.game) {
+          room.game.order = room.game.order.map(id => id === oldId ? socket.id : id);
+          const hand = room.game.hands.get(oldId);
+          room.game.hands.delete(oldId);
+          if (hand) room.game.hands.set(socket.id, hand);
+          if (room.game.pendingUno?.playerId === oldId) room.game.pendingUno.playerId = socket.id;
+          if (room.game.winnerId === oldId) room.game.winnerId = socket.id;
+        }
+      }
+      socketRooms.set(socket.id, room.code);
+      socket.join(room.code);
+      emitRoom(room);
+      if (room.game) {
+        socket.emit("gameStarted", { message: "Oyuna yeniden bağlandın." });
+        socket.emit("gameState", publicGameState(room, socket.id));
+        broadcastGame(room);
+      }
+      socket.emit("connectionNotice", { recovered: true });
+      return reply(callback, { ok: true, room: roomSnapshot(room) });
+    }
+    reply(callback, { ok: false, error: "Bu oturum için açık oda bulunamadı. Oda kapanmış olabilir." });
   });
 
   socket.on("getRoom", (_payload, callback) => {
@@ -498,19 +536,19 @@ io.on("connection", socket => {
 
   socket.on("leaveRoom", () => removePlayer(socket));
   socket.on("disconnect", reason => {
-    // Brief network drops are recoverable; keep the seat for 90 seconds.
+    // Mobile browsers may pause background tabs; keep the seat for five minutes.
     if (reason === "server namespace disconnect") { removePlayer(socket); return; }
     const disconnectedId = socket.id;
     setTimeout(() => {
       if (!io.sockets.sockets.has(disconnectedId)) {
         const roomCode = socketRooms.get(disconnectedId);
         const room = roomCode && rooms.get(roomCode);
-        if (room) {
+        if (room && room.players.some(player => player.id === disconnectedId)) {
           if (room.game) addActivity(room.game, (room.players.find(p => p.id === disconnectedId)?.name || "Oyuncu") + " bağlantısı kesildi.", "system");
           removePlayer(socket);
         }
       }
-    }, 90000);
+    }, 300000);
   });
   if (socket.recovered) {
     const recoveredCode = socketRooms.get(socket.id);
