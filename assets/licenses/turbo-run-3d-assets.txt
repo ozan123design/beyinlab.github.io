@@ -1,0 +1,20 @@
+PLAYTROOP — TURBO RUN 3D ASSET CREDITS
+
+Vehicle model:
+- Open Wheel Race Car / Kenney Car Kit
+- Original creator: Kenney
+- License: CC0 1.0 Universal (public domain dedication)
+- Source pack: https://kenney.nl/assets/car-kit
+- Model preview/source details: https://mint.gg/free-3d-models/open-wheel-race-car
+- Model URL used by the game: https://mint.gg/examples/kenney-car-kit/open-wheel-race-car.glb
+
+Environment models:
+- Tree Pine / Kenney Toy Car Kit — CC0 1.0
+  https://3d.verdagris.com/assets/tree-pine
+  https://3d.verdagris.com/assets/tree-pine/model.glb
+- Tree Pine Tall A / Kenney Nature Kit — CC0 1.0
+  https://3d.verdagris.com/assets/tree-pine-tall-a
+  https://3d.verdagris.com/assets/tree-pine-tall-a/model.glb
+
+Kenney CC0 assets may be used, modified and distributed in commercial projects without attribution. Attribution is included here as a courtesy.
+The 3D models are loaded from their source-hosted URLs at runtime; they are not copied into this repository.
