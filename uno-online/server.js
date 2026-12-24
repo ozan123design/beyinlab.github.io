@@ -246,6 +246,7 @@ io.on("connection", socket => {
     addActivity(game, playerName(room, socket.id) + " " +
       (card.color === "wild" ? (card.value === "+4" ? "Joker +4" : "Joker") : card.color + " " + card.value) + " attı.",
       card.value === "+2" || card.value === "+4" ? "special" : "normal");
+    io.to(room.code).emit("gameEffect", { kind: "play", text: playerName(room, socket.id) + " kart attı." });
     if (card.value === "+2" || card.value === "+4") {
       io.to(room.code).emit("gameEffect", { kind: card.value === "+2" ? "plus2" : "plus4",
         text: card.value + " KARTI! " + playerName(room, socket.id) + " oynadı." });
