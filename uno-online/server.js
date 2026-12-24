@@ -99,7 +99,7 @@ function dealGame(room) {
 function roomSnapshot(room) {
   return {
     code: room.code, hostId: room.hostId, started: room.started,
-    players: room.players.map((p, i) => ({ id: p.id, name: p.name, isHost: p.id === room.hostId, seat: i + 1 }))
+    players: room.players.map((p, i) => ({ id: p.id, name: p.name, isHost: p.id === room.hostId, isBot: !!p.isBot, seat: i + 1 }))
   };
 }
 function emitRoom(room) { io.to(room.code).emit("roomUpdate", roomSnapshot(room)); }
@@ -111,7 +111,7 @@ function publicGameState(room, viewerId) {
   return {
     code: room.code,
     players: room.players.map(p => ({
-      id: p.id, name: p.name, cardCount: (game.hands.get(p.id) || []).length,
+      id: p.id, name: p.name, isBot: !!p.isBot, cardCount: (game.hands.get(p.id) || []).length,
       isCurrent: p.id === currentPlayerId
     })),
     hand: hand.map(card => ({ ...card })),
@@ -137,7 +137,8 @@ function addActivity(game, text, type = "normal") {
   if (game.activity.length > 30) game.activity.shift();
 }
 function broadcastGame(room) {
-  for (const player of room.players) io.to(player.id).emit("gameState", publicGameState(room, player.id));
+  for (const player of room.players) if (!player.isBot) io.to(player.id).emit("gameState", publicGameState(room, player.id));
+  scheduleBotTurn(room);
 }
 function playerName(room, id) { return room.players.find(p => p.id === id)?.name || "Oyuncu"; }
 function applyMissedUnoPenalty(room) {
@@ -153,6 +154,103 @@ function applyMissedUnoPenalty(room) {
 }
 function reply(callback, payload) { if (typeof callback === "function") callback(payload); }
 function currentPlayerId(game) { return game.order[game.currentIndex]; }
+
+function scheduleBotTurn(room) {
+  const game = room.game;
+  if (!game || game.winnerId || game.botTimer) return;
+  const active = room.players.find(p => p.id === currentPlayerId(game));
+  if (!active?.isBot) return;
+  game.botTimer = setTimeout(() => {
+    game.botTimer = null;
+    runBotTurn(room);
+  }, 850 + randomInt(250, 750));
+}
+
+function botColor(hand) {
+  const counts = Object.fromEntries(COLORS.map(color => [color, 0]));
+  hand.forEach(card => { if (counts[card.color] !== undefined) counts[card.color]++; });
+  return COLORS.sort((a, b) => counts[b] - counts[a])[0];
+}
+
+function botPlayCard(room, botId, card) {
+  const game = room.game;
+  if (!game || game.winnerId || currentPlayerId(game) !== botId) return;
+  const hand = game.hands.get(botId) || [];
+  const index = hand.findIndex(item => item.id === card.id);
+  if (index < 0 || !canPlay(card, game)) return;
+  if (game.pendingUno && game.pendingUno.playerId !== botId) applyMissedUnoPenalty(room);
+  const before = hand.length;
+  hand.splice(index, 1);
+  game.discard.push(card);
+  game.currentColor = card.color === "wild" ? botColor(hand) : card.color;
+  game.turnHasDrawn = false;
+  game.drawnCardId = null;
+  addActivity(game, playerName(room, botId) + " " + (card.color === "wild" ? (card.value === "+4" ? "Joker +4" : "Joker") : card.value) + " attı.", card.value === "+2" || card.value === "+4" ? "special" : "normal");
+  io.to(room.code).emit("gameEffect", { kind: "play", text: playerName(room, botId) + " kart attı." });
+  if (card.value === "+2" || card.value === "+4") io.to(room.code).emit("gameEffect", { kind: card.value === "+2" ? "plus2" : "plus4", text: card.value + " KARTI! " + playerName(room, botId) + " oynadı." });
+  if (hand.length === 1 && before === 2) {
+    game.pendingUno = null;
+    addActivity(game, playerName(room, botId) + " UNO! dedi.", "uno");
+    io.to(room.code).emit("gameEffect", { kind: "uno", text: playerName(room, botId) + " UNO!" });
+  }
+  if (hand.length === 0) {
+    game.pendingUno = null;
+    game.winnerId = botId;
+    addActivity(game, playerName(room, botId) + " eli kazandı!", "win");
+    io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, botId) + " KAZANDI!" });
+    broadcastGame(room);
+    return;
+  }
+  const count = game.order.length;
+  if (card.value === "reverse") {
+    game.direction *= -1;
+    addActivity(game, "Yön değişti!", "special");
+    advance(game, count === 2 ? 2 : 1);
+  } else if (card.value === "skip") {
+    addActivity(game, "Sıradaki oyuncu engellendi!", "special");
+    advance(game, 2);
+  } else if (card.value === "+2" || card.value === "+4") {
+    const amount = card.value === "+2" ? 2 : 4;
+    const targetId = game.order[nextIndex(game)];
+    const targetHand = game.hands.get(targetId);
+    for (let i = 0; i < amount; i++) { const drawn = drawOne(game); if (drawn && targetHand) targetHand.push(drawn); }
+    addActivity(game, playerName(room, targetId) + " " + amount + " kart çekti.", "draw");
+    advance(game, 2);
+  } else advance(game, 1);
+  broadcastGame(room);
+}
+
+function runBotTurn(room) {
+  const game = room.game;
+  if (!game || game.winnerId) return;
+  const botId = currentPlayerId(game);
+  const bot = room.players.find(p => p.id === botId);
+  if (!bot?.isBot) return;
+  if (game.pendingUno && game.pendingUno.playerId !== botId) applyMissedUnoPenalty(room);
+  const hand = game.hands.get(botId) || [];
+  let playable = hand.filter(card => canPlay(card, game));
+  if (!playable.length) {
+    const drawn = drawOne(game);
+    if (drawn) {
+      hand.push(drawn);
+      addActivity(game, playerName(room, botId) + " kart çekti.", "draw");
+      playable = canPlay(drawn, game) ? [drawn] : [];
+    }
+  }
+  if (!playable.length) {
+    addActivity(game, playerName(room, botId) + " sırasını geçti.", "normal");
+    advance(game, 1);
+    broadcastGame(room);
+    return;
+  }
+  // Prefer action cards when useful; save wild cards unless they are the only option.
+  playable.sort((a, b) => {
+    const score = card => ({ "+4": 5, "+2": 4, skip: 3, reverse: 2, wild: 1 })[card.value] || 0;
+    return score(b) - score(a);
+  });
+  botPlayCard(room, botId, playable[0]);
+}
+
 function removePlayer(socket) {
   const code = socketRooms.get(socket.id);
   if (!code) return;
@@ -162,8 +260,12 @@ function removePlayer(socket) {
   if (!room) return;
   const oldIndex = room.players.findIndex(p => p.id === socket.id);
   room.players = room.players.filter(p => p.id !== socket.id);
-  if (!room.players.length) { rooms.delete(code); return; }
-  if (room.hostId === socket.id) room.hostId = room.players[0].id;
+  if (!room.players.length || !room.players.some(p => !p.isBot)) {
+    if (room.game?.botTimer) clearTimeout(room.game.botTimer);
+    rooms.delete(code);
+    return;
+  }
+  if (room.hostId === socket.id) room.hostId = room.players.find(p => !p.isBot).id;
   if (room.game) {
     const game = room.game;
     const wasCurrent = currentPlayerId(game) === socket.id;
@@ -217,7 +319,13 @@ io.on("connection", socket => {
     const room = code && rooms.get(code);
     if (!room) return reply(callback, { ok: false, error: "Önce bir odaya katılmalısın." });
     if (room.hostId !== socket.id) return reply(callback, { ok: false, error: "Oyunu yalnızca oda kurucusu başlatabilir." });
-    if (room.players.length < 2) return reply(callback, { ok: false, error: "Başlamak için en az 2 oyuncu gerekli." });
+    if (!room.players.some(p => !p.isBot)) return reply(callback, { ok: false, error: "Oyunu başlatmak için odada olmalısın." });
+    const botNames = ["Bot Ada", "Bot Efe", "Bot Mira"];
+    let botIndex = 0;
+    while (room.players.length < 4) {
+      const name = botNames[botIndex++ % botNames.length];
+      room.players.push({ id: "bot-" + randomUUID(), name, isBot: true });
+    }
     dealGame(room);
     emitRoom(room);
     io.to(code).emit("gameStarted", { message: "Oyun başladı!" });
