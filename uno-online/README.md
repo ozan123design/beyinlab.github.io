@@ -59,3 +59,15 @@ Bu aşamada UNO kartları, oyun kuralları ve oyun masası özellikle eklenmemi�
 
 ### Oyun kuralları notları
 Bu sürümde UNO'daki +4 kartı joker gibi her renkte oynanabilir; +4 itirazı, kart biriktirme/stacking, UNO demeyi unutma cezası ve bağlantı kopması sonrası oyuna geri bağlanma henüz kapsamda değildir. Oda sunucusu yeniden başlatılırsa bellekte tutulan odalar ve oyunlar sıfırlanır.
+
+
+## Aşama 4 — Ses, UNO çağrısı ve oyun hissiyatı
+
+- Web Audio API ile harici ses dosyası kullanmadan kart atma/çekme, sıra, özel kart, UNO ve kazanma sesleri üretilebilir. Ses tercihi cihazda saklanır.
+- 2 karta sahipken birini atan oyuncunun UNO çağrısı için penceresi açılır. Sıradaki oyuncu geçerli bir hamle yapmadan önce oyuncu UNO diyebilir; diğer oyuncular UNO demedi çağrısı yaparak +2 ceza uygulatabilir. Sıradaki oyuncunun geçerli hamlesi önce gelirse ceza otomatik uygulanır.
+- Masada son hareketleri gösteren canlı aktivite akışı bulunur.
+- +2, +4, UNO, ceza ve kazanma olayları kısa görsel bildirim ve ses efekti üretir.
+- Socket.IO bağlantı kurtarma 90 saniyeye kadar etkinleştirildi; kısa ağ kopmalarında oyuncu koltuğu korunur. Uzun süreli kopmalarda oyuncu odadan temizlenir.
+- Bağlantı hataları ve yeniden bağlanma durumu kullanıcıya bildirilir.
+
+Not: Tarayıcılar ses oynatımını kullanıcı etkileşimine kadar kısıtlayabilir; ilk dokunuş/ses butonu sonrasında sesler açılır. Bağlantı kurtarma için sunucunun aynı süreçte çalışmaya devam etmesi gerekir. Bu oyun sunucusu oda ve oyun verisini bellekte tuttuğundan sunucu yeniden başlatılırsa aktif odalar korunmaz.
