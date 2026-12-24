@@ -141,7 +141,7 @@ async function boot(){
   physicsMats=init();progress(8,'Şehir ortamı hazırlanıyor…');
   try{const city=await Promise.race([loadGLB(assets.city),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Şehir modeli zaman aşımı')),10000))]);cityRoot=city.scene;cityRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(cityRoot);progress(48,'Şehir çarpışma yüzeyleri hazırlanıyor…');addCityColliders(cityRoot,physicsMats.groundMat)}catch(err){console.warn('Harici şehir modeli kullanılamadı, yerel şehir oluşturuluyor.',err);cityRoot=makeFallbackCity();const floor=new CANNON.Body({mass:0,material:physicsMats.groundMat});floor.addShape(new CANNON.Box(new CANNON.Vec3(450,.15,450)));floor.position.set(0,-.2,0);world.addBody(floor)}
   progress(65,'Spor otomobil hazırlanıyor…');
-  carVisual=makeFallbackCar();
+  carVisual=makeFallbackCar();scene.add(carVisual);
   const shape=new CANNON.Box(new CANNON.Vec3(.88,.48,1.95));carBody=new CANNON.Body({mass:1180,material:physicsMats.mat,position:new CANNON.Vec3(27,.5,0),linearDamping:.08,angularDamping:.86});carBody.addShape(shape);carBody.fixedRotation=true;carBody.updateMassProperties();world.addBody(carBody);
   camera.position.set(27,6,10);camera.lookAt(27,1,0);
   progress(100,'Sürüşe hazır!');
