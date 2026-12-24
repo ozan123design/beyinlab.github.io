@@ -191,3 +191,53 @@ body:has(.game-screen:not([hidden])) .app-shell{width:100%;max-width:none;margin
  .connection-banner{font-size:10px;padding:9px 12px}
 }
 @media(max-width:380px){.activity-feed{width:98px}.activity-feed li{font-size:6.5px}}
+
+/* Full-screen masa + arkadaş sohbeti */
+body:has(.game-screen:not([hidden])){padding:0!important;overflow:hidden!important;background:#061617}
+body:has(.game-screen:not([hidden])) .app-shell{width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important}
+body:has(.game-screen:not([hidden])) .back-link,
+body:has(.game-screen:not([hidden])) .brand,
+body:has(.game-screen:not([hidden])) footer{display:none!important}
+.game-screen{width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important}
+.game-topbar{position:absolute;z-index:25;top:8px;right:12px;height:38px;justify-content:flex-end;pointer-events:none}
+.game-brand,.table-code{display:none!important}
+.game-topbar button{pointer-events:auto}
+.exit-game,.fullscreen-btn{padding:8px 12px;border-radius:10px;background:#061b1bdc;border:1px solid #b8f4dc55;color:#effff8;font-size:10px;font-weight:900;backdrop-filter:blur(10px)}
+.fullscreen-btn{background:#eafff4;color:#12372a}
+.table-stage{width:100vw;height:100dvh!important;min-height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important}
+.social-panel{position:absolute;z-index:18;left:16px;bottom:205px;width:225px;display:grid;gap:7px;pointer-events:auto}
+.reaction-row{display:flex;gap:5px;padding:6px;border:1px solid #ffffff2b;border-radius:13px;background:#061c1bdc;backdrop-filter:blur(12px)}
+.reaction-row button{flex:1;min-width:0;padding:5px 0;border-radius:8px;background:#ffffff12;font-size:18px;line-height:1.2;transition:transform .15s,background .15s}
+.reaction-row button:active{transform:scale(1.18);background:#ffffff30}
+.chat-box{height:142px;display:flex;flex-direction:column;gap:5px;padding:8px;border:1px solid #ffffff2b;border-radius:13px;background:#061c1be8;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0005}
+.chat-heading{font-size:8px;font-weight:1000;letter-spacing:1.6px;color:#8ce9c5}
+#chatMessages{flex:1;min-height:0;overflow:auto;list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+#chatMessages li{font-size:10px;line-height:1.3;color:#e4f5ed;overflow-wrap:anywhere}
+#chatMessages li b{color:#ffbd80}
+#chatForm{display:flex;gap:5px}
+#chatInput{height:31px;min-width:0;padding:0 9px;border-radius:8px;font-size:10px}
+#chatForm button{width:34px;flex:0 0 34px;border-radius:8px;background:linear-gradient(120deg,#ffad54,#f15b3e);color:#24140d}
+.reaction-toast{position:absolute;z-index:20;left:50%;top:27%;transform:translateX(-50%);padding:10px 18px;border:1px solid #ffffff55;border-radius:24px;background:#061c1be8;color:#fff;font-size:24px;font-weight:900;box-shadow:0 8px 30px #0008;animation:reactionPop .25s ease-out;pointer-events:none}
+@keyframes reactionPop{from{opacity:0;transform:translate(-50%,10px) scale(.7)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:650px){
+ .game-topbar{top:6px;right:8px;height:34px;gap:6px}
+ .exit-game,.fullscreen-btn{padding:7px 9px;font-size:9px}
+ .table-stage{height:100dvh!important;min-height:100dvh!important}
+ .social-panel{left:8px;bottom:194px;width:min(164px,46vw);gap:5px}
+ .reaction-row{gap:3px;padding:4px;border-radius:10px}
+ .reaction-row button{font-size:15px;padding:4px 0}
+ .chat-box{height:112px;padding:6px;gap:4px;border-radius:10px}
+ .chat-heading{font-size:7px}
+ #chatMessages{gap:3px}
+ #chatMessages li{font-size:8px}
+ #chatInput{height:28px;font-size:9px}
+ #chatForm button{height:28px;width:30px;flex-basis:30px}
+ .reaction-toast{top:25%;font-size:21px}
+}
+@media(max-height:650px) and (orientation:landscape){
+ .social-panel{left:8px;bottom:155px;width:175px}
+ .chat-box{height:90px}
+ .my-seat{min-height:145px}
+ .hand-area{height:92px}
+ .player-hand{height:90px}
+}
