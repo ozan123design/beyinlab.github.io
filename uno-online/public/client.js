@@ -17,7 +17,8 @@
     { color: "yellow", value: "9", label: "9" },
     { color: "wild", value: "wild", label: "Renk" },
     { color: "red", value: "reverse", label: "Yön" },
-    { color: "blue", value: "+2", label: "+2" }
+    { color: "blue", value: "+2", label: "+2" },
+    { color: "wild", value: "+4", label: "+4" }
   ];
 
   function showMessage(target, message) { $(target).textContent = message || ""; }
