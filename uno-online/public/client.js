@@ -102,6 +102,10 @@
       const name = document.createElement("span");
       name.className = "player-name"; name.textContent = player.name;
       item.append(avatar, name);
+      if (player.isBot) {
+        const tag = document.createElement("span"); tag.className = "host-tag bot-tag";
+        tag.textContent = "BOT"; item.append(tag);
+      }
       if (player.isHost) {
         const tag = document.createElement("span"); tag.className = "host-tag";
         tag.textContent = "KURUCU"; item.append(tag);
@@ -109,10 +113,10 @@
       $("playerList").append(item);
     });
     $("startGameBtn").hidden = !isHost;
-    $("startGameBtn").disabled = room.players.length < 2 || room.started;
+    $("startGameBtn").disabled = room.players.length < 1 || room.started;
     showMessage("lobbyMessage", room.started ? "Oyun başlatıldı." :
-      room.players.length < 2 ? "Başlamak için en az 2 oyuncu gerekli." :
-      "Oyuncular hazır. Kurucu oyunu başlatabilir.");
+      room.players.length === 1 ? "Tek başına başlayabilirsin; diğer 3 koltuğu botlar dolduracak." :
+      "Oyun başlayınca eksik koltukları botlar dolduracak. İstersen arkadaşını bekleyebilirsin.");
   }
   function handleRoomResult(result) {
     if (!result || !result.ok) return showMessage("entryMessage", result?.error || "İşlem gerçekleştirilemedi.");
@@ -296,7 +300,7 @@
       const p = opponents[i];
       box.hidden = !p;
       if (!p) return;
-      box.querySelector(".op-info b").textContent = p.name;
+      box.querySelector(".op-info b").textContent = p.name + (p.isBot ? " 🤖" : "");
       box.querySelector(".op-info span").textContent = p.cardCount + " kart";
       box.querySelector(".op-avatar").textContent = p.name.charAt(0).toLocaleUpperCase("tr-TR");
       box.classList.toggle("active-turn", p.isCurrent);
