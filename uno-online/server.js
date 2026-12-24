@@ -234,11 +234,11 @@ io.on("connection", socket => {
     const card = hand[index];
     if (game.turnHasDrawn && card.id !== game.drawnCardId)
       return reply(callback, { ok: false, error: "Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin." });
-    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
     const chosenColor = payload.chosenColor;
     if (card.color === "wild" && !VALID_COLORS.has(chosenColor))
       return reply(callback, { ok: false, error: "Joker için geçerli bir renk seçmelisin." });
     if (!canPlay(card, game)) return reply(callback, { ok: false, error: "Bu kart mevcut renge veya sembole uymuyor." });
+    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
 
     const previousHandCount = hand.length;
     hand.splice(index, 1);
@@ -296,10 +296,10 @@ io.on("connection", socket => {
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
     if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
     if (game.turnHasDrawn) return reply(callback, { ok: false, error: "Bu tur zaten kart çektin." });
-    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
     const handBeforeDraw = game.hands.get(socket.id) || [];
     if (handBeforeDraw.some(cardInHand => canPlay(cardInHand, game)))
       return reply(callback, { ok: false, error: "Elinde oynayabileceğin bir kart var; önce onu oyna." });
+    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
     const card = drawOne(game);
     if (!card) return reply(callback, { ok: false, error: "Çekilecek kart kalmadı." });
     game.hands.get(socket.id).push(card);
