@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <meta name="theme-color" content="#11131a">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061b1b">
   <title>UNO Online | PlayTroop</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -19,11 +19,11 @@
 
     <section id="entryScreen" class="panel entry-panel">
       <label for="playerName">Oyuncu adın</label>
-      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Adını yaz..." />
+      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Adını yaz...">
       <button id="createRoomBtn" class="primary">＋ Oda Oluştur</button>
       <div class="or"><span>VEYA</span></div>
       <label for="roomCode">Oda kodu</label>
-      <input id="roomCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000" />
+      <input id="roomCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000">
       <button id="joinRoomBtn" class="secondary">Odaya Katıl</button>
       <p id="entryMessage" class="message" role="status"></p>
     </section>
@@ -47,6 +47,74 @@
       <p>Masa Hazırlanıyor...</p>
       <span class="loading-dots">● ● ●</span>
     </section>
+
+    <section id="gameScreen" class="game-screen" hidden>
+      <div class="game-topbar">
+        <div class="game-brand"><b>UNO</b><span>PLAYTROOP TABLE</span></div>
+        <div class="table-code">ODA <strong id="gameRoomCode">----</strong></div>
+        <button id="exitGameBtn" class="exit-game">Çıkış</button>
+      </div>
+
+      <div class="table-stage">
+        <div class="table-glow"></div>
+        <div id="opponents" class="opponents">
+          <div class="opponent opponent-top active-turn" data-seat="top">
+            <div class="op-avatar avatar-purple">M</div><div class="op-info"><b>Mert</b><span>5 kart</span></div><i class="turn-spark"></i>
+          </div>
+          <div class="opponent opponent-left" data-seat="left">
+            <div class="op-avatar avatar-blue">A</div><div class="op-info"><b>Ayşe</b><span>7 kart</span></div><i class="turn-spark"></i>
+          </div>
+          <div class="opponent opponent-right" data-seat="right">
+            <div class="op-avatar avatar-pink">E</div><div class="op-info"><b>Emre</b><span>3 kart</span></div><i class="turn-spark"></i>
+          </div>
+        </div>
+
+        <div class="center-table">
+          <div class="table-label">OYUN MASASI <span>•</span> DEMO</div>
+          <div class="piles">
+            <button id="drawPile" class="deck-button" aria-label="Örnek kapalı deste">
+              <span class="deck-card deck-back"><span class="deck-oval">UNO</span></span>
+              <span class="deck-count">+ ÇEK</span>
+            </button>
+            <div class="discard-wrap">
+              <span class="pile-caption">ATILAN KART</span>
+              <div id="discardPile" class="discard-pile">
+                <div class="playing-card card-red sample-discard"><span class="corner top">7</span><span class="card-oval">7</span><span class="corner bottom">7</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-note">Görsel demo • Kartlar örnek amaçlıdır</div>
+        </div>
+
+        <div class="my-seat">
+          <div class="my-player">
+            <div id="myAvatar" class="my-avatar">S</div>
+            <div><b id="myPlayerName">Sen</b><span>Senin elin <em id="handCount">7</em></span></div>
+            <div class="your-turn">SIRA SENDE</div>
+          </div>
+          <div class="hand-area">
+            <div id="playerHand" class="player-hand" aria-label="Elindeki örnek kartlar"></div>
+          </div>
+          <div class="hand-help">Kartı seçerek ortaya at • Bu aşamada kurallar aktif değil</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="colorModal" class="color-modal" hidden>
+      <div class="color-dialog">
+        <button id="closeColorModal" class="modal-close" aria-label="Kapat">×</button>
+        <div class="color-kicker">JOKER KARTI</div>
+        <h2>Bir renk seç</h2>
+        <p>Masaya hangi renk gelsin?</p>
+        <div class="color-wheel">
+          <button class="color-choice choice-red" data-color="red" aria-label="Kırmızı"></button>
+          <button class="color-choice choice-blue" data-color="blue" aria-label="Mavi"></button>
+          <button class="color-choice choice-green" data-color="green" aria-label="Yeşil"></button>
+          <button class="color-choice choice-yellow" data-color="yellow" aria-label="Sarı"></button>
+          <div class="wheel-center">UNO</div>
+        </div>
+      </div>
+    </div>
     <footer>PLAYTROOP <span>✦</span> UNO ONLINE</footer>
   </main>
   <script src="/socket.io/socket.io.js"></script>
