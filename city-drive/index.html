@@ -143,8 +143,8 @@ function controls(){
  addEventListener('keyup',e=>{const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};if(map[e.code])keys[map[e.code]]=false});
 }
 function updatePhysics(dt){
- const forward=new CANNON.Vec3(0,0,1);
- carBody.quaternion.vmult(forward,forward);
+ const localForward=new CANNON.Vec3(0,0,1),forward=new CANNON.Vec3();
+ carBody.quaternion.vmult(localForward,forward);
  const velocity=carBody.velocity;
  let forwardSpeed=velocity.x*forward.x+velocity.z*forward.z;
  const throttle=keys.gas?1:0,brake=keys.brake?1:0;
