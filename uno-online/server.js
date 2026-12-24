@@ -1,169 +1,288 @@
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
-const { randomInt } = require("node:crypto");
+const { randomInt, randomUUID } = require("node:crypto");
 const path = require("node:path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: process.env.CORS_ORIGIN || "*" }
-});
-
+const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN || "*" } });
 const PORT = Number(process.env.PORT) || 3000;
-const publicDir = path.join(__dirname, "public");
-
-app.use(express.static(publicDir));
+app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, service: "playtroop-uno-online" }));
 
-// roomCode -> { code, hostId, started, players: [{ id, name }] }
 const rooms = new Map();
 const socketRooms = new Map();
+const COLORS = ["red", "blue", "green", "yellow"];
+const VALID_COLORS = new Set(COLORS);
 
 function cleanName(value) {
   return String(value || "").trim().replace(/[<>]/g, "").slice(0, 16);
 }
-
 function makeRoomCode() {
   let code;
-  do {
-    code = String(randomInt(0, 10000)).padStart(4, "0");
-  } while (rooms.has(code));
+  do { code = String(randomInt(0, 10000)).padStart(4, "0"); } while (rooms.has(code));
   return code;
 }
-
+function shuffle(cards) {
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = randomInt(0, i + 1);
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
+}
+function createDeck() {
+  const deck = [];
+  for (const color of COLORS) {
+    deck.push({ id: randomUUID(), color, value: "0" });
+    for (let n = 1; n <= 9; n++) {
+      deck.push({ id: randomUUID(), color, value: String(n) });
+      deck.push({ id: randomUUID(), color, value: String(n) });
+    }
+    for (const value of ["skip", "reverse", "+2"]) {
+      deck.push({ id: randomUUID(), color, value });
+      deck.push({ id: randomUUID(), color, value });
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    deck.push({ id: randomUUID(), color: "wild", value: "wild" });
+    deck.push({ id: randomUUID(), color: "wild", value: "+4" });
+  }
+  return shuffle(deck);
+}
+function refillDeck(game) {
+  if (game.deck.length) return;
+  if (game.discard.length <= 1) return;
+  const top = game.discard.pop();
+  game.deck = shuffle(game.discard.splice(0));
+  game.discard = [top];
+}
+function drawOne(game) {
+  refillDeck(game);
+  return game.deck.pop() || null;
+}
+function nextIndex(game, from = game.currentIndex) {
+  const count = game.order.length;
+  return (from + game.direction + count) % count;
+}
+function advance(game, steps = 1) {
+  for (let i = 0; i < steps; i++) game.currentIndex = nextIndex(game);
+  game.turnHasDrawn = false;
+  game.drawnCardId = null;
+}
+function topCard(game) { return game.discard[game.discard.length - 1]; }
+function canPlay(card, game) {
+  const top = topCard(game);
+  return !!card && (card.color === "wild" || card.color === game.currentColor || card.value === top.value);
+}
+function dealGame(room) {
+  const deck = createDeck();
+  const hands = new Map(room.players.map(p => [p.id, []]));
+  for (let round = 0; round < 7; round++) {
+    for (const player of room.players) hands.get(player.id).push(deck.pop());
+  }
+  // Start with a number card so the opening turn has no special-card side effects.
+  const numberIndex = deck.findIndex(card => card.value >= "0" && card.value <= "9");
+  if (numberIndex >= 0) [deck[numberIndex], deck[deck.length - 1]] = [deck[deck.length - 1], deck[numberIndex]];
+  const first = deck.pop();
+  room.game = {
+    deck, discard: [first], hands, order: room.players.map(p => p.id),
+    currentIndex: 0, direction: 1, currentColor: first.color,
+    turnHasDrawn: false, drawnCardId: null, winnerId: null
+  };
+  room.started = true;
+}
 function roomSnapshot(room) {
   return {
-    code: room.code,
-    hostId: room.hostId,
-    started: room.started,
-    players: room.players.map((player, index) => ({
-      id: player.id,
-      name: player.name,
-      isHost: player.id === room.hostId,
-      seat: index + 1
-    }))
+    code: room.code, hostId: room.hostId, started: room.started,
+    players: room.players.map((p, i) => ({ id: p.id, name: p.name, isHost: p.id === room.hostId, seat: i + 1 }))
   };
 }
-
-function emitRoom(room) {
-  io.to(room.code).emit("roomUpdate", roomSnapshot(room));
+function emitRoom(room) { io.to(room.code).emit("roomUpdate", roomSnapshot(room)); }
+function publicGameState(room, viewerId) {
+  const game = room.game;
+  if (!game) return null;
+  const currentPlayerId = game.winnerId ? null : game.order[game.currentIndex];
+  const hand = game.hands.get(viewerId) || [];
+  return {
+    code: room.code,
+    players: room.players.map(p => ({
+      id: p.id, name: p.name, cardCount: (game.hands.get(p.id) || []).length,
+      isCurrent: p.id === currentPlayerId
+    })),
+    hand: hand.map(card => ({ ...card })),
+    discard: { ...topCard(game) },
+    currentColor: game.currentColor,
+    currentPlayerId,
+    deckCount: game.deck.length,
+    direction: game.direction,
+    winnerId: game.winnerId,
+    winnerName: room.players.find(p => p.id === game.winnerId)?.name || null,
+    isMyTurn: currentPlayerId === viewerId,
+    canDraw: currentPlayerId === viewerId && !game.turnHasDrawn && !game.winnerId,
+    canPass: currentPlayerId === viewerId && game.turnHasDrawn && !game.winnerId,
+    drawnCardId: currentPlayerId === viewerId ? game.drawnCardId : null
+  };
 }
-
-function leaveCurrentRoom(socket) {
+function broadcastGame(room) {
+  for (const player of room.players) io.to(player.id).emit("gameState", publicGameState(room, player.id));
+}
+function reply(callback, payload) { if (typeof callback === "function") callback(payload); }
+function currentPlayerId(game) { return game.order[game.currentIndex]; }
+function removePlayer(socket) {
   const code = socketRooms.get(socket.id);
   if (!code) return;
-
-  const room = rooms.get(code);
   socketRooms.delete(socket.id);
   socket.leave(code);
+  const room = rooms.get(code);
   if (!room) return;
-
-  room.players = room.players.filter(player => player.id !== socket.id);
-
-  if (room.players.length === 0) {
-    rooms.delete(code);
+  const oldIndex = room.players.findIndex(p => p.id === socket.id);
+  room.players = room.players.filter(p => p.id !== socket.id);
+  if (!room.players.length) { rooms.delete(code); return; }
+  if (room.hostId === socket.id) room.hostId = room.players[0].id;
+  if (room.game) {
+    const game = room.game;
+    const wasCurrent = currentPlayerId(game) === socket.id;
+    const gameIndex = game.order.indexOf(socket.id);
+    game.order = game.order.filter(id => id !== socket.id);
+    game.hands.delete(socket.id);
+    if (game.order.length < 2) {
+      game.winnerId = game.order[0] || null;
+    } else {
+      if (gameIndex >= 0 && gameIndex < game.currentIndex) game.currentIndex--;
+      if (game.currentIndex >= game.order.length) game.currentIndex = 0;
+      if (wasCurrent) advance(game, 1);
+    }
+    emitRoom(room);
+    broadcastGame(room);
     return;
   }
-
-  // If the host leaves, hand lobby ownership to the first remaining player.
-  if (room.hostId === socket.id) {
-    room.hostId = room.players[0].id;
-  }
-
   emitRoom(room);
 }
 
 io.on("connection", socket => {
   socket.on("createRoom", (payload = {}, callback) => {
-    if (socketRooms.has(socket.id)) leaveCurrentRoom(socket);
-
+    if (socketRooms.has(socket.id)) removePlayer(socket);
     const name = cleanName(payload.name);
-    if (!name) {
-      if (typeof callback === "function") callback({ ok: false, error: "Lütfen oyuncu adını gir." });
-      return;
-    }
-
+    if (!name) return reply(callback, { ok: false, error: "Lütfen oyuncu adını gir." });
     const code = makeRoomCode();
-    const room = {
-      code,
-      hostId: socket.id,
-      started: false,
-      players: [{ id: socket.id, name }]
-    };
-
-    rooms.set(code, room);
-    socketRooms.set(socket.id, code);
-    socket.join(code);
-    emitRoom(room);
-
-    if (typeof callback === "function") callback({ ok: true, room: roomSnapshot(room) });
+    const room = { code, hostId: socket.id, started: false, players: [{ id: socket.id, name }], game: null };
+    rooms.set(code, room); socketRooms.set(socket.id, code); socket.join(code);
+    emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
 
   socket.on("joinRoom", (payload = {}, callback) => {
-    if (socketRooms.has(socket.id)) leaveCurrentRoom(socket);
-
+    if (socketRooms.has(socket.id)) removePlayer(socket);
     const name = cleanName(payload.name);
     const code = String(payload.code || "").trim();
-
-    if (!name) {
-      if (typeof callback === "function") callback({ ok: false, error: "Lütfen oyuncu adını gir." });
-      return;
-    }
-    if (!/^\d{4}$/.test(code)) {
-      if (typeof callback === "function") callback({ ok: false, error: "Oda kodu 4 rakam olmalı." });
-      return;
-    }
-
+    if (!name) return reply(callback, { ok: false, error: "Lütfen oyuncu adını gir." });
+    if (!/^\d{4}$/.test(code)) return reply(callback, { ok: false, error: "Oda kodu 4 rakam olmalı." });
     const room = rooms.get(code);
-    if (!room) {
-      if (typeof callback === "function") callback({ ok: false, error: "Bu kodla açık bir oda bulunamadı." });
-      return;
-    }
-    if (room.started) {
-      if (typeof callback === "function") callback({ ok: false, error: "Bu oyunun başlamış." });
-      return;
-    }
-    if (room.players.length >= 4) {
-      if (typeof callback === "function") callback({ ok: false, error: "Oda dolu. En fazla 4 oyuncu katılabilir." });
-      return;
-    }
-
+    if (!room) return reply(callback, { ok: false, error: "Bu kodla açık bir oda bulunamadı." });
+    if (room.started) return reply(callback, { ok: false, error: "Bu oyun başlamış." });
+    if (room.players.length >= 4) return reply(callback, { ok: false, error: "Oda dolu. En fazla 4 oyuncu katılabilir." });
     room.players.push({ id: socket.id, name });
-    socketRooms.set(socket.id, code);
-    socket.join(code);
-    emitRoom(room);
-
-    if (typeof callback === "function") callback({ ok: true, room: roomSnapshot(room) });
+    socketRooms.set(socket.id, code); socket.join(code);
+    emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
 
   socket.on("startGame", (_payload, callback) => {
     const code = socketRooms.get(socket.id);
     const room = code && rooms.get(code);
-
-    if (!room) {
-      if (typeof callback === "function") callback({ ok: false, error: "Önce bir odaya katılmalısın." });
-      return;
-    }
-    if (room.hostId !== socket.id) {
-      if (typeof callback === "function") callback({ ok: false, error: "Oyunu yalnızca oda kurucusu başlatabilir." });
-      return;
-    }
-    if (room.players.length < 2) {
-      if (typeof callback === "function") callback({ ok: false, error: "Başlamak için en az 2 oyuncu gerekli." });
-      return;
-    }
-
-    room.started = true;
+    if (!room) return reply(callback, { ok: false, error: "Önce bir odaya katılmalısın." });
+    if (room.hostId !== socket.id) return reply(callback, { ok: false, error: "Oyunu yalnızca oda kurucusu başlatabilir." });
+    if (room.players.length < 2) return reply(callback, { ok: false, error: "Başlamak için en az 2 oyuncu gerekli." });
+    dealGame(room);
     emitRoom(room);
-    io.to(code).emit("gameStarted", { message: "Oyun Başladı - Masa Hazırlanıyor..." });
-    if (typeof callback === "function") callback({ ok: true });
+    io.to(code).emit("gameStarted", { message: "Oyun başladı!" });
+    broadcastGame(room);
+    reply(callback, { ok: true });
   });
 
-  socket.on("leaveRoom", () => leaveCurrentRoom(socket));
-  socket.on("disconnect", () => leaveCurrentRoom(socket));
+  socket.on("playCard", (payload = {}, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
+    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    const hand = game.hands.get(socket.id) || [];
+    const index = hand.findIndex(card => card.id === payload.cardId);
+    if (index < 0) return reply(callback, { ok: false, error: "Bu kart elinde bulunmuyor." });
+    const card = hand[index];
+    if (game.turnHasDrawn && card.id !== game.drawnCardId)
+      return reply(callback, { ok: false, error: "Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin." });
+    const chosenColor = payload.chosenColor;
+    if (card.color === "wild" && !VALID_COLORS.has(chosenColor))
+      return reply(callback, { ok: false, error: "Joker için geçerli bir renk seçmelisin." });
+    if (!canPlay(card, game)) return reply(callback, { ok: false, error: "Bu kart mevcut renge veya sembole uymuyor." });
+
+    hand.splice(index, 1);
+    game.discard.push(card);
+    game.currentColor = card.color === "wild" ? chosenColor : card.color;
+    game.turnHasDrawn = false; game.drawnCardId = null;
+
+    if (hand.length === 0) {
+      game.winnerId = socket.id;
+      broadcastGame(room);
+      return reply(callback, { ok: true });
+    }
+
+    const count = game.order.length;
+    if (card.value === "reverse") {
+      game.direction *= -1;
+      advance(game, count === 2 ? 2 : 1);
+    } else if (card.value === "skip") {
+      advance(game, 2);
+    } else if (card.value === "+2" || card.value === "+4") {
+      const amount = card.value === "+2" ? 2 : 4;
+      const targetId = game.order[nextIndex(game)];
+      const targetHand = game.hands.get(targetId);
+      for (let i = 0; i < amount; i++) {
+        const drawn = drawOne(game);
+        if (drawn && targetHand) targetHand.push(drawn);
+      }
+      advance(game, 2);
+    } else {
+      advance(game, 1);
+    }
+    broadcastGame(room);
+    reply(callback, { ok: true });
+  });
+
+  socket.on("drawCard", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
+    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    if (game.turnHasDrawn) return reply(callback, { ok: false, error: "Bu tur zaten kart çektin." });
+    const card = drawOne(game);
+    if (!card) return reply(callback, { ok: false, error: "Çekilecek kart kalmadı." });
+    game.hands.get(socket.id).push(card);
+    game.turnHasDrawn = true;
+    game.drawnCardId = card.id;
+    if (!canPlay(card, game)) advance(game, 1);
+    broadcastGame(room);
+    reply(callback, { ok: true, playable: currentPlayerId(game) === socket.id });
+  });
+
+  socket.on("passTurn", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
+    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    if (!game.turnHasDrawn) return reply(callback, { ok: false, error: "Önce desteden kart çekmelisin." });
+    advance(game, 1);
+    broadcastGame(room);
+    reply(callback, { ok: true });
+  });
+
+  socket.on("restartGame", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code);
+    if (!room?.game?.winnerId) return reply(callback, { ok: false, error: "Yeni el için önce oyun bitmeli." });
+    if (room.game.winnerId !== socket.id) return reply(callback, { ok: false, error: "Yeni eli yalnızca kazanan başlatabilir." });
+    dealGame(room);
+    broadcastGame(room);
+    reply(callback, { ok: true });
+  });
+
+  socket.on("leaveRoom", () => removePlayer(socket));
+  socket.on("disconnect", () => removePlayer(socket));
 });
 
-server.listen(PORT, () => {
-  console.log(`PlayTroop UNO Online listening on port ${PORT}`);
-});
+server.listen(PORT, () => console.log("PlayTroop UNO Online listening on port " + PORT));
