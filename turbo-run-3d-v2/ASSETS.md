@@ -1,9 +1,9 @@
-# Turbo Run 3D v2 — varlık lisansları
+# Turbo Run 3D — varlık lisansları
 
 - **Three.js 0.160.0**: MIT lisansı; jsDelivr CDN üzerinden yüklenir.
-- **Araç modelleri (race, sedan, taxi, police, van)**: Kenney — Car Kit, CC0 1.0 Universal. Resmî paket sayfası: https://kenney.nl/assets/car-kit
-- **Model dağıtım kaynağı**: https://github.com/Papyszoo/CC0-Public-Domain-Models (Car Kit model dosyalarının CC0 aynası). Oyunda önce `models/{name}.glb` yerel dosyası denenir; bulunamazsa aynı GLB dosyası jsDelivr üzerinden bu aynadan yüklenir. GLB dosyaları dokuları kendi içinde taşır.
-- **Yol kenarı ağaçları ve bariyerler**: Bu oyuna özel, Three.js temel geometrileriyle oluşturulmuştur; üçüncü taraf görsel varlık kullanılmaz.
+- **Oyuncu ve trafik araçları (race, sedan, taxi, police, van)**: Kenney Car Kit, CC0 1.0 Universal. Resmî paket: https://kenney.nl/assets/car-kit
+- **Çalışma zamanı model kaynağı**: https://github.com/Papyszoo/CC0-Public-Domain-Models/tree/main/packs/kenney-car-kit/models — doğrulanmış GLB yolları oyun kodunda MODEL_PATH altında tanımlıdır; modeller jsDelivr CDN üzerinden yüklenir. GLB dosyaları kendi materyal ve dokularını içerir. Modeller bu depoya kopyalanmış değildir.
+- **Şehir, asfalt, binalar, yol çizgileri, ışıklar, bariyerler ve ağaçlar**: Three.js geometrileri ve çalışma anında üretilen canvas dokularıyla oluşturulur; harici görsel dosyası kullanılmaz.
 - **Sesler**: Web Audio API ile çalışma anında sentezlenir; harici ses dosyası kullanılmaz.
 
-Kenney'nin resmî Car Kit sayfasında paket lisansı CC0 1.0 Universal olarak belirtilir. CC0, ticari kullanım dahil kopyalama ve değiştirmeye izin verir; atıf zorunlu değildir.
+Kenney Car Kit paketi CC0 1.0 Universal olarak yayımlanmıştır. CC0, ticari kullanım dahil kopyalama ve değiştirmeye izin verir; atıf zorunlu değildir.
