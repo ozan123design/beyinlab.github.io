@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10141c">
+<title>City Drive 3D — PlayTroop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--orange:#ff7138;--panel:rgba(13,18,27,.88);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10141c;color:#fff;font-family:'DM Sans',sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#loading,#menu,#pause,#finish,#error{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,rgba(8,12,20,.94),rgba(17,25,38,.78));z-index:20;padding:22px}
+.panel{width:min(440px,100%);padding:26px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(24,32,45,.96),rgba(10,15,24,.96));box-shadow:0 24px 90px #0009}
+.brand{font:900 12px Outfit;letter-spacing:4px;color:var(--orange)}h1{font:900 clamp(34px,9vw,54px)/.95 Outfit;margin:14px 0 10px;letter-spacing:-2px}h1 span{color:var(--orange)}p{color:#aeb8c8;line-height:1.55;font-size:14px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.pill{font-size:11px;font-weight:800;letter-spacing:.4px;padding:8px 10px;border:1px solid var(--line);border-radius:99px;color:#d7e0eb;background:#ffffff08}
+button{font:800 14px Outfit;border:0;border-radius:14px;padding:14px 18px;color:#fff;background:var(--orange);cursor:pointer;touch-action:none}button:active{transform:scale(.97)}button.secondary{background:#ffffff12;border:1px solid var(--line)}button:disabled{opacity:.45}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1;min-width:120px}
+#loading .panel{text-align:center}#loadBar{height:7px;background:#ffffff18;border-radius:9px;overflow:hidden;margin-top:18px}#loadFill{height:100%;width:0;background:linear-gradient(90deg,#ff7138,#ffbd65);transition:width .25s}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}.top-hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.hudbox{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:14px;padding:10px 13px;min-width:86px}.hudbox small{display:block;color:#91a0b4;font-size:9px;font-weight:900;letter-spacing:1.4px}.hudbox strong{display:block;font:900 19px Outfit;margin-top:2px}.hudright{display:flex;gap:7px}.hudbtn{pointer-events:auto;padding:10px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+#mission{position:absolute;top:86px;left:14px;max-width:min(260px,70vw);padding:10px 13px;border-radius:13px;background:var(--panel);border:1px solid var(--line);font-size:11px;color:#dce5f1}#mission b{color:#ff9a64;display:block;font:800 10px Outfit;letter-spacing:1px;margin-bottom:3px}
+#controls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.steerpad{display:flex;gap:10px;pointer-events:auto}.drivepad{display:flex;gap:10px;align-items:end;pointer-events:auto}
+.control{width:64px;height:64px;border-radius:20px;background:rgba(14,20,30,.72);border:1px solid #ffffff25;backdrop-filter:blur(12px);font-size:23px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+.control.gas{height:82px;width:72px;background:linear-gradient(145deg,#ff8248,#d94c24);font-size:13px;letter-spacing:1px}.control.brake{height:68px;width:66px;font-size:11px;background:#253246}.control.active{outline:2px solid #ffb28d;background:#ff7138}
+#speed{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 12px #000;pointer-events:none}#speed strong{font:900 32px Outfit}#speed small{font-size:9px;letter-spacing:2px;color:#d5dfeb}
+#toast{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);background:#111b;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .2s}
+#settings{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:#dce5f1}select{background:#202b3a;color:white;border:1px solid var(--line);border-radius:9px;padding:8px}
+.hidden{display:none!important}.small{font-size:11px;color:#8f9db0;margin-top:16px}
+@media(min-width:850px){.control{width:72px;height:72px}.control.gas{width:84px;height:92px}#mission{top:96px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<section id="loading"><div class="panel"><div class="brand">PLAYTROOP ORIGINAL</div><h1>CITY DRIVE <span>3D</span></h1><p id="loadText">Gerçek 3D şehir ve araç modelleri yükleniyor…</p><div id="loadBar"><div id="loadFill"></div></div><div class="small">İlk açılışta modellerin indirilmesi birkaç saniye sürebilir.</div></div></section>
+<section id="menu" class="hidden"><div class="panel"><div class="brand">PLAYTROOP • OPEN CITY</div><h1>CITY DRIVE<br><span>3D</span></h1><p>Şehir sokaklarında özgürce sür. Trafik kurallarına uy, hız görevlerini tamamla ve en iyi sürüş puanını yap.</p><div class="meta"><span class="pill">GERÇEK GLB ARAÇ</span><span class="pill">3D ŞEHİR</span><span class="pill">MOBİL KONTROL</span></div><div class="actions"><button id="startBtn">SÜRÜŞE BAŞLA</button><button id="settingsBtn" class="secondary">AYARLAR</button></div><div class="small">Kontrol: Sol / Sağ • Gaz • Fren / El freni</div></div></section>
+<section id="pause" class="hidden"><div class="panel"><div class="brand">SÜRÜŞ DURAKLATILDI</div><h1>PAUSE</h1><p>Hazır olduğunda şehirde sürüşe devam et.</p><div id="settings"><span>Grafik kalitesi</span><select id="quality"><option value="high">Yüksek</option><option value="medium">Orta</option><option value="low">Performans</option></select></div><div class="actions" style="margin-top:18px"><button id="resumeBtn">DEVAM ET</button><button id="restartBtn" class="secondary">YENİDEN BAŞLAT</button></div><button id="exitBtn" class="secondary" style="width:100%;margin-top:10px">ANA MENÜ</button></div></section>
+<section id="finish" class="hidden"><div class="panel"><div class="brand">GÖREV TAMAMLANDI</div><h1>GÜZEL <span>SÜRÜŞ!</span></h1><p id="finishText">Görev tamamlandı.</p><div class="meta"><span class="pill" id="finishScore">0 PUAN</span><span class="pill" id="finishTime">0 SN</span></div><div class="actions"><button id="againBtn">TEKRAR OYNA</button><button id="finishMenuBtn" class="secondary">ANA MENÜ</button></div></div></section>
+<section id="error" class="hidden"><div class="panel"><div class="brand">YÜKLEME HATASI</div><h1>MODEL <span>AÇILMADI</span></h1><p id="errorText">3D varlıklar yüklenemedi.</p><button onclick="location.reload()">YENİDEN DENE</button></div></section>
+<div id="hud"><div class="top-hud"><div class="hudbox"><small>SKOR</small><strong id="score">000000</strong></div><div class="hudbox"><small>GÖREV SÜRESİ</small><strong id="timer">00:00</strong></div><div class="hudright"><button id="pauseBtn" class="hudbtn">Ⅱ</button></div></div><div id="mission"><b>GÜNLÜK SÜRÜŞ</b><span id="missionText">Şehirde 500 metre sürüş yap.</span></div><div id="toast"></div><div id="controls"><div class="steerpad"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div><div class="drivepad"><button class="control brake" data-control="brake">FREN</button><button class="control gas" data-control="gas">GAZ</button></div></div><div id="speed"><strong id="speedValue">0</strong><br><small>KM/SA</small></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+
+const $=id=>document.getElementById(id);
+const ui={loading:$('loading'),menu:$('menu'),pause:$('pause'),finish:$('finish'),error:$('error'),hud:$('hud'),loadText:$('loadText'),loadFill:$('loadFill')};
+const assets={car:'https://cdn.3dassets.dev/assets/32494/v1/model.glb',city:'https://cdn.3dassets.dev/assets/29075/v1/model.glb'};
+let scene,camera,renderer,world,carVisual,carBody,cityRoot,mixer,clock=new THREE.Clock(),running=false,loaded=false,score=0,elapsed=0,distance=0,missionDone=false,quality='high';
+const keys={left:false,right:false,gas:false,brake:false};
+const vForward=new CANNON.Vec3(),tmpVec=new CANNON.Vec3();
+let audioCtx,engineOsc,engineGain,crashAt=0;
+const loader=new GLTFLoader();
+function show(which){Object.values(ui).forEach(x=>x.classList.add('hidden'));ui[which].classList.remove('hidden')}
+function progress(p,t){ui.loadText.textContent=t;ui.loadFill.style.width=p+'%'}
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x9db5c7);scene.fog=new THREE.Fog(0x9db5c7,95,230);
+ camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+ renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ $('game').appendChild(renderer.domElement);
+ const hemi=new THREE.HemisphereLight(0xe3f2ff,0x56606b,2.0);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xffe4c4,3.2);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+ world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});world.broadphase=new CANNON.SAPBroadphase(world);world.solver.iterations=8;world.allowSleep=true;
+ const mat=new CANNON.Material('car');const groundMat=new CANNON.Material('city');
+ world.addContactMaterial(new CANNON.ContactMaterial(mat,groundMat,{friction:.45,restitution:.05}));
+ return {mat,groundMat};
+}
+let physicsMats;
+function addCityColliders(root,material){
+ root.updateMatrixWorld(true);let count=0;
+ root.traverse(obj=>{if(!obj.isMesh||!obj.geometry?.attributes?.position)return;const g=obj.geometry;const pos=g.attributes.position;const idx=g.index;const verts=[];for(let i=0;i<pos.count;i++){const p=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(obj.matrixWorld);verts.push(p.x,p.y,p.z)}
+ const inds=idx?Array.from(idx.array):Array.from({length:pos.count},(_,i)=>i);if(inds.length<3)return;
+ try{const shape=new CANNON.Trimesh(verts,inds);const body=new CANNON.Body({mass:0,material});body.addShape(shape);world.addBody(body);count++}catch(e){console.warn('Collider skipped',e)}
+ });return count;
+}
+function loadGLB(url){return new Promise((resolve,reject)=>loader.load(url,g=>resolve(g),undefined,reject))}
+async function boot(){
+ try{
+  physicsMats=init();progress(8,'Şehir modeli indiriliyor…');
+  const city=await loadGLB(assets.city);cityRoot=city.scene;cityRoot.position.set(0,0,0);cityRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});scene.add(cityRoot);
+  progress(48,'Şehir çarpışma yüzeyleri hazırlanıyor…');addCityColliders(cityRoot,physicsMats.groundMat);
+  progress(60,'Gerçek araç modeli indiriliyor…');
+  const car=await loadGLB(assets.car);carVisual=new THREE.Group();carVisual.add(car.scene);carVisual.scale.setScalar(1);car.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(carVisual);
+  if(car.animations?.length){mixer=new THREE.AnimationMixer(car.scene);const wheel=car.animations.find(a=>/wheel-roll/i.test(a.name));if(wheel)mixer.clipAction(wheel).play()}
+  const shape=new CANNON.Box(new CANNON.Vec3(.88,.48,1.95));carBody=new CANNON.Body({mass:1180,material:physicsMats.mat,position:new CANNON.Vec3(27,1.15,0),linearDamping:.08,angularDamping:.86});carBody.addShape(shape);carBody.fixedRotation=true;carBody.updateMassProperties();world.addBody(carBody);
+  camera.position.set(27,6,10);camera.lookAt(27,1,0);
+  progress(100,'Sürüşe hazır!');
+  loaded=true;show('menu');animate();
+ }catch(e){console.error(e);$('errorText').textContent='3D model yüklenemedi: '+(e?.message||'Bağlantı hatası')+'. İnternet bağlantını kontrol edip tekrar dene.';show('error')}
+}
+function startAudio(){try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();if(!engineOsc){engineOsc=audioCtx.createOscillator();engineGain=audioCtx.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=55;engineGain.gain.value=.012;engineOsc.connect(engineGain).connect(audioCtx.destination);engineOsc.start()}}catch(e){}}
+function beep(freq=150,dur=.12){try{if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function resetCar(){carBody.position.set(27,1.15,0);carBody.velocity.set(0,0,0);carBody.angularVelocity.set(0,0,0);carBody.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),0);score=0;elapsed=0;distance=0;missionDone=false}
+function begin(){if(!loaded)return;resetCar();startAudio();running=true;ui.hud.style.display='block';show('hud');$('missionText').textContent='Şehirde 500 metre sürüş yap.';clock.getDelta()}
+function pause(){if(!running)return;running=false;show('pause')}
+function resume(){running=true;show('hud');clock.getDelta()}
+function mainMenu(){running=false;ui.hud.style.display='none';show('menu')}
+function finish(){running=false;missionDone=true;ui.hud.style.display='none';$('finishText').textContent='500 metrelik şehir sürüşünü tamamladın. Harika sürüş!';$('finishScore').textContent=score.toLocaleString('tr-TR')+' PUAN';$('finishTime').textContent=Math.floor(elapsed)+' SN';show('finish');beep(640,.3)}
+function setQuality(q){quality=q;renderer.setPixelRatio(Math.min(devicePixelRatio,q==='high'?1.7:q==='medium'?1.25:1));renderer.shadowMap.enabled=q!=='low';renderer.setSize(innerWidth,innerHeight)}
+function controls(){
+ document.querySelectorAll('[data-control]').forEach(btn=>{
+  const key=btn.dataset.control;const down=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active');btn.setPointerCapture?.(e.pointerId)};
+  const up=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};
+  btn.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
+ });
+ addEventListener('keydown',e=>{if(e.repeat)return;const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};if(map[e.code])keys[map[e.code]]=true;if(e.code==='Escape')pause()});
+ addEventListener('keyup',e=>{const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'brake'};if(map[e.code])keys[map[e.code]]=false});
+}
+function updatePhysics(dt){
+ const speed=carBody.velocity.length();const forward=new CANNON.Vec3(0,0,-1);carBody.quaternion.vmult(forward,vForward);
+ const throttle=keys.gas?1:0,brake=keys.brake?1:0;
+ const engineForce=throttle*(speed<34?9200:2400);carBody.applyForce(vForward.scale(engineForce),carBody.position);
+ const lateral=new CANNON.Vec3(vForward.z,0,-vForward.x);const side=carBody.velocity.dot(lateral);carBody.applyForce(lateral.scale(-side*1180),carBody.position);
+ if(brake)carBody.velocity.scale(Math.max(0,1-3.8*dt),carBody.velocity);
+ const steer=(keys.left?1:0)-(keys.right?1:0);const speedFactor=Math.min(speed/7,1);const yawRate=steer*1.35*speedFactor*(brake?.7:1);carBody.quaternion.setFromAxisAngle(new CANNON.Vec3(0,1,0),Math.atan2(-vForward.x,-vForward.z)+yawRate*dt);
+ carBody.velocity.y=Math.min(carBody.velocity.y,1);
+ world.step(1/60,dt,3);
+ if(carBody.position.y<-.5||carBody.position.y>8){resetCar();toast('Araç yola geri alındı')}
+ const pos=carBody.position;carVisual.position.set(pos.x,pos.y-.62,pos.z);carVisual.quaternion.set(carBody.quaternion.x,carBody.quaternion.y,carBody.quaternion.z,carBody.quaternion.w);
+ const kmh=Math.round(speed*3.6);$('speedValue').textContent=kmh;
+ if(engineOsc&&audioCtx){engineOsc.frequency.setTargetAtTime(48+kmh*2.2,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(running?.018:.002,audioCtx.currentTime,.12)}
+ if(speed>2)distance+=speed*dt;
+ score+=Math.round(speed*dt*1.8);
+ if(distance>=500&&!missionDone)finish();
+ const target=new THREE.Vector3(pos.x+vForward.x*2, pos.y+2.2, pos.z+vForward.z*2);
+ const desired=new THREE.Vector3(pos.x-vForward.x*8,pos.y+5.2,pos.z-vForward.z*8);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+}
+let last=0;
+function animate(now=0){requestAnimationFrame(animate);if(!renderer)return;const dt=Math.min(clock.getDelta(),.04);if(running){elapsed+=dt;updatePhysics(dt);$('score').textContent=String(score).padStart(6,'0');const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(mixer)mixer.update(dt)}renderer.render(scene,camera)}
+let toastTimer;function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.opacity=0,1600)}
+$('startBtn').onclick=begin;$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=begin;$('againBtn').onclick=begin;$('exitBtn').onclick=mainMenu;$('finishMenuBtn').onclick=mainMenu;$('settingsBtn').onclick=()=>{show('pause');$('resumeBtn').textContent='KAPAT';$('resumeBtn').onclick=()=>{ $('resumeBtn').textContent='DEVAM ET';$('resumeBtn').onclick=resume;show('menu')}};$('quality').onchange=e=>setQuality(e.target.value);
+controls();addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);setQuality(quality)});
+boot();
+</script>
+</body>
+</html>
