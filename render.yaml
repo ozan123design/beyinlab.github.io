@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: playtroop-uno-online
+    runtime: node
+    plan: free
+    rootDir: uno-online
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
