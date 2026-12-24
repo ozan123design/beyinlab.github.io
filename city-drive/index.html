@@ -37,9 +37,12 @@ button{font:800 14px Outfit;border:0;border-radius:14px;padding:14px 18px;color:
 <section id="finish" class="hidden"><div class="panel"><div class="brand">GÖREV TAMAMLANDI</div><h1>GÜZEL <span>SÜRÜŞ!</span></h1><p id="finishText">Görev tamamlandı.</p><div class="meta"><span class="pill" id="finishScore">0 PUAN</span><span class="pill" id="finishTime">0 SN</span></div><div class="actions"><button id="againBtn">TEKRAR OYNA</button><button id="finishMenuBtn" class="secondary">ANA MENÜ</button></div></div></section>
 <section id="error" class="hidden"><div class="panel"><div class="brand">YÜKLEME HATASI</div><h1>MODEL <span>AÇILMADI</span></h1><p id="errorText">3D varlıklar yüklenemedi.</p><button onclick="location.reload()">YENİDEN DENE</button></div></section>
 <div id="hud"><div class="top-hud"><div class="hudbox"><small>SKOR</small><strong id="score">000000</strong></div><div class="hudbox"><small>GÖREV SÜRESİ</small><strong id="timer">00:00</strong></div><div class="hudright"><button id="pauseBtn" class="hudbtn">Ⅱ</button></div></div><div id="mission"><b>GÜNLÜK SÜRÜŞ</b><span id="missionText">Şehirde 500 metre sürüş yap.</span></div><div id="toast"></div><div id="controls"><div class="steerpad"><button class="control" data-control="left">◀</button><button class="control" data-control="right">▶</button></div><div class="drivepad"><button class="control brake" data-control="brake">FREN</button><button class="control gas" data-control="gas">GAZ</button></div></div><div id="speed"><strong id="speedValue">0</strong><br><small>KM/SA</small></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
-import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
 
 const $=id=>document.getElementById(id);
