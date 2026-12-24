@@ -10,6 +10,15 @@
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="okey.css"><link rel="stylesheet" href="auth.css">
 <link rel="stylesheet" href="playtroop-reborn.css?v=1">
 <link rel="stylesheet" href="mobile-app-look.css?v=5">
+
+<style>
+.pt-empty-state{max-width:620px;margin:22px auto 8px;padding:26px 18px;display:grid;justify-items:center;gap:8px;text-align:center;border:1px solid #292d33;border-radius:18px;background:linear-gradient(145deg,#15171a,#0c0d0f);color:#f7f8fb}
+.pt-empty-state[hidden]{display:none!important}
+.pt-empty-state strong{font:800 20px Outfit,sans-serif}
+.pt-empty-state span{color:#a7afbd;font-size:13px}
+.pt-empty-state button{margin-top:8px;padding:11px 16px;border:0;border-radius:11px;background:linear-gradient(110deg,#43e8f5,#8c78ff);color:#05080b;font:800 12px Outfit,sans-serif}
+.pt-game-count{display:block;margin-top:5px;color:#9da7b7;font-size:11px;font-weight:700}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -18,7 +27,7 @@
 <div class="top-actions"><div class="header-stats"><span>✦ <b id="headerXp">0</b> XP</span><span>🔥 <b id="headerStreak">0</b></span></div><button id="themeBtn" class="icon-btn" aria-label="Tema değiştir">◐</button><div id="authUserArea"><button id="authOpenBtn" class="login-btn">Giriş yap ↗</button></div><span id="authUserLabel" class="hidden"></span><button id="authLogoutBtn" class="hidden">Çıkış</button></div>
 </header>
 <main>
-<section class="hero" aria-label="PlayTroop"><div class="hero-glow"></div><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> OYUN MODUNU AÇ</div><h1>Bugün hangi<br><span>dünyaya</span> dalıyorsun?</h1><p>Zekanla yarış, rekorunu kır, kısa bir mola ver. Favori oyunun bir dokunuş uzağında.</p><a class="hero-button" href="#oyunlar">OYUNLARI KEŞFET <span>↘</span></a><div class="hero-facts"><span><b>16</b> OYUN</span><i></i><span><b>ÜCRETSİZ</b> OYNA</span><i></i><span><b>HEMEN</b> BAŞLA</span></div></div><div class="hero-orb"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core pt-monkey-wrap" role="img" aria-label="PlayTroop maymun maskotu">
+<section class="hero" aria-label="PlayTroop"><div class="hero-glow"></div><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> OYUN MODUNU AÇ</div><h1>Bugün hangi<br><span>dünyaya</span> dalıyorsun?</h1><p>Zekanla yarış, rekorunu kır, kısa bir mola ver. Favori oyunun bir dokunuş uzağında.</p><a class="hero-button" href="#oyunlar">OYUNLARI KEŞFET <span>↘</span></a><div class="hero-facts"><span><b id="ptTotalGames">16</b> OYUN</span><i></i><span><b>ÜCRETSİZ</b> OYNA</span><i></i><span><b>HEMEN</b> BAŞLA</span></div></div><div class="hero-orb"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core pt-monkey-wrap" role="img" aria-label="PlayTroop maymun maskotu">
 <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="ptMonkeyFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d99a62"/><stop offset="1" stop-color="#8d492f"/></linearGradient>
@@ -99,7 +108,7 @@
         <span class="game-ribbon">KELİME • ZEKÂ</span>
         <span class="game-card-title">Kelime Bul</span>
         <span class="game-card-desc">3 zorluk modunda harfleri birleştir.</span>
-        <span class="game-live-status">● 120K+ CANLI</span>
+        
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 <a class="game-card game-board" data-cat="masa duello" data-name="satranç" href="satranc.html">
@@ -107,7 +116,7 @@
         <span class="game-ribbon">AI SEVİYE • MASA</span>
         <span class="game-card-title">Satranç</span>
         <span class="game-card-desc">AI veya 2 kişilik tam ekran satranç.</span>
-        <span class="game-live-status tournament-live">● TURNUVA AKTİF</span>
+        <span class="game-live-status">● YAKINDA</span>
         <span class="game-play">Oyna <b>↗</b></span>
       </a>
 <a class="game-card game-memory" data-cat="zeka" data-name="hafıza kartları" href="hafiza.html">
@@ -190,7 +199,9 @@
   <span class="game-card-desc">Kenney CC0 spor arabanla trafiği aş, kristalleri topla ve rekor kır.</span>
   <span class="game-play">Yarışa Başla <b>↗</b></span>
 </a>
-</div></section>
+</div>
+<div id="ptEmptyState" class="pt-empty-state" hidden><strong>Bu filtrede oyun yok</strong><span>Aramanı veya kategorini değiştirebilirsin.</span><button id="ptResetFilters" type="button">Tüm oyunları göster</button></div>
+</section>
   <section id="playSection" class="play-section hidden">
     <div class="play-top">
       <button id="backBtn" class="back-btn">← Oyunlara dön</button>
@@ -269,7 +280,67 @@
   </div>
 </div>
 <script>
-(()=>{const search=document.getElementById("gameSearch"),nav=document.getElementById("ptCategoryNav"),section=document.getElementById("oyunlar"),grid=document.getElementById("gameGrid"),cards=[...document.querySelectorAll("#gameGrid .game-card")];let cat="all";const count=document.createElement("span");count.className="pt-game-count";count.setAttribute("aria-live","polite");if(search?.parentElement)search.parentElement.append(count);function filter(){const q=(search?.value||"").trim().toLocaleLowerCase("tr-TR");let visible=0;cards.forEach(card=>{const cats=(card.dataset.cat||"").split(/\\s+/);const ok=cat==="all"||(cat==="turnuva"?!!card.querySelector(".tournament-live"):cats.includes(cat));const hay=((card.dataset.name||"")+" "+card.textContent).toLocaleLowerCase("tr-TR");card.hidden=!(ok&&(!q||hay.includes(q)));if(!card.hidden)visible++});count.textContent=visible+" oyun aktif"}nav?.addEventListener("click",e=>{const b=e.target.closest(".pt-category-card");if(!b)return;cat=b.dataset.cat;nav.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("is-selected",on);x.setAttribute("aria-pressed",String(on))});filter();section.scrollIntoView({behavior:"smooth",block:"start"})});search?.addEventListener("input",filter);filter();document.getElementById("year").textContent=new Date().getFullYear()})();
-</script>
+(()=>{
+  const search=document.getElementById("gameSearch");
+  const nav=document.getElementById("ptCategoryNav");
+  const section=document.getElementById("oyunlar");
+  const cards=[...document.querySelectorAll("#gameGrid .game-card")];
+  const count=document.createElement("span");
+  const empty=document.getElementById("ptEmptyState");
+  const reset=document.getElementById("ptResetFilters");
+  const total=document.getElementById("ptTotalGames");
+  let category="all";
+
+  count.className="pt-game-count";
+  count.setAttribute("aria-live","polite");
+  if(search?.parentElement) search.parentElement.append(count);
+  if(total) total.textContent=String(cards.length);
+
+  function filter(){
+    const query=(search?.value||"").trim().toLocaleLowerCase("tr-TR");
+    let visible=0;
+    cards.forEach(card=>{
+      const categories=(card.dataset.cat||"").trim().split(/\s+/).filter(Boolean);
+      const categoryMatch=category==="all" ||
+        (category==="turnuva" ? !!card.querySelector(".tournament-live") : categories.includes(category));
+      const haystack=((card.dataset.name||"")+" "+card.textContent).toLocaleLowerCase("tr-TR");
+      card.hidden=!(categoryMatch&&(!query||haystack.includes(query)));
+      if(!card.hidden) visible++;
+    });
+    count.textContent=visible+" oyun gösteriliyor";
+    if(empty) empty.hidden=visible!==0;
+  }
+
+  nav?.addEventListener("click",event=>{
+    const button=event.target.closest(".pt-category-card");
+    if(!button) return;
+    category=button.dataset.cat||"all";
+    nav.querySelectorAll("button").forEach(item=>{
+      const selected=item===button;
+      item.classList.toggle("is-selected",selected);
+      item.setAttribute("aria-pressed",String(selected));
+    });
+    filter();
+    section.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  search?.addEventListener("input",filter);
+  reset?.addEventListener("click",()=>{
+    category="all";
+    if(search) search.value="";
+    nav?.querySelectorAll("button").forEach(item=>{
+      const selected=item.dataset.cat==="all";
+      item.classList.toggle("is-selected",selected);
+      item.setAttribute("aria-pressed",String(selected));
+    });
+    filter();
+    search?.focus();
+  });
+
+  filter();
+  const year=document.getElementById("year");
+  if(year) year.textContent=new Date().getFullYear();
+})();
+</script>>
 <script src="app.js"></script><script src="extras.js"></script><script type="module" src="auth.js"></script>
 </body></html>
