@@ -314,6 +314,13 @@ io.on("connection", socket => {
     emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
 
+  socket.on("getRoom", (_payload, callback) => {
+    const code = socketRooms.get(socket.id);
+    const room = code && rooms.get(code);
+    if (!room) return reply(callback, { ok: false, error: "Oda bağlantısı bulunamadı. Yeniden katıl." });
+    reply(callback, { ok: true, room: roomSnapshot(room) });
+  });
+
   socket.on("startGame", (_payload, callback) => {
     const code = socketRooms.get(socket.id);
     const room = code && rooms.get(code);
