@@ -77,14 +77,47 @@ function addCityColliders(root,material){
  });return count;
 }
 function loadGLB(url){return new Promise((resolve,reject)=>loader.load(url,g=>resolve(g),undefined,reject))}
+
+function makeFallbackCity(){
+ const root=new THREE.Group();
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x52615e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.receiveShadow=true;root.add(ground);
+ const roadMat=new THREE.MeshStandardMaterial({color:0x252d36,roughness:.92}),sideMat=new THREE.MeshStandardMaterial({color:0x9a9a91,roughness:1}),lineMat=new THREE.MeshStandardMaterial({color:0xe8d8ae});
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(18,700),roadMat);road.rotation.x=-Math.PI/2;road.position.y=-.08;road.receiveShadow=true;root.add(road);
+ for(let z=-320;z<=320;z+=28){const dash=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,7),lineMat);dash.position.set(0,.01,z);root.add(dash)}
+ for(const x of [-10,10]){const walk=new THREE.Mesh(new THREE.BoxGeometry(3,.25,700),sideMat);walk.position.set(x,-.02,0);root.add(walk)}
+ const colors=[0x667783,0x9b8879,0x526b78,0x777b80,0x9b9b91,0x475b67];
+ for(let side of [-1,1])for(let i=0;i<28;i++){
+  const w=8+(i%3)*2,d=13+(i%4)*3,h=13+(i%5)*5;
+  const x=side*(18+w/2+(i%2)*5),z=-315+i*23;
+  const mat=new THREE.MeshStandardMaterial({color:colors[i%colors.length],roughness:.85});
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;root.add(b);
+  const winmat=new THREE.MeshStandardMaterial({color:0x9bc4d0,emissive:0x263b45,metalness:.25,roughness:.35});
+  for(let yy=3;yy<h-2;yy+=3)for(let xx=-w/2+1;xx<w/2-1;xx+=2.6){const win=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.35,.08),winmat);win.position.set(x+xx,yy,z-d/2-.06);root.add(win)}
+ }
+ const sun=new THREE.Mesh(new THREE.CircleGeometry(2,32),new THREE.MeshBasicMaterial({color:0xffd49a}));sun.position.set(-48,40,-120);root.add(sun);
+ scene.add(root);return root;
+}
+function makeFallbackCar(){
+ const g=new THREE.Group();
+ const paint=new THREE.MeshStandardMaterial({color:0xe64d32,metalness:.72,roughness:.24});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x183347,metalness:.35,roughness:.12,transparent:true,opacity:.92});
+ const dark=new THREE.MeshStandardMaterial({color:0x11151b,roughness:.8});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.58,4.25),paint);body.position.y=.62;body.castShadow=true;g.add(body);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.9,.25,1.25),paint);hood.position.set(0,.93,1.35);g.add(hood);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.58,.72,1.85),glass);cabin.position.set(0,1.16,-.35);cabin.castShadow=true;g.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.48,.12,1.25),paint);roof.position.set(0,1.56,-.35);g.add(roof);
+ for(const x of [-1,1])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,24),dark);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.23,20),new THREE.MeshStandardMaterial({color:0xb8c1c8,metalness:.8}));hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub)}
+ const lamps=new THREE.MeshStandardMaterial({color:0xffe6bd,emissive:0xffbd70,emissiveIntensity:1.2});
+ for(const x of [-.68,.68]){const l=new THREE.Mesh(new THREE.BoxGeometry(.42,.16,.06),lamps);l.position.set(x,.72,2.14);g.add(l)}
+ scene.add(g);return g;
+}
+
 async function boot(){
  try{
-  physicsMats=init();progress(8,'Şehir modeli indiriliyor…');
-  const city=await loadGLB(assets.city);cityRoot=city.scene;cityRoot.position.set(0,0,0);cityRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});scene.add(cityRoot);
-  progress(48,'Şehir çarpışma yüzeyleri hazırlanıyor…');addCityColliders(cityRoot,physicsMats.groundMat);
-  progress(60,'Gerçek araç modeli indiriliyor…');
-  const car=await loadGLB(assets.car);carVisual=new THREE.Group();carVisual.add(car.scene);carVisual.scale.setScalar(1);car.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(carVisual);
-  if(car.animations?.length){mixer=new THREE.AnimationMixer(car.scene);const wheel=car.animations.find(a=>/wheel-roll/i.test(a.name));if(wheel)mixer.clipAction(wheel).play()}
+  physicsMats=init();progress(8,'Şehir ortamı hazırlanıyor…');
+  try{const city=await Promise.race([loadGLB(assets.city),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Şehir modeli zaman aşımı')),10000))]);cityRoot=city.scene;cityRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(cityRoot);progress(48,'Şehir çarpışma yüzeyleri hazırlanıyor…');addCityColliders(cityRoot,physicsMats.groundMat)}catch(err){console.warn('Harici şehir modeli kullanılamadı, yerel şehir oluşturuluyor.',err);cityRoot=makeFallbackCity();const floor=new CANNON.Body({mass:0,material:physicsMats.groundMat});floor.addShape(new CANNON.Box(new CANNON.Vec3(450,.15,450)));floor.position.set(0,-.2,0);world.addBody(floor)}
+  progress(65,'Spor otomobil hazırlanıyor…');
+  try{const car=await Promise.race([loadGLB(assets.car),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Araç modeli zaman aşımı')),10000))]);carVisual=new THREE.Group();carVisual.add(car.scene);carVisual.scale.setScalar(1);car.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(carVisual);if(car.animations?.length){mixer=new THREE.AnimationMixer(car.scene);const wheel=car.animations.find(a=>/wheel-roll/i.test(a.name));if(wheel)mixer.clipAction(wheel).play()}}catch(err){console.warn('Harici araç modeli kullanılamadı, yerel araç oluşturuluyor.',err);carVisual=makeFallbackCar()}
   const shape=new CANNON.Box(new CANNON.Vec3(.88,.48,1.95));carBody=new CANNON.Body({mass:1180,material:physicsMats.mat,position:new CANNON.Vec3(27,.5,0),linearDamping:.08,angularDamping:.86});carBody.addShape(shape);carBody.fixedRotation=true;carBody.updateMassProperties();world.addBody(carBody);
   camera.position.set(27,6,10);camera.lookAt(27,1,0);
   progress(100,'Sürüşe hazır!');
