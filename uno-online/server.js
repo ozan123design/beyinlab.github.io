@@ -243,8 +243,9 @@ io.on("connection", socket => {
     const previousHandCount = hand.length;
     hand.splice(index, 1);
     game.discard.push(card);
+    const colorNames = { red: "kırmızı", blue: "mavi", green: "yeşil", yellow: "sarı" };
     addActivity(game, playerName(room, socket.id) + " " +
-      (card.color === "wild" ? (card.value === "+4" ? "Joker +4" : "Joker") : card.color + " " + card.value) + " attı.",
+      (card.color === "wild" ? (card.value === "+4" ? "Joker +4" : "Joker") : (colorNames[card.color] || card.color) + " " + card.value) + " attı.",
       card.value === "+2" || card.value === "+4" ? "special" : "normal");
     io.to(room.code).emit("gameEffect", { kind: "play", text: playerName(room, socket.id) + " kart attı." });
     if (card.value === "+2" || card.value === "+4") {
@@ -273,8 +274,10 @@ io.on("connection", socket => {
     const count = game.order.length;
     if (card.value === "reverse") {
       game.direction *= -1;
+      addActivity(game, "Yön değişti!", "special");
       advance(game, count === 2 ? 2 : 1);
     } else if (card.value === "skip") {
+      addActivity(game, "Sıradaki oyuncu engellendi!", "special");
       advance(game, 2);
     } else if (card.value === "+2" || card.value === "+4") {
       const amount = card.value === "+2" ? 2 : 4;
@@ -284,6 +287,7 @@ io.on("connection", socket => {
         const drawn = drawOne(game);
         if (drawn && targetHand) targetHand.push(drawn);
       }
+      addActivity(game, playerName(room, targetId) + " " + amount + " kart çekti.", "draw");
       advance(game, 2);
     } else {
       advance(game, 1);
