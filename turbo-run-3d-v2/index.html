@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>Turbo Run 3D v2 — PlayTroop</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#83bfd0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none}canvas{display:block;width:100%;height:100%}
+button{font:800 15px system-ui;border:1px solid #ffffff35;border-radius:14px;padding:12px 17px;background:linear-gradient(180deg,#ffc14b,#ff9b24);color:#241709;box-shadow:0 5px 0 #a75c13;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 3px 0 #a75c13}
+#hud{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#stats{display:flex;gap:7px;flex-wrap:wrap;max-width:72%}.pill{padding:8px 11px;border-radius:12px;background:#10202dcc;border:1px solid #ffffff30;font-weight:850;font-size:13px;text-shadow:0 1px 3px #000}
+#actions{display:flex;gap:7px;pointer-events:auto}#actions button{padding:9px 11px;font-size:13px}
+#pad{position:fixed;z-index:3;bottom:calc(14px + env(safe-area-inset-bottom));left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}
+#pad button{width:clamp(76px,18vw,100px);height:clamp(58px,12vh,74px);font-size:25px;pointer-events:auto;background:linear-gradient(180deg,#f8fbff,#cbd9e5);color:#172635;box-shadow:0 5px 0 #718697}
+#menu{position:fixed;z-index:5;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;padding:24px;background:linear-gradient(145deg,#10202ceF,#132b37d9)}
+#menu[hidden]{display:none}h1{margin:0;font-size:clamp(32px,8vw,48px);font-weight:1000;letter-spacing:-1.5px;text-shadow:0 4px 0 #0005}#msg{max-width:360px;line-height:1.5;margin:0 0 5px;color:#e2f0f5}#go{font-size:17px;padding:15px 26px}#menu a{color:#fff;font-weight:700;text-decoration:none;padding:8px}
+#hint{font-size:11px;color:#c4d7df;opacity:.9}
+@media(orientation:landscape){#pad{left:24px;right:24px;bottom:12px}#pad button{width:86px;height:58px}#stats{max-width:80%}.pill{font-size:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="hud">
+ <div id="stats"><span class="pill" id="info">0 m</span><span class="pill" id="gems">◆ 0</span><span class="pill" id="best">Rekor 0 m</span></div>
+ <div id="actions"><button id="sound" aria-label="Sesi kapat">Ses açık</button><button id="pause">Duraklat</button></div>
+</div>
+<div id="pad"><button id="left" aria-label="Sola geç">◀</button><button id="right" aria-label="Sağa geç">▶</button></div>
+<div id="menu"><h1>TURBO RUN 3D</h1><p id="msg">Trafikten kaç, kristalleri topla.<br>Dokunmatik düğmeler, kaydırma veya klavye.</p><button id="go">YARIŞA BAŞLA</button><a href="../index.html">Ana sayfa</a><div id="hint">En iyi deneyim için telefonu dikey veya yatay kullanabilirsin.</div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id), LANES=[-3,0,3], NAMES=['race','sedan','taxi','police','van'];
+const scene=new THREE.Scene();scene.background=new THREE.Color('#83bfd0');scene.fog=new THREE.Fog('#83bfd0',55,155);
+const camera=new THREE.PerspectiveCamera(62,1,.1,240);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+function resize(){const w=innerWidth,h=innerHeight,a=w/h;camera.aspect=a;camera.fov=a<1?70:55;camera.position.set(0,a<1?6.7:5.8,a<1?12.5:10.5);camera.lookAt(0,0,-13);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(w,h,false)}
+addEventListener('resize',resize,{passive:true});resize();
+scene.add(new THREE.HemisphereLight('#f7ffff','#385447',2.0));const sun=new THREE.DirectionalLight('#fff1d2',2.2);sun.position.set(-8,14,8);scene.add(sun);
+const mats={road:new THREE.MeshStandardMaterial({color:'#303844',roughness:.95}),grass:new THREE.MeshStandardMaterial({color:'#4d8956',roughness:1}),line:new THREE.MeshBasicMaterial({color:'#f7f5e9'}),wood:new THREE.MeshStandardMaterial({color:'#8c6847'}),leaf:new THREE.MeshStandardMaterial({color:'#28744c',roughness:1}),leaf2:new THREE.MeshStandardMaterial({color:'#3e9560',roughness:1}),barrier:new THREE.MeshStandardMaterial({color:'#f4e9d2'}),red:new THREE.MeshStandardMaterial({color:'#e94e3d'}),gem:new THREE.MeshStandardMaterial({color:'#ffd64c',metalness:.35,roughness:.2,emissive:'#7c4b00',emissiveIntensity:.4})};
+function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);parent.add(o);return o}
+mesh(new THREE.BoxGeometry(220,.2,340),mats.grass,0,-.22,-130);
+mesh(new THREE.BoxGeometry(10,.12,340),mats.road,0,-.08,-130);
+const laneMarks=[];for(let i=0;i<22;i++)for(const x of[-1.5,1.5])laneMarks.push(mesh(new THREE.BoxGeometry(.12,.025,4),mats.line,x,.01,-i*10));
+const edgeLines=[mesh(new THREE.BoxGeometry(.14,.03,340),mats.line,-4.82,.015,-130),mesh(new THREE.BoxGeometry(.14,.03,340),mats.line,4.82,.015,-130)];
+// Kenney Car Kit CC0 modelleri: yerel dosya varsa önce o, yoksa doğrulanmış CC0 aynasından yüklenir.
+const MODEL_BASE='https://cdn.jsdelivr.net/gh/Papyszoo/CC0-Public-Domain-Models@main/packs/kenney-car-kit/models/';
+const MODEL_PATH={race:'race/race.glb',sedan:'sedan/sedan.glb',taxi:'taxi/taxi.glb',police:'police/police.glb',van:'van/van.glb'};
+const models={},loader=new GLTFLoader();let loaded=0;
+function fallbackCar(color){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(1.55,.58,2.75),new THREE.MeshStandardMaterial({color,metalness:.12,roughness:.42}));body.position.y=.62;g.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.12,.55,1.28),new THREE.MeshStandardMaterial({color:'#b8d9e5',metalness:.1,roughness:.25}));cabin.position.set(0,1.12,.05);g.add(cabin);for(const x of[-.82,.82])for(const z of[-.88,.88]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.22,12),new THREE.MeshStandardMaterial({color:'#171a20',roughness:.9}));wh.rotation.z=Math.PI/2;wh.position.set(x,.34,z);g.add(wh)}return g}
+function makeCar(name,color,reverse){const g=new THREE.Group();g.userData={name,color,reverse};dress(g);return g}
+function dress(g){const d=g.userData;while(g.children.length){const c=g.children.pop();if(c.geometry&&c.geometry.dispose)c.geometry.dispose()}const source=models[d.name];const m=source?source.clone(true):fallbackCar(d.color);if(source){m.rotation.y=d.reverse?Math.PI:0;const box3=new THREE.Box3().setFromObject(m),size=box3.getSize(new THREE.Vector3());const s=2.8/Math.max(size.x,size.z);m.scale.setScalar(s);const b2=new THREE.Box3().setFromObject(m);m.position.y-=b2.min.y}g.add(m)}
+let modelCount=0;NAMES.forEach(name=>{const tryUrl=(url,onFail)=>loader.load(url,r=>{models[name]=r.scene;modelCount++;[player,...traffic.map(t=>t.o)].forEach(g=>{if(g.userData.name===name)dress(g)});},undefined,onFail);tryUrl('models/'+name+'.glb',()=>tryUrl(MODEL_BASE+MODEL_PATH[name],()=>{}))});
+const player=makeCar('race','#e64236',true);player.position.set(0,0,3);scene.add(player);
+function tree(x,z,scale=1){const g=new THREE.Group();mesh(new THREE.CylinderGeometry(.16*scale,.23*scale,1.6*scale,7),mats.wood,0,.8*scale,0,g);mesh(new THREE.ConeGeometry(.95*scale,2.1*scale,7),mats.leaf,0,2.1*scale,0,g);mesh(new THREE.ConeGeometry(.72*scale,1.7*scale,7),mats.leaf2,0,3*scale,0,g);g.position.set(x,0,z);scene.add(g);return g}
+function barrier(x,z){const g=new THREE.Group();mesh(new THREE.BoxGeometry(1.8,.55,.42),mats.barrier,0,.38,0,g);for(let i=-1;i<=1;i++)mesh(new THREE.BoxGeometry(.32,.57,.44),mats.red,i*.58,.38,.01,g);mesh(new THREE.BoxGeometry(1.95,.12,.5),mats.barrier,0,.72,0,g);g.position.set(x,0,z);scene.add(g);return g}
+const scenery=[];for(let i=0;i<18;i++){const z=-i*10-8;scenery.push(tree(-7.1,z,0.8+(i%3)*.12),tree(7.1,z-4,0.85+(i%2)*.15));if(i%2===0)scenery.push(barrier(-5.9,z-3),barrier(5.9,z-3))}
+let traffic=[],lane=1,running=false,paused=false,distance=0,crystals=0,spawnTimer=.5,best=0,elapsed=0;
+try{best=Number(localStorage.getItem('ptTurboV2Best'))||0}catch{}
+function chooseLane(z){const blocked=new Set(traffic.filter(t=>!t.gem&&Math.abs(t.o.position.z-z)<19).map(t=>t.lane));const free=[0,1,2].filter(n=>!blocked.has(n));return free.length?free[Math.random()*free.length|0]:-1}
+function spawn(){const z=-115,l=chooseLane(z),gem=l<0||Math.random()<.38;const chosen=gem?(l<0?Math.random()*3|0:l):l;let o;if(gem){o=new THREE.Mesh(new THREE.OctahedronGeometry(.58),mats.gem);o.position.y=1.25}else{const n=['sedan','taxi','police','van'][Math.random()*4|0];o=makeCar(n,['#3d8bd8','#d6dce2','#d84d42','#e7bd38'][Math.random()*4|0],false)}o.position.x=LANES[chosen];o.position.z=z;scene.add(o);traffic.push({o,lane:chosen,gem,dead:false})}
+function removeTraffic(){for(const t of traffic)scene.remove(t.o);traffic=[]}
+const audio={ctx:null,master:null,engine:null,engineGain:null,enabled:true};
+function audioStart(){if(!audio.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio.ctx=new C();audio.master=audio.ctx.createGain();audio.master.gain.value=.24;audio.master.connect(audio.ctx.destination);const osc=audio.ctx.createOscillator();audio.engineGain=audio.ctx.createGain();osc.type='sawtooth';osc.frequency.value=65;audio.engineGain.gain.value=0;osc.connect(audio.engineGain);audio.engineGain.connect(audio.master);osc.start();audio.engine=osc}if(audio.ctx.state==='suspended')audio.ctx.resume()}
+function tone(freq,dur,type='sine',vol=.18){if(!audio.enabled)return;audioStart();if(!audio.ctx)return;const o=audio.ctx.createOscillator(),g=audio.ctx.createGain(),now=audio.ctx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);o.connect(g);g.connect(audio.master);o.start(now);o.stop(now+dur)}
+function updateSound(){if(audio.engineGain&&audio.ctx){const target=audio.enabled&&running&&!paused?.055:0;audio.engineGain.gain.setTargetAtTime(target,audio.ctx.currentTime,.12)}$('sound').textContent=audio.enabled?'Ses açık':'Ses kapalı'}
+$('sound').onclick=()=>{audio.enabled=!audio.enabled;if(audio.enabled)audioStart();updateSound()};
+function hud(){$('info').textContent=(distance|0)+' m';$('gems').textContent='◆ '+crystals;$('best').textContent='Rekor '+best+' m';updateSound()}
+function start(){removeTraffic();distance=0;crystals=0;spawnTimer=.35;lane=1;player.position.x=0;running=true;paused=false;elapsed=0;$('menu').hidden=true;audioStart();updateSound()}
+function finish(){running=false;best=Math.max(best,distance|0);try{localStorage.setItem('ptTurboV2Best',String(best))}catch{}$('msg').innerHTML=(distance|0)+' metre koştun, '+crystals+' kristal topladın.';$('go').textContent='TEKRAR YARIŞ';$('menu').hidden=false;updateSound()}
+function pause(){if(!running)return;paused=true;$('msg').textContent='Oyun duraklatıldı.';$('go').textContent='DEVAM ET';$('menu').hidden=false;updateSound()}
+$('go').onclick=()=>{if(paused){paused=false;$('menu').hidden=true;audioStart();updateSound()}else start()};$('pause').onclick=pause;
+const move=d=>{if(running&&!paused){const next=Math.max(0,Math.min(2,lane+d));if(next!==lane){lane=next;tone(250,.045,'triangle',.045)}}};
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')move(-1);if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')move(1);if(e.key==='Escape')pause()});
+let startX=null;renderer.domElement.addEventListener('pointerdown',e=>{startX=e.clientX},{passive:true});renderer.domElement.addEventListener('pointerup',e=>{if(startX!==null&&Math.abs(e.clientX-startX)>26)move(e.clientX>startX?1:-1);startX=null},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)pause()});
+const clock=new THREE.Clock(),tmp=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(running&&!paused){elapsed+=dt;const speed=Math.min(43,21+distance*.018);distance+=speed*dt*.58;player.position.x+=(LANES[lane]-player.position.x)*Math.min(1,dt*12);player.rotation.z=(LANES[lane]-player.position.x)*-.035;for(const m of laneMarks){m.position.z+=speed*dt;if(m.position.z>12)m.position.z-=220}for(const s of scenery){s.position.z+=speed*dt*.92;if(s.position.z>18)s.position.z-=190}spawnTimer-=dt;if(spawnTimer<=0){spawn();spawnTimer=Math.max(.66,1.22-distance*.00025)}for(const t of traffic){t.o.position.z+=speed*dt;if(t.gem)t.o.rotation.y+=dt*2.8;const dz=Math.abs(t.o.position.z-player.position.z),dx=Math.abs(t.o.position.x-player.position.x);if(dz<2.45&&dx<1.28){if(t.gem){t.dead=true;crystals++;tone(880,.12,'sine',.14);tone(1320,.16,'sine',.08)}else{tone(90,.35,'sawtooth',.23);finish();break}}}traffic=traffic.filter(t=>{if(t.dead||t.o.position.z>17){scene.remove(t.o);return false}return true});if(audio.engine&&audio.ctx){audio.engine.frequency.setTargetAtTime(62+speed*2.1,audio.ctx.currentTime,.1)}}hud();renderer.render(scene,camera)});
+hud();
+</script>
+</body>
+</html>
