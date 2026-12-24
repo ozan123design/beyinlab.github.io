@@ -338,7 +338,10 @@
     gameScreen.hidden = false;
   });
   socket.on("gameState", renderGame);
-  socket.on("gameEffect", effect => showEffect(effect.kind, effect.text));
+  socket.on("gameEffect", effect => {
+    if (effect.kind === "play") playSound("play");
+    else showEffect(effect.kind, effect.text);
+  });
   socket.on("connect", () => {
     ensureExtras();
     $("connectionBanner").hidden = true;
