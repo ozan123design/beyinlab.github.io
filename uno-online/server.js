@@ -152,7 +152,8 @@ function removePlayer(socket) {
     } else {
       if (gameIndex >= 0 && gameIndex < game.currentIndex) game.currentIndex--;
       if (game.currentIndex >= game.order.length) game.currentIndex = 0;
-      if (wasCurrent) advance(game, 1);
+      // Removing the active player leaves the next player at the same index.
+      if (wasCurrent) { game.turnHasDrawn = false; game.drawnCardId = null; }
     }
     emitRoom(room);
     broadcastGame(room);
