@@ -34,3 +34,13 @@ npm run dev
 PlayTroop ana sitesi GitHub Pages üzerinde statik olarak yayınlanır. GitHub Pages Node.js/Socket.IO sunucusu çalıştırmaz. Bu klasörün gerçek online çalışması için Node.js destekleyen bir servis üzerinde yayınlanması gerekir. Servisin başlangıç komutu `npm start`, kök dizini `uno-online` olmalıdır. Yayına alındığında istemci sayfası da aynı Express sunucusundan sunulmalıdır.
 
 Bu aşamada UNO kartları, oyun kuralları ve oyun masası özellikle eklenmemiştir.
+
+
+## Aşama 2 — Görsel masa ve kart demosu
+
+- Koyu zümrüt/lacivert radyal masa, cam efektli oyuncu panelleri ve neon sıra vurgusu.
+- Kart yüzleri CSS ve inline SVG ile oluşturulur; harici görsel dosyası gerekmez.
+- Örnek el, kapalı deste, atılan kart yığını ve diğer oyuncular gösterilir.
+- Kart seçimi animasyonla atılan kart alanına taşır; deste örnek kart ekler.
+- Joker seçildiğinde renk seçici açılır.
+- Bu aşamadaki kart hareketleri yalnızca tarayıcıdaki görsel demodur. UNO kuralları, gerçek kart dağıtımı, sıra yönetimi ve hamle senkronizasyonu henüz uygulanmamıştır.
