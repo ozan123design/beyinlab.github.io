@@ -54,7 +54,6 @@
         <div class="table-code">ODA <strong id="gameRoomCode">----</strong></div>
         <button id="exitGameBtn" class="exit-game">Çıkış</button>
       </div>
-
       <div class="table-stage">
         <div class="table-glow"></div>
         <div id="opponents" class="opponents">
@@ -68,34 +67,28 @@
             <div class="op-avatar avatar-pink">E</div><div class="op-info"><b>Emre</b><span>3 kart</span></div><i class="turn-spark"></i>
           </div>
         </div>
-
         <div class="center-table">
-          <div class="table-label">OYUN MASASI <span>•</span> DEMO</div>
+          <div class="table-label">OYUN MASASI <span>•</span> CANLI OYUN</div>
           <div class="piles">
-            <button id="drawPile" class="deck-button" aria-label="Örnek kapalı deste">
+            <button id="drawPile" class="deck-button" aria-label="Desteden kart çek">
               <span class="deck-card deck-back"><span class="deck-oval">UNO</span></span>
-              <span class="deck-count">+ ÇEK</span>
+              <span class="deck-count">108 KART</span>
             </button>
             <div class="discard-wrap">
               <span class="pile-caption">ATILAN KART</span>
-              <div id="discardPile" class="discard-pile">
-                <div class="playing-card card-red sample-discard"><span class="corner top">7</span><span class="card-oval">7</span><span class="corner bottom">7</span></div>
-              </div>
+              <div id="discardPile" class="discard-pile"></div>
             </div>
           </div>
-          <div class="demo-note">Görsel demo • Kartlar örnek amaçlıdır</div>
+          <div class="demo-note">Gerçek zamanlı UNO oyunu</div>
         </div>
-
         <div class="my-seat">
           <div class="my-player">
             <div id="myAvatar" class="my-avatar">S</div>
             <div><b id="myPlayerName">Sen</b><span>Senin elin <em id="handCount">7</em></span></div>
-            <div class="your-turn">ELİNDEKİ KARTLAR</div>
+            <div class="your-turn">OYUNCU</div>
           </div>
-          <div class="hand-area">
-            <div id="playerHand" class="player-hand" aria-label="Elindeki örnek kartlar"></div>
-          </div>
-          <div class="hand-help">Kartı seçerek ortaya at • Bu aşamada kurallar aktif değil</div>
+          <div class="hand-area"><div id="playerHand" class="player-hand" aria-label="Elindeki kartlar"></div></div>
+          <div class="hand-help">Sıra sende olduğunda kartını seç</div>
         </div>
       </div>
     </section>
