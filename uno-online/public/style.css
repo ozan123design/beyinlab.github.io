@@ -572,3 +572,38 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
   filter:none!important;
   transform:none!important;
 }
+
+
+/* GLOSSY COLORED FRAMES: identical treatment for every visible face-up card; no playable-card preference. */
+.my-hand .hand-card,
+.my-hand .hand-card:hover,
+.my-hand .hand-card:focus,
+.my-hand .hand-card:active,
+.my-hand .hand-card.playable,
+.my-hand .hand-card.playable:hover,
+.my-hand .hand-card.playable:focus,
+.my-hand .hand-card.playable:active,
+.discard-slot .uno-card{
+  border:3px solid #ffffff!important;
+  outline:2px solid var(--card-color, #ffffff)!important;
+  outline-offset:1px!important;
+  box-shadow:
+    0 0 0 2px var(--card-color, #ffffff),
+    0 0 12px 3px var(--card-color, #ffffff),
+    inset 0 0 12px #ffffff55,
+    0 5px 12px #0008!important;
+  filter:saturate(1.18) brightness(1.08)!important;
+  transform:none!important;
+}
+.my-hand .hand-card.wild,
+.discard-slot .uno-card.wild{
+  outline-color:#ffffff!important;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 12px 3px #ffffffaa,
+    inset 0 0 14px #ffffff77,
+    0 5px 12px #0008!important;
+}
+.my-hand .hand-card:disabled{
+  filter:saturate(1.18) brightness(1.08)!important;
+}
