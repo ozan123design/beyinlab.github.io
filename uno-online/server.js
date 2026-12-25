@@ -187,6 +187,7 @@ function dealGame(room) {
     game.currentIndex = nextIndex(game);
   } else if (first.value === "skip") {
     game.currentIndex = nextIndex(game);
+    game.currentIndex = nextIndex(game);
     addActivity(game, "Açılış engelle kartı: ilk oyuncunun sırası atlandı.", "special");
   } else if (first.value === "reverse") {
     game.direction = -1;
@@ -316,6 +317,7 @@ function botPlayCard(room, botId, card) {
   if (index < 0 || !canPlay(card, game)) return;
   if (game.pendingUno && game.pendingUno.playerId !== botId && game.pendingUno.targetId === botId) applyMissedUnoPenalty(room);
   const before = hand.length;
+  const colorBefore = game.currentColor;
   hand.splice(index, 1);
   game.discard.push(card);
   game.currentColor = card.color === "wild" ? botColor(hand) : card.color;
@@ -353,8 +355,8 @@ function botPlayCard(room, botId, card) {
   } else if (card.value === "+4") {
     const targetId = game.order[nextIndex(game)];
     game.pendingWild4 = {
-      offenderId: botId, targetId, colorBefore: game.currentColor,
-      illegal: hasCurrentColor(hand, game.currentColor)
+      offenderId: botId, targetId, colorBefore,
+      illegal: hasCurrentColor(hand, colorBefore)
     };
     game.currentIndex = game.order.indexOf(targetId);
     addActivity(game, playerName(room, botId) + " +4 oynadı. İtiraz hakkı açık.", "special");
@@ -547,6 +549,7 @@ io.on("connection", socket => {
     if (game.pendingUno && game.pendingUno.playerId !== socket.id && game.pendingUno.targetId === socket.id) applyMissedUnoPenalty(room);
 
     const previousHandCount = hand.length;
+    const colorBefore = game.currentColor;
     hand.splice(index, 1);
     game.discard.push(card);
     const colorNames = { red: "kırmızı", blue: "mavi", green: "yeşil", yellow: "sarı" };
@@ -587,8 +590,8 @@ io.on("connection", socket => {
     } else if (card.value === "+4") {
       const targetId = game.order[nextIndex(game)];
       game.pendingWild4 = {
-        offenderId: socket.id, targetId, colorBefore: game.currentColor,
-        illegal: hasCurrentColor(hand, game.currentColor)
+        offenderId: socket.id, targetId, colorBefore,
+        illegal: hasCurrentColor(hand, colorBefore)
       };
       game.currentIndex = game.order.indexOf(targetId);
       addActivity(game, playerName(room, socket.id) + " +4 oynadı. İtiraz hakkı açık.", "special");
