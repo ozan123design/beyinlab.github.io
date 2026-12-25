@@ -368,10 +368,11 @@
   function updateHandLayout(count) {
     const hand = $("playerHand");
     if (!hand) return;
-    const available = Math.max(260, hand.clientWidth - 12);
+    const available = Math.max(1, hand.clientWidth - 24);
     const mobile = window.matchMedia("(max-width: 650px)").matches;
     const maxWidth = mobile ? 66 : 78;
-    const cardWidth = Math.max(30, Math.min(maxWidth, available / (0.70 * count + 0.30)));
+    // Keep the complete hand inside the viewport, even with 20+ cards.
+    const cardWidth = Math.min(maxWidth, available / Math.max(1, 0.70 * count + 0.30));
     hand.style.setProperty("--hand-card-width", cardWidth.toFixed(1) + "px");
     hand.style.setProperty("--hand-card-height", (cardWidth * 1.5).toFixed(1) + "px");
     hand.style.setProperty("--hand-overlap", (cardWidth * 0.30).toFixed(1) + "px");
