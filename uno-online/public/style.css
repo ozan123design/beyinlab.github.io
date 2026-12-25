@@ -817,7 +817,7 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
     z-index:24!important;
     left:50%!important;
     right:auto!important;
-    bottom:calc(env(safe-area-inset-bottom, 0px) + 132px)!important;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 144px)!important;
     transform:translateX(-50%)!important;
     justify-content:center!important;
   }
