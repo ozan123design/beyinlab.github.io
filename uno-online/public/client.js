@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
   const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
-  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null;
+  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null, cardActionPending = false, chatUnreadCount = 0, chatIsOpen = false;
   let audioEnabled = true, audioContext = null, lastTurnState = false;
   const soundKey = "playtroop-uno-sound";
   const resumeKey = "playtroop-uno-session";
@@ -82,7 +82,7 @@
       const setChatOpen = open => {
         drawer.hidden = !open; chatToggle.setAttribute("aria-expanded", String(open));
         chatToggle.classList.toggle("is-open", open);
-        if (open) { $("chatUnread").hidden = true; setTimeout(() => $("chatInput").focus(), 80); }
+        if (open) { chatIsOpen = true; chatUnreadCount = 0; updateChatUnread(); socket.emit("getChatHistory", {}, result => { if (result?.ok) renderChatHistory(result.messages || []); }); setTimeout(() => $("chatInput").focus(), 80); } else { chatIsOpen = false; }
       };
       chatToggle.addEventListener("click", () => setChatOpen(drawer.hidden));
       $("chatClose").addEventListener("click", () => setChatOpen(false));
@@ -321,6 +321,32 @@
     }));
   }
   function setStatus(message) { if ($("turnStatus")) $("turnStatus").textContent = message; }
+  function updateChatUnread() {
+    const badge = $("chatUnread"); if (!badge) return;
+    badge.hidden = chatUnreadCount < 1; badge.textContent = chatUnreadCount > 9 ? "9+" : String(chatUnreadCount);
+    $("chatToggle")?.classList.toggle("has-unread", chatUnreadCount > 0);
+  }
+  function renderChatHistory(messages) {
+    const list = $("chatMessages"); if (!list) return;
+    list.innerHTML = ""; (messages || []).slice(-50).forEach(message => appendChatMessage(message, false));
+    list.scrollTop = list.scrollHeight;
+  }
+  function appendChatMessage(message, notify = true) {
+    const list = $("chatMessages"); if (!list) return;
+    const item = document.createElement("li");
+    const name = document.createElement("b"); name.textContent = (message.name || "Oyuncu") + ": ";
+    const body = document.createElement("span"); body.textContent = message.text || "";
+    item.append(name, body); list.append(item);
+    while (list.children.length > 50) list.firstElementChild.remove();
+    list.scrollTop = list.scrollHeight;
+    if (notify && message.senderId !== socket.id && !chatIsOpen) {
+      chatUnreadCount++; updateChatUnread(); playSound("draw");
+      if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+        try { new Notification("PlayTroop UNO — " + (message.name || "Oyuncu"), { body: message.text || "Yeni mesaj" }); } catch {}
+      }
+      document.title = "(" + chatUnreadCount + ") PlayTroop UNO";
+    }
+  }
   function chooseCard(card, element) {
     if (!gameState?.isMyTurn) return;
     if (card.color === "wild") {
@@ -329,19 +355,19 @@
     submitCard(card.id, null, element);
   }
   function submitCard(cardId, chosenColor, element) {
-    if (element) {
-      const target = $("discardPile").getBoundingClientRect();
-      const source = element.getBoundingClientRect();
-      element.style.setProperty("--fly-x", (target.left + target.width / 2 - source.left - source.width / 2) + "px");
-      element.style.setProperty("--fly-y", (target.top + target.height / 2 - source.top - source.height / 2) + "px");
-      element.style.setProperty("--fly-r", (Math.random() * 20 - 10) + "deg");
-      element.classList.add("is-playing");
-    }
-    socket.emit("playCard", { cardId, chosenColor }, result => {
-      if (!result?.ok) {
-        if (element) element.classList.remove("is-playing");
-        setStatus(result?.error || "Kart oynanamadı.");
+    if (cardActionPending) return;
+    cardActionPending = true;
+    // Do not visually remove a card until the authoritative server accepts it.
+    document.querySelectorAll("#playerHand .playing-card").forEach(card => card.disabled = true);
+    setStatus("Kart hamlesi kontrol ediliyor…");
+    socket.timeout(10000).emit("playCard", { cardId, chosenColor }, (error, result) => {
+      if (error || !result?.ok) {
+        cardActionPending = false;
+        if (gameState) renderGame(gameState);
+        setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
+        return;
       }
+      cardActionPending = false;
     });
   }
   document.querySelectorAll(".color-choice").forEach(button => {
@@ -390,6 +416,7 @@
   function renderGame(state) {
     if (!state) return;
     gameState = state;
+    cardActionPending = false;
     ensureGameControls(); ensureExtras();
     if (state.mustChooseStartColor && !pendingWildId) {
       pendingWildId = "__start__";
@@ -492,16 +519,8 @@
     gameScreen.hidden = false;
   });
   socket.on("gameState", renderGame);
-  socket.on("chatMessage", message => {
-    ensureExtras();
-    const list = $("chatMessages");
-    const item = document.createElement("li");
-    const name = document.createElement("b"); name.textContent = message.name + ": ";
-    const body = document.createElement("span"); body.textContent = message.text;
-    item.append(name, body); list.append(item);
-    while (list.children.length > 35) list.firstElementChild.remove();
-    list.scrollTop = list.scrollHeight;
-  });
+  socket.on("chatHistory", messages => { ensureExtras(); renderChatHistory(messages || []); });
+  socket.on("chatMessage", message => { ensureExtras(); appendChatMessage(message, true); });
   socket.on("playerReaction", reaction => {
     ensureExtras();
     const toast = document.createElement("div");
@@ -517,6 +536,7 @@
   let resumeInFlight = false;
   socket.on("connect", () => {
     ensureExtras();
+    if (!chatIsOpen) updateChatUnread();
     const banner = $("connectionBanner");
     if (socket.recovered) {
       banner.textContent = "Bağlantı yeniden kuruldu; oyun oturumu korundu.";
@@ -586,6 +606,7 @@
   socket.io.on("reconnect_failed", () => {
     if ($("connectionBanner")) $("connectionBanner").textContent = "Bağlantı kurulamadı. Sayfayı yenileyip tekrar dene.";
   });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "PlayTroop UNO"; });
   const savedName = localStorage.getItem("playtroop-uno-name");
   if (savedName && $("playerName")) $("playerName").value = savedName;
   audioEnabled = localStorage.getItem(soundKey) !== "0";
