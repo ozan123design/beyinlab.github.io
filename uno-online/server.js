@@ -248,7 +248,7 @@ function publicGameState(room, viewerId) {
     canChallenge: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
     canAcceptWild4: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
     pendingWild4From: game.pendingWild4 ? playerName(room, game.pendingWild4.offenderId) : null,
-    canRestart: !!game.winnerId && (game.winnerId === viewerId || room.hostId === viewerId),
+    canRestart: !!game.winnerId && !game.matchWinnerId && (game.winnerId === viewerId || room.hostId === viewerId),
     canCallUno: !!game.pendingUno && game.pendingUno.playerId !== viewerId && game.pendingUno.targetId === viewerId,
     unoPendingForMe: !!game.pendingUno && game.pendingUno.playerId === viewerId,
     activity: game.activity.slice(-8),
