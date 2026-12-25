@@ -793,3 +793,6 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
     font-size:10px!important;
   }
 }
+
+/* Keep conditional UNO action buttons hidden until the game state requires them. */
+.hand-actions button[hidden], #penaltyPanel[hidden], #penaltyPanel button[hidden]{display:none!important}
