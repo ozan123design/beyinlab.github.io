@@ -508,3 +508,53 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
  body.game-immersive .my-player-head{margin-bottom:1px!important}
  body.game-immersive .hand-card{min-width:37px!important}
 }
+
+
+/* HAND CARD FIX: keep every player's card the same size and stop fan/explosion effects. */
+.my-hand{
+  align-items:flex-end!important;
+  justify-content:center!important;
+  gap:0!important;
+}
+.my-hand .hand-card,
+.my-hand .hand-card:first-child,
+.my-hand .hand-card:nth-child(n){
+  flex:0 0 auto!important;
+  width:clamp(44px,5vw,62px)!important;
+  height:auto!important;
+  aspect-ratio:2 / 3!important;
+  margin-left:-8px!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+  transition:filter .12s ease!important;
+}
+.my-hand .hand-card:first-child{margin-left:0!important}
+.my-hand .hand-card:hover,
+.my-hand .hand-card:focus,
+.my-hand .hand-card:active,
+.my-hand .hand-card.playable,
+.my-hand .hand-card.playable:hover,
+.my-hand .hand-card.playable:focus,
+.my-hand .hand-card.playable:active{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.my-hand .hand-card:before{
+  inset:7px 7px!important;
+  border:2px solid #ffffffd9!important;
+}
+@media(max-width:760px){
+  .my-hand .hand-card,
+  .my-hand .hand-card:first-child,
+  .my-hand .hand-card:nth-child(n){
+    width:clamp(40px,10.5vw,54px)!important;
+    height:auto!important;
+    aspect-ratio:2 / 3!important;
+    margin-left:-7px!important;
+  }
+}
