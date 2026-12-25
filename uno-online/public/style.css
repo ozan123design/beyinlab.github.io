@@ -796,3 +796,16 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
 
 /* Keep conditional UNO action buttons hidden until the game state requires them. */
 .hand-actions button[hidden], #penaltyPanel[hidden], #penaltyPanel button[hidden]{display:none!important}
+
+/* Move transient game notifications away from the player's hand and card area. */
+#toast{
+  top:calc(env(safe-area-inset-top, 0px) + 12px)!important;
+  right:12px!important;
+  bottom:auto!important;
+  left:auto!important;
+  transform:translateY(-12px)!important;
+  max-width:min(280px, calc(100vw - 24px))!important;
+  text-align:center!important;
+  z-index:100!important;
+}
+#toast.show{transform:translateY(0)!important}
