@@ -946,3 +946,18 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
     height:132px!important;min-height:120px!important;max-height:132px!important;
   }
 }
+
+
+/* PLAY NOTIFICATION POSITION ONLY: show the "player played a card" toast above the emoji reactions on mobile. */
+@media(max-width:760px){
+  #toast{
+    position:fixed!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 205px)!important;
+    left:50%!important;
+    transform:translate(-50%, 12px)!important;
+    z-index:100!important;
+  }
+  #toast.show{transform:translate(-50%, 0)!important}
+}
