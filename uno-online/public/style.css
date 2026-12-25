@@ -404,3 +404,107 @@
  .activity-wrap{width: min(165px,43vw)!important}
  .table-board>.chat-panel{width:124px!important;height:88px!important;max-height:88px!important}
 }
+
+
+/* Immersive full-screen game view; gameplay rules and state are untouched. */
+body.game-immersive{overflow:hidden!important}
+body.game-immersive .app-shell{max-width:none!important;width:100%!important;min-height:100dvh!important;height:100dvh!important;padding:0!important;margin:0!important}
+body.game-immersive .topbar,body.game-immersive footer{display:none!important}
+body.game-immersive main{width:100%!important;min-height:100dvh!important;height:100dvh!important;margin:0!important;padding:0!important}
+body.game-immersive #gameScreen.game-screen{
+ position:fixed!important;inset:0!important;z-index:100!important;
+ width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+ margin:0!important;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ background:radial-gradient(ellipse at 50% -10%,#1b4a37 0,#0b2119 48%,#06120f 100%)!important;
+}
+body.game-immersive .game-heading{margin:0 auto 8px!important;max-width:1400px!important;min-height:38px!important}
+body.game-immersive .game-heading h2{font-size:clamp(17px,2.5vh,24px)!important;margin:0!important}
+body.game-immersive .game-layout{display:block!important;width:100%!important;max-width:1400px!important;margin:0 auto!important}
+body.game-immersive .arena-column{gap:7px!important}
+body.game-immersive .opponents{min-height:46px!important;gap:7px!important}
+body.game-immersive .opponent{min-width:0!important;padding:5px 8px!important}
+body.game-immersive .table-board{
+ min-height:clamp(350px,53dvh,490px)!important;
+ border-radius:clamp(70px,13vw,190px)/clamp(45px,10vh,100px)!important;
+ padding:48px 10px 12px!important;gap:8px!important;
+}
+body.game-immersive .board-topline{top:12px!important;left:18px!important;right:18px!important}
+body.game-immersive .play-piles{gap:clamp(25px,7vw,75px)!important}
+body.game-immersive .table-board>.chat-panel{
+ position:relative!important;inset:auto!important;transform:none!important;float:none!important;
+ z-index:2!important;width:min(330px,76%)!important;height:104px!important;
+ min-height:88px!important;max-height:104px!important;margin:4px auto 0!important;
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+ overflow:hidden!important;border-radius:11px!important;
+ background:#061c1bed!important;border:1px solid #b3f2d78a!important;
+ box-shadow:0 5px 18px #001b1470!important;backdrop-filter:blur(10px)!important;
+}
+body.game-immersive .table-board>.chat-panel .chat-head{min-height:25px!important;padding:4px 7px!important}
+body.game-immersive .table-board>.chat-panel .chat-head small{display:block!important;font-size:8px!important}
+body.game-immersive .table-board>.chat-panel .chat-head b{font-size:9px!important}
+body.game-immersive .table-board>.chat-panel .chat-messages{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding:3px 6px!important}
+body.game-immersive .table-board>.chat-panel .chat-message{padding:3px 6px!important}
+body.game-immersive .table-board>.chat-panel .chat-meta b,
+body.game-immersive .table-board>.chat-panel .chat-message p{font-size:8px!important}
+body.game-immersive .table-board>.chat-panel .chat-form{flex:0 0 auto!important;padding:3px 5px!important}
+body.game-immersive .table-board>.chat-panel .chat-form input{font-size:10px!important;padding:6px 8px!important}
+body.game-immersive .table-board>.chat-panel .chat-form button{height:25px!important;width:27px!important;flex-basis:27px!important}
+body.game-immersive .my-area{margin-top:4px!important}
+body.game-immersive .my-player-head{top:0!important;margin:0 0 4px!important}
+body.game-immersive .hand-scroll{max-width:100%!important}
+body.game-immersive .reaction-bar{margin:4px auto 0!important}
+@media(max-width:760px){
+ body.game-immersive #gameScreen.game-screen{padding:calc(5px + env(safe-area-inset-top)) calc(5px + env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) calc(5px + env(safe-area-inset-left))!important}
+ body.game-immersive .game-heading{min-height:32px!important;margin-bottom:5px!important}
+ body.game-immersive .game-heading h2{font-size:16px!important}
+ body.game-immersive .game-heading-right{gap:5px!important}
+ body.game-immersive .game-heading-right .quiet-btn{padding:6px 7px!important;font-size:8px!important}
+ body.game-immersive .room-mini{font-size:7px!important}
+ body.game-immersive .opponents{min-height:40px!important;gap:4px!important}
+ body.game-immersive .opponent{padding:4px 5px!important;gap:5px!important;border-radius:9px!important}
+ body.game-immersive .op-avatar{width:27px!important;height:27px!important}
+ body.game-immersive .op-info b{font-size:8px!important}
+ body.game-immersive .op-info small{font-size:7px!important}
+ body.game-immersive .op-count{font-size:13px!important}
+ body.game-immersive .table-board{
+  min-height:clamp(315px,49dvh,430px)!important;padding:39px 5px 8px!important;
+  border-width:5px!important;border-radius:70px/42px!important;gap:5px!important;
+ }
+ body.game-immersive .board-topline{top:9px!important;left:13px!important;right:13px!important}
+ body.game-immersive .live-pill,body.game-immersive .direction-pill{font-size:7px!important}
+ body.game-immersive .card-back{width:57px!important;height:82px!important;border-width:3px!important}
+ body.game-immersive .card-back b{font-size:16px!important}
+ body.game-immersive .draw-pile small,.discard-area>small{font-size:7px!important}
+ body.game-immersive .discard-slot .uno-card{transform:scale(.82)!important}
+ body.game-immersive .table-board>.chat-panel{
+  width:min(270px,78%)!important;height:84px!important;min-height:76px!important;max-height:84px!important;margin-top:0!important;
+ }
+ body.game-immersive .table-board>.chat-panel .chat-head{min-height:21px!important;padding:2px 5px!important}
+ body.game-immersive .table-board>.chat-panel .chat-head small{display:none!important}
+ body.game-immersive .table-board>.chat-panel .chat-head b{font-size:8px!important}
+ body.game-immersive .table-board>.chat-panel .chat-messages{padding:2px 4px!important}
+ body.game-immersive .table-board>.chat-panel .chat-meta b,
+ body.game-immersive .table-board>.chat-panel .chat-message p{font-size:7px!important}
+ body.game-immersive .table-board>.chat-panel .chat-form{padding:2px 4px!important}
+ body.game-immersive .table-board>.chat-panel .chat-form input{font-size:9px!important;padding:4px 6px!important}
+ body.game-immersive .active-color-row,body.game-immersive .turn-banner{font-size:9px!important}
+ body.game-immersive .my-player-head{top:0!important;margin:0 0 3px!important}
+ body.game-immersive .my-avatar{width:29px!important;height:29px!important}
+ body.game-immersive .my-player-head b{font-size:9px!important}
+ body.game-immersive .my-player-head small{font-size:7px!important}
+ body.game-immersive .turn-badge{font-size:7px!important}
+ body.game-immersive .hand-card{min-width:clamp(37px,10vw,54px)!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.game-immersive #gameScreen.game-screen{padding:3px 7px!important}
+ body.game-immersive .game-heading{min-height:25px!important;margin-bottom:2px!important}
+ body.game-immersive .opponents{min-height:32px!important}
+ body.game-immersive .table-board{min-height:245px!important;padding-top:34px!important;gap:3px!important}
+ body.game-immersive .card-back{width:45px!important;height:65px!important}
+ body.game-immersive .table-board>.chat-panel{height:66px!important;min-height:60px!important;max-height:66px!important;width:250px!important}
+ body.game-immersive .table-board>.chat-panel .chat-head{min-height:17px!important}
+ body.game-immersive .my-area{margin-top:1px!important}
+ body.game-immersive .my-player-head{margin-bottom:1px!important}
+ body.game-immersive .hand-card{min-width:37px!important}
+}
