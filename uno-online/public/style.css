@@ -607,3 +607,33 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
 .my-hand .hand-card:disabled{
   filter:saturate(1.18) brightness(1.08)!important;
 }
+
+
+/* UNIFORM CARD APPEARANCE: never hint which cards are playable. Every face-up card gets the same glow and its own color frame. */
+.my-hand .hand-card,
+.my-hand .hand-card:disabled,
+.my-hand .hand-card.playable,
+.my-hand .hand-card.playable:hover,
+.my-hand .hand-card.playable:focus,
+.my-hand .hand-card.playable:active,
+.my-hand .hand-card:hover,
+.my-hand .hand-card:focus,
+.my-hand .hand-card:active,
+.discard-slot .uno-card{
+  border:3px solid #fff!important;
+  outline:2px solid var(--card-color,#fff)!important;
+  outline-offset:1px!important;
+  box-shadow:0 0 0 2px var(--card-color,#fff),0 0 12px 3px var(--card-color,#fff),inset 0 0 12px #ffffff66,0 5px 12px #0008!important;
+  filter:saturate(1.18) brightness(1.08)!important;
+  opacity:1!important;
+  transform:none!important;
+}
+.my-hand .hand-card.playable,
+.my-hand .hand-card.playable:hover,
+.my-hand .hand-card.playable:focus,
+.my-hand .hand-card.playable:active{outline:2px solid var(--card-color,#fff)!important;}
+.my-hand .hand-card.wild,
+.discard-slot .uno-card.wild{
+  outline-color:#fff!important;
+  box-shadow:0 0 0 2px #fff,0 0 12px 3px #ffffffaa,inset 0 0 14px #ffffff77,0 5px 12px #0008!important;
+}
