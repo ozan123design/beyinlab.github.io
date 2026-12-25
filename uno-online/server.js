@@ -10,7 +10,7 @@ const io = new Server(server, {
   cors: { origin: process.env.CORS_ORIGIN || "*" },
   connectionStateRecovery: { maxDisconnectionDuration: 300000, skipMiddlewares: true },
   pingInterval: 25000,
-  pingTimeout: 60000
+  pingTimeout: 90000
 });
 const PORT = Number(process.env.PORT) || 3000;
 app.use(express.static(path.join(__dirname, "public")));
@@ -490,6 +490,7 @@ function removePlayer(socket) {
 }
 
 io.on("connection", socket => {
+  console.log("[UNO] Socket connected:", socket.id, socket.conn.transport.name);
   socket.on("createRoom", (payload = {}, callback) => {
     if (socketRooms.has(socket.id)) removePlayer(socket);
     const name = cleanName(payload.name);
@@ -772,9 +773,9 @@ io.on("connection", socket => {
   socket.on("chatMessage", (payload = {}, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code);
     if (!room?.game) return reply(callback, { ok: false, error: "Sohbet yalnızca oyun sırasında açık." });
-    const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 120);
+    const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
     if (!message) return reply(callback, { ok: false, error: "Mesaj boş olamaz." });
-    io.to(code).emit("chatMessage", { name: playerName(room, socket.id), text: message, at: Date.now() });
+    io.to(code).emit("chatMessage", { senderId: socket.id, name: playerName(room, socket.id), text: message, at: Date.now() });
     reply(callback, { ok: true });
   });
 
@@ -789,6 +790,7 @@ io.on("connection", socket => {
 
   socket.on("leaveRoom", () => removePlayer(socket));
   socket.on("disconnect", reason => {
+    console.log("[UNO] Socket disconnected:", socket.id, reason);
     // Mobile browsers may pause background tabs; keep the seat for five minutes.
     if (reason === "server namespace disconnect") { removePlayer(socket); return; }
     const disconnectedId = socket.id;
