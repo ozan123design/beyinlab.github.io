@@ -371,8 +371,7 @@
     $("playerHand").innerHTML = "";
     state.hand.forEach((card, index) => {
       const node = cardMarkup(card, index);
-      const wild4Illegal = card.value === "+4" && state.hand.some(other => other.id !== card.id && other.color === state.currentColor);
-      const playable = state.isMyTurn && !state.pendingWild4From && !wild4Illegal && (!state.drawnCardId || card.id === state.drawnCardId);
+      const playable = state.isMyTurn && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId);
       node.disabled = !playable;
       node.classList.toggle("card-unplayable", !playable);
       $("playerHand").append(node);
