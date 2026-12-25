@@ -299,6 +299,12 @@ function applyMissedUnoPenalty(room) {
   game.pendingUno = null;
 }
 function reply(callback, payload) { if (typeof callback === "function") callback(payload); }
+function rejectOutOfTurn(room, socket, callback) {
+  const game = room?.game;
+  const activeId = game && !game.winnerId ? currentPlayerId(game) : null;
+  const activeName = room?.players.find(player => player.id === activeId)?.name || "Rakip";
+  reply(callback, { ok: false, error: "Sıra " + activeName + " oyuncusunda. Oyun durumu yenilendi.", state: room?.game ? publicGameState(room, socket.id) : null });
+}
 function currentPlayerId(game) { return game.order[game.currentIndex]; }
 function drawCards(game, playerId, count) {
   const hand = game.hands.get(playerId);
@@ -610,7 +616,7 @@ io.on("connection", socket => {
   socket.on("playCard", (payload = {}, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
-    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    if (currentPlayerId(game) !== socket.id) return rejectOutOfTurn(room, socket, callback);
     if (game.startWildPending) return reply(callback, { ok: false, error: "Önce açılış Jokerinin rengini seçmelisin." });
     const hand = game.hands.get(socket.id) || [];
     const index = hand.findIndex(card => card.id === payload.cardId);
@@ -695,7 +701,7 @@ io.on("connection", socket => {
   socket.on("drawCard", (_payload, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
-    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    if (currentPlayerId(game) !== socket.id) return rejectOutOfTurn(room, socket, callback);
     if (game.startWildPending) return reply(callback, { ok: false, error: "Önce açılış Jokerinin rengini seçmelisin." });
     if (game.turnHasDrawn) return reply(callback, { ok: false, error: "Bu tur zaten kart çektin." });
     if (game.pendingWild4) return reply(callback, { ok: false, error: "Önce +4 cezasını kabul et veya itiraz et." });
@@ -770,7 +776,7 @@ io.on("connection", socket => {
   socket.on("passTurn", (_payload, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
-    if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
+    if (currentPlayerId(game) !== socket.id) return rejectOutOfTurn(room, socket, callback);
     if (!game.turnHasDrawn || !game.drawnCardId) return reply(callback, { ok: false, error: "Önce desteden kart çekmelisin." });
     addActivity(game, playerName(room, socket.id) + " sırasını geçti.", "normal");
     advance(game, 1);
