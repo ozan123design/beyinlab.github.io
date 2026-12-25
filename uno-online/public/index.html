@@ -49,6 +49,7 @@
   <div class="game-layout">
     <section class="arena-column">
       <div id="opponents" class="opponents"></div>
+      <div class="activity-wrap"><div class="activity-title"><span class="activity-pulse"></span> CANLI OYUN AKIŞI</div><div id="activityFeed" class="activity-feed"><span class="activity-empty">Oyuncu hamleleri burada görünecek.</span></div></div>
       <div class="table-board">
         <div class="board-glow"></div>
         <div class="board-topline"><span class="live-pill"><i></i> CANLI OYUN</span><span id="turnDirection" class="direction-pill">↻ SAAT YÖNÜ</span></div>
@@ -60,12 +61,13 @@
         <div id="turnBanner" class="turn-banner">Oyun hazırlanıyor…</div>
         <div id="penaltyPanel" class="penalty-panel" hidden><b id="penaltyText">+4 CEZASI</b><button id="acceptPenaltyBtn">Kartları çek</button><button id="challengeBtn" class="challenge-btn">İtiraz et</button></div>
       </div>
+      <div id="reactionPopups" class="reaction-popups" aria-live="polite"></div>
       <div class="my-area">
         <div class="my-player-head"><div class="my-avatar" id="myAvatar">P</div><div><b id="myName">Oyuncu</b><small><span id="myCardCount">7</span> KARTIN VAR</small></div><div id="myTurnBadge" class="turn-badge">SIRAN BEKLENİYOR</div></div>
         <div class="hand-scroll"><div id="myHand" class="my-hand"></div></div>
         <div class="hand-footer"><span id="gameHint">Oynanabilir karta dokun.</span><div class="hand-actions"><button id="passBtn" class="soft-btn" hidden>Pas geç</button><button id="unoBtn" class="uno-btn" hidden>UNO!</button><button id="catchUnoBtn" class="catch-btn" hidden>UNO DEMEDİ! +2</button></div></div>
       </div>
-      <div id="reactionBar" class="reaction-bar"><span>TEPKİ VER</span><button data-emoji="👍">👍</button><button data-emoji="😂">😂</button><button data-emoji="👏">👏</button><button data-emoji="😎">😎</button><button data-emoji="🔥">🔥</button></div>
+      <div id="reactionBar" class="reaction-bar"><span>TEPKİ VER</span><button data-emoji="👍">👍</button><button data-emoji="😂">😂</button><button data-emoji="👏">👏</button><button data-emoji="😎">😎</button><button data-emoji="🔥">🔥</button><button data-emoji="😮">😮</button><button data-emoji="😭">😭</button></div>
     </section>
     <aside class="chat-panel">
       <div class="chat-head"><div><span class="chat-icon">✉</span><div><b>Oyun Sohbeti</b><small>Masadaki herkesle konuş</small></div></div><span class="chat-live">CANLI</span></div>
