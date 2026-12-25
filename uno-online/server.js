@@ -41,7 +41,7 @@ function serializeRoom(room) {
   return { ...room, game };
 }
 function restoreRoom(saved) {
-  const room = { ...saved, game: saved.game ? {
+  const room = { ...saved, chatMessages: Array.isArray(saved.chatMessages) ? saved.chatMessages : [], game: saved.game ? {
     ...saved.game,
     hands: new Map(saved.game.hands || []),
     botTimer: null
@@ -511,7 +511,7 @@ io.on("connection", socket => {
     if (!name) return reply(callback, { ok: false, error: "Lütfen oyuncu adını gir." });
     const code = makeRoomCode();
     const resumeToken = String(payload.resumeToken || "").slice(0, 80) || randomUUID();
-    const room = { code, hostId: socket.id, started: false, players: [{ id: socket.id, name, score: 0, resumeToken }], game: null };
+    const room = { code, hostId: socket.id, started: false, players: [{ id: socket.id, name, score: 0, resumeToken }], game: null, chatMessages: [] };
     rooms.set(code, room); socketRooms.set(socket.id, code); socket.join(code);
     emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
@@ -528,6 +528,7 @@ io.on("connection", socket => {
     if (room.players.length >= 4) return reply(callback, { ok: false, error: "Oda dolu. En fazla 4 oyuncu katılabilir." });
     const resumeToken = String(payload.resumeToken || "").slice(0, 80) || randomUUID();
     room.players.push({ id: socket.id, name, score: 0, resumeToken });
+    if (!Array.isArray(room.chatMessages)) room.chatMessages = [];
     socketRooms.set(socket.id, code); socket.join(code);
     emitRoom(room); reply(callback, { ok: true, room: roomSnapshot(room) });
   });
@@ -779,12 +780,24 @@ io.on("connection", socket => {
     reply(callback, { ok: true });
   });
 
+  socket.on("getChatHistory", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code);
+    if (!room?.game) return reply(callback, { ok: false, error: "Sohbet oyun sırasında kullanılabilir." });
+    if (!Array.isArray(room.chatMessages)) room.chatMessages = [];
+    reply(callback, { ok: true, messages: room.chatMessages.slice(-50) });
+  });
+
   socket.on("chatMessage", (payload = {}, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code);
     if (!room?.game) return reply(callback, { ok: false, error: "Sohbet yalnızca oyun sırasında açık." });
     const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 120);
     if (!message) return reply(callback, { ok: false, error: "Mesaj boş olamaz." });
-    io.to(code).emit("chatMessage", { name: playerName(room, socket.id), text: message, at: Date.now() });
+    if (!Array.isArray(room.chatMessages)) room.chatMessages = [];
+    const entry = { senderId: socket.id, name: playerName(room, socket.id), text: message, at: Date.now() };
+    room.chatMessages.push(entry);
+    if (room.chatMessages.length > 50) room.chatMessages.shift();
+    io.to(code).emit("chatMessage", entry);
+    schedulePersist();
     reply(callback, { ok: true });
   });
 
