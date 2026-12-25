@@ -383,3 +383,15 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
  .social-panel{top:7px!important}.activity-feed{top:7px}
  .chat-drawer .chat-box{height:125px}
 }
+
+/* Persistent compact chat: always visible without blocking the centre of the UNO table. */
+.social-panel{left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;width:238px!important;gap:6px}
+.social-panel .chat-toggle{min-height:34px;padding:0 11px;font-size:11px}
+.social-panel .chat-drawer{position:relative;top:auto;right:auto;width:100%;padding:8px;gap:6px}
+.social-panel .chat-drawer-head{padding:0 2px}
+.social-panel .chat-drawer .chat-box{height:112px;padding:6px}
+.social-panel .chat-drawer #chatMessages li{font-size:10px}
+.social-panel .reaction-row{padding:4px;gap:4px}
+.social-panel .reaction-row button{font-size:16px;padding:3px 0}
+@media(max-width:650px){.social-panel{right:8px!important;top:8px!important;width:min(224px,calc(100vw - 16px))!important}.social-panel .chat-drawer .chat-box{height:94px}}
+@media(max-height:560px) and (orientation:landscape){.social-panel{width:205px!important}.social-panel .chat-drawer .chat-box{height:72px}}
