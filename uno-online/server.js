@@ -179,14 +179,12 @@ function dealGame(room) {
     pendingUno: null, pendingWild4: null,
     activity: [{ id: randomUUID(), text: "Oyun başladı. Her oyuncuya 7 kart dağıtıldı.", type: "system", at: Date.now() }]
   };
-  const firstTarget = game.order[nextIndex(game)];
+  const firstTarget = game.order[game.currentIndex];
   if (first.value === "+2") {
     for (let i = 0; i < 2; i++) { const c = drawOne(game); if (c) hands.get(firstTarget).push(c); }
-    game.currentIndex = nextIndex(game);
     addActivity(game, playerName(room, firstTarget) + " açılış +2 cezasıyla 2 kart çekti ve sırası atlandı.", "special");
     game.currentIndex = nextIndex(game);
   } else if (first.value === "skip") {
-    game.currentIndex = nextIndex(game);
     game.currentIndex = nextIndex(game);
     addActivity(game, "Açılış engelle kartı: ilk oyuncunun sırası atlandı.", "special");
   } else if (first.value === "reverse") {
