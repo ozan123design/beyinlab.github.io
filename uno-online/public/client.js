@@ -249,6 +249,7 @@
     };
     return '<span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + paths[type] + '</svg></span>';
   }
+  function canPlayOnClient(card) { return !!card && (card.color === "wild" || card.color === gameState?.currentColor || card.value === gameState?.discard?.value); }
   function cardLabel(card) {
     return ({ skip: "Engelle", reverse: "Yön Değiştir", "+2": "+2", "+4": "+4", wild: "Renk Jokeri" })[card.value] || card.value;
   }
@@ -434,7 +435,7 @@
     $("playerHand").innerHTML = "";
     state.hand.forEach((card, index) => {
       const node = cardMarkup(card, index);
-      const playable = state.isMyTurn && !state.mustChooseStartColor && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId);
+      const playable = state.isMyTurn && !cardActionPending && !state.mustChooseStartColor && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId) && canPlayOnClient(card);
       node.disabled = !playable;
       node.classList.toggle("card-unplayable", !playable);
       $("playerHand").append(node);
