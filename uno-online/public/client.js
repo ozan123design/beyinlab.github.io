@@ -594,7 +594,7 @@
       if (nameInput && !nameInput.value) nameInput.value = saved?.name || localStorage.getItem("playtroop-uno-name") || "";
       banner.textContent = "Bağlantı kuruldu. Oyun odan geri yükleniyor…";
       banner.hidden = false;
-      socket.timeout(15000).emit("resumeRoom", { resumeToken: token }, (error, result) => {
+      socket.timeout(15000).emit("resumeRoom", { resumeToken: token, code: savedCode }, (error, result) => {
         resumeInFlight = false;
         if (error || !result?.ok) {
           // Do not pretend the old room is still active. Keep its code visible
