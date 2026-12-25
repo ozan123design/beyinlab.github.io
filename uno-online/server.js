@@ -541,8 +541,6 @@ io.on("connection", socket => {
     if (game.pendingWild4) return reply(callback, { ok: false, error: "Önce +4 cezasını kabul et veya itiraz et." });
     if (game.turnHasDrawn && card.id !== game.drawnCardId)
       return reply(callback, { ok: false, error: "Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin." });
-    if (card.value === "+4" && hasCurrentColor(hand, game.currentColor))
-      return reply(callback, { ok: false, error: "Elinde mevcut renkten kart varken +4 Joker oynayamazsın." });
     const chosenColor = payload.chosenColor;
     if (card.color === "wild" && !VALID_COLORS.has(chosenColor))
       return reply(callback, { ok: false, error: "Joker için geçerli bir renk seçmelisin." });
