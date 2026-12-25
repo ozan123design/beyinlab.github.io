@@ -153,7 +153,17 @@ function nextIndex(game, from = game.currentIndex) {
   return (from + game.direction + count) % count;
 }
 function advance(game, steps = 1) {
-  for (let i = 0; i < steps; i++) game.currentIndex = nextIndex(game);
+  const count = game.order.length;
+  if (!count) {
+    game.currentIndex = 0;
+    game.turnHasDrawn = false;
+    game.drawnCardId = null;
+    return;
+  }
+  game.currentIndex = ((game.currentIndex % count) + count) % count;
+  for (let i = 0; i < Math.max(0, steps); i++) {
+    game.currentIndex = (game.currentIndex + game.direction + count) % count;
+  }
   game.turnHasDrawn = false;
   game.drawnCardId = null;
 }
@@ -586,10 +596,9 @@ io.on("connection", socket => {
     // Botlar yalnızca tek kişilik oyunda eklenir. 2-4 gerçek oyuncu
     // varsa oyun mevcut oyuncu sayısıyla başlar; boş koltuk doldurulmaz.
     if (room.players.length === 1) {
-      const botNames = ["Bot Ada", "Bot Efe", "Bot Mira"];
-      for (const name of botNames) {
-        room.players.push({ id: "bot-" + randomUUID(), name, score: 0, isBot: true });
-      }
+      // Solo games use one bot opponent so every bot move returns the turn
+      // directly to the human player. Online rooms with 2+ humans stay bot-free.
+      room.players.push({ id: "bot-" + randomUUID(), name: "Bot Ada", score: 0, isBot: true });
     }
     dealGame(room);
     emitRoom(room);
