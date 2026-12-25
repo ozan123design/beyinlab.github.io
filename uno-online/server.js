@@ -461,18 +461,36 @@ function removePlayer(socket) {
   if (room.game) {
     const game = room.game;
     const wasCurrent = currentPlayerId(game) === socket.id;
-    const gameIndex = game.order.indexOf(socket.id);
+    const nextAfterLeaving = game.order.length > 1 ? game.order[nextIndex(game)] : null;
+    let nextTurnId = wasCurrent ? nextAfterLeaving : currentPlayerId(game);
+
+    // Resolve temporary turn obligations if either participant disconnects.
+    if (game.pendingUno?.playerId === socket.id) game.pendingUno = null;
+    else if (game.pendingUno?.targetId === socket.id) {
+      game.pendingUno.targetId = nextAfterLeaving;
+    }
+    if (game.pendingWild4?.offenderId === socket.id) {
+      game.pendingWild4 = null;
+    } else if (game.pendingWild4?.targetId === socket.id) {
+      game.pendingWild4 = null;
+      nextTurnId = nextAfterLeaving;
+    }
+
     game.order = game.order.filter(id => id !== socket.id);
     game.hands.delete(socket.id);
-    if (game.pendingUno?.playerId === socket.id) game.pendingUno = null;
     if (game.order.length < 2) {
       game.winnerId = game.order[0] || null;
+      game.pendingUno = null;
+      game.pendingWild4 = null;
     } else {
-      if (gameIndex >= 0 && gameIndex < game.currentIndex) game.currentIndex--;
-      if (game.currentIndex >= game.order.length) game.currentIndex = 0;
-      // Removing the active player leaves the next player at the same index.
-      if (wasCurrent) { game.turnHasDrawn = false; game.drawnCardId = null; }
+      const nextIndexAfterRemoval = game.order.indexOf(nextTurnId);
+      game.currentIndex = nextIndexAfterRemoval >= 0 ? nextIndexAfterRemoval : 0;
+      if (wasCurrent || nextTurnId !== currentPlayerId(game)) {
+        game.turnHasDrawn = false;
+        game.drawnCardId = null;
+      }
     }
+    addActivity(game, playerName(room, socket.id) + " oyundan ayrıldı.", "system");
     emitRoom(room);
     broadcastGame(room);
     return;
