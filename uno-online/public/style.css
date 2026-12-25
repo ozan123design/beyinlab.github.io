@@ -467,3 +467,38 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
 @media(max-height:700px) and (orientation:landscape){
   .social-panel{top:45px!important;right:10px!important;bottom:auto!important}
 }
+
+
+/* Active turn marker: clear glow for every opponent and the local player */
+.opponent.active-turn{
+  border-color:#ffe28a!important;
+  box-shadow:0 0 0 2px #ffe28a55,0 0 24px #ffdf6b66,0 12px 30px #001a1677!important;
+  transform:translateY(-2px);
+}
+.opponent.active-turn .turn-spark{
+  display:block;border-color:#ffe28a;
+  box-shadow:0 0 10px #ffe28a,0 0 26px #ffcf4eaa;
+}
+.turn-indicator{
+  display:inline-flex;align-items:center;width:max-content;margin-top:4px;
+  padding:3px 6px;border-radius:6px;background:#ffe28a;color:#35230a;
+  font-size:8px;font-weight:1000;letter-spacing:.7px;
+}
+.turn-indicator[hidden]{display:none!important}
+.my-player.active-turn{
+  border-color:#ffe28a!important;
+  box-shadow:0 0 0 2px #ffe28a66,0 0 24px #ffd95b77,inset 0 1px #ffffff55!important;
+}
+.my-player.active-turn .your-turn{
+  color:#fff1a8!important;
+  background:#8c5b16aa;
+  border:1px solid #ffe28a88;
+  border-radius:7px;
+  padding:5px 7px;
+  animation:myTurnPulse 1.25s ease-in-out infinite alternate;
+}
+@keyframes myTurnPulse{to{box-shadow:0 0 13px #ffe28a88}}
+@media(max-width:650px){
+  .turn-indicator{font-size:7px;padding:2px 5px;margin-top:3px}
+  .my-player.active-turn .your-turn{padding:4px 5px;font-size:7px}
+}
