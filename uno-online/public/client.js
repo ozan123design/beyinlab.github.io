@@ -396,7 +396,8 @@
     socket.timeout(10000).emit("playCard", { cardId, chosenColor }, (error, result) => {
       cardActionPending = false;
       if (error || !result?.ok) {
-        if (gameState) renderGame(gameState);
+        if (result?.state) renderGame(result.state);
+        else if (gameState) renderGame(gameState);
         setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
         return;
       }
