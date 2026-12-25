@@ -451,6 +451,7 @@ function removePlayer(socket) {
   const room = rooms.get(code);
   if (!room) return;
   const oldIndex = room.players.findIndex(p => p.id === socket.id);
+  const leavingName = room.players.find(p => p.id === socket.id)?.name || "Oyuncu";
   room.players = room.players.filter(p => p.id !== socket.id);
   if (!room.players.length || !room.players.some(p => !p.isBot)) {
     if (room.game?.botTimer) clearTimeout(room.game.botTimer);
@@ -464,6 +465,7 @@ function removePlayer(socket) {
     const wasCurrent = currentPlayerId(game) === socket.id;
     const nextAfterLeaving = game.order.length > 1 ? game.order[nextIndex(game)] : null;
     let nextTurnId = wasCurrent ? nextAfterLeaving : currentPlayerId(game);
+    let pendingFinalWildWinner = null;
 
     // Resolve temporary turn obligations if either participant disconnects.
     if (game.pendingUno?.playerId === socket.id) game.pendingUno = null;
@@ -473,6 +475,8 @@ function removePlayer(socket) {
     if (game.pendingWild4?.offenderId === socket.id) {
       game.pendingWild4 = null;
     } else if (game.pendingWild4?.targetId === socket.id) {
+      const offenderId = game.pendingWild4.offenderId;
+      if ((game.hands.get(offenderId) || []).length === 0) pendingFinalWildWinner = offenderId;
       game.pendingWild4 = null;
       nextTurnId = nextAfterLeaving;
     }
@@ -486,12 +490,13 @@ function removePlayer(socket) {
     } else {
       const nextIndexAfterRemoval = game.order.indexOf(nextTurnId);
       game.currentIndex = nextIndexAfterRemoval >= 0 ? nextIndexAfterRemoval : 0;
-      if (wasCurrent || nextTurnId !== currentPlayerId(game)) {
+      if (wasCurrent) {
         game.turnHasDrawn = false;
         game.drawnCardId = null;
       }
+      if (pendingFinalWildWinner) finishRound(room, pendingFinalWildWinner);
     }
-    addActivity(game, playerName(room, socket.id) + " oyundan ayrıldı.", "system");
+    addActivity(game, leavingName + " oyundan ayrıldı.", "system");
     emitRoom(room);
     broadcastGame(room);
     return;
