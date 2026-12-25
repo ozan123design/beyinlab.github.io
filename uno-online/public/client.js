@@ -32,7 +32,7 @@ $('penaltyPanel').hidden=!s.canChallenge;$('penaltyText').textContent=s.pending4
 if(s.winnerId&&lastWinner!==s.winnerId){lastWinner=s.winnerId;$('winnerTitle').textContent=s.winnerName+' kazandı!';$('winnerSub').textContent='Tebrikler! Yeni bir el için hazır mısınız?';$('restartBtn').hidden=!s.canRestart;$('resultModal').hidden=false;beep(720,.22)}else if(!s.winnerId){$('resultModal').hidden=true;lastWinner=null}
 if(s.activity?.length)renderActivity(s.activity);
 }
-function renderActivity(items){const box=$('activityFeed');if(!box)return;box.replaceChildren();const rows=(items||[]).slice(-4).reverse();if(!rows.length){box.innerHTML='<span class="activity-empty">Henüz hamle yok.</span>';return}rows.forEach((item,i)=>{const row=document.createElement('div');row.className='activity-item'+(i===0?' newest':'');const when=new Date(item.at||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});row.innerHTML='<time>'+when+'</time><span>'+safeText(item.text)+'</span>';box.append(row)})}
+function renderActivity(items){const box=$('activityFeed');if(!box)return;box.replaceChildren();const rows=(items||[]).slice(-8);if(!rows.length){box.innerHTML='<span class="activity-empty">Henüz hamle yok.</span>';return}rows.forEach((item,i)=>{const row=document.createElement('div');row.className='activity-item'+(i===rows.length-1?' newest':'');const when=new Date(item.at||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});row.innerHTML='<time>'+when+'</time><span>'+safeText(item.text)+'</span>';box.append(row)})}
 function playCard(id,el){if(!game?.isMyTurn)return;const c=game.hand.find(x=>x.id===id);if(!c)return;if(c.color==='wild'){$('colorModal').hidden=false;pendingCardId=id;return}sendPlay(id,null)}
 async function sendPlay(id,color){const res=await emit('playCard',{cardId:id,chosenColor:color});if(!res.ok){notify(res.error||'Kart oynanamadı.');beep(180,.12)}else{beep(560,.06)}}
 $('colorModal').querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{if(!pendingCardId)return;const id=pendingCardId,color=b.dataset.color;pendingCardId=null;$('colorModal').hidden=true;sendPlay(id,color)}));
@@ -61,6 +61,7 @@ socket.on('gameState',renderGame);
 socket.on('chatMessage',addChat);
 socket.on('gameEffect',e=>{if(e?.text)notify(e.text);beep(e?.kind==='win'?740:520,.1)});
 socket.on('playerReaction',r=>{if(!r?.emoji)return;const layer=$('reactionPopups');const bubble=document.createElement('span');bubble.className='reaction-float';bubble.textContent=r.emoji; bubble.setAttribute('aria-label',(r.name||'Oyuncu')+' tepki gönderdi');layer.append(bubble);setTimeout(()=>bubble.remove(),1900);notify((r.name||'Oyuncu')+' '+r.emoji)});
+$('rulesBtn').addEventListener('click',()=>$('rulesModal').hidden=false);$('closeRulesBtn').addEventListener('click',()=>$('rulesModal').hidden=true);$('rulesModal').addEventListener('click',e=>{if(e.target===$('rulesModal'))$('rulesModal').hidden=true});
 $('roomCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
 $('playerName').value=localStorage.getItem('ptUnoName')||'';
 $('playerName').addEventListener('change',()=>localStorage.setItem('ptUnoName',$('playerName').value.trim()));
