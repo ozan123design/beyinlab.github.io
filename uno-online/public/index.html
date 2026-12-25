@@ -1,116 +1,16 @@
 <!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#061b1b">
-  <title>UNO Online | PlayTroop</title>
-  <link rel="stylesheet" href="style.css?v=uno-card-input-confirmed-20261225d">
-</head>
-<body>
-  <main class="app-shell">
-    <a class="back-link" href="../">← PlayTroop'a dön</a>
-    <header class="brand">
-      <div class="brand-mark">UNO</div>
-      <p>PLAYTROOP ONLINE</p>
-      <h1>Arkadaşlarınla <span>oyna.</span></h1>
-      <div class="subtitle">Arkadaşlarınla çevrimiçi UNO.</div>
-    </header>
-
-    <section id="entryScreen" class="panel entry-panel">
-      <label for="playerName">Oyuncu adın</label>
-      <input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Adını yaz...">
-      <button id="createRoomBtn" class="primary">＋ Oda Oluştur</button>
-      <div class="or"><span>VEYA</span></div>
-      <label for="roomCode">Oda kodu</label>
-      <input id="roomCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000">
-      <button id="joinRoomBtn" class="secondary">Odaya Katıl</button>
-      <p id="entryMessage" class="message" role="status"></p>
-    </section>
-
-    <section id="lobbyScreen" class="panel lobby-panel" hidden>
-      <div class="lobby-heading">
-        <div><small>ODA KODU</small><strong id="visibleRoomCode">0000</strong></div>
-        <button id="copyCodeBtn" class="copy-btn">Kodu Kopyala</button>
-      </div>
-      <p class="lobby-hint">Arkadaşların bu kodla odana katılabilir.</p>
-      <div class="players-heading"><h2>Oyuncular</h2><span id="playerCount">1/4</span></div>
-      <ul id="playerList" class="player-list"></ul>
-      <p id="lobbyMessage" class="message" role="status">Diğer oyuncular bekleniyor...</p>
-      <button id="startGameBtn" class="primary start-btn" hidden>Oyunu Başlat →</button>
-      <button id="leaveRoomBtn" class="text-btn">Odadan Ayrıl</button>
-    </section>
-
-    <section id="startedScreen" class="panel started-panel" hidden>
-      <div class="loading-mark">UNO</div>
-      <h2>Oyun Başladı</h2>
-      <p>Masa Hazırlanıyor...</p>
-      <span class="loading-dots">● ● ●</span>
-    </section>
-
-    <section id="gameScreen" class="game-screen" hidden>
-      <div class="game-topbar">
-        <div class="game-brand"><b>UNO</b><span>PLAYTROOP TABLE</span></div>
-        <div class="table-code">ODA <strong id="gameRoomCode">----</strong></div>
-        <button id="exitGameBtn" class="exit-game">Çıkış</button>
-      </div>
-      <div class="table-stage">
-        <div class="table-glow"></div>
-        <div id="opponents" class="opponents">
-          <div class="opponent opponent-top active-turn" data-seat="top">
-            <div class="op-avatar avatar-purple">M</div><div class="op-info"><b>Mert</b><span>5 kart</span></div><i class="turn-spark"></i>
-          </div>
-          <div class="opponent opponent-left" data-seat="left">
-            <div class="op-avatar avatar-blue">A</div><div class="op-info"><b>Ayşe</b><span>7 kart</span></div><i class="turn-spark"></i>
-          </div>
-          <div class="opponent opponent-right" data-seat="right">
-            <div class="op-avatar avatar-pink">E</div><div class="op-info"><b>Emre</b><span>3 kart</span></div><i class="turn-spark"></i>
-          </div>
-        </div>
-        <div class="center-table">
-          <div class="table-label">OYUN MASASI <span>•</span> CANLI OYUN</div>
-          <div class="piles">
-            <button id="drawPile" class="deck-button" aria-label="Desteden kart çek">
-              <span class="deck-card deck-back"><span class="deck-oval">UNO</span></span>
-              <span class="deck-count">108 KART</span>
-            </button>
-            <div class="discard-wrap">
-              <span class="pile-caption">ATILAN KART</span>
-              <div id="discardPile" class="discard-pile"></div>
-            </div>
-          </div>
-          <div class="demo-note">Gerçek zamanlı UNO oyunu</div>
-        </div>
-        <div class="my-seat">
-          <div class="my-player">
-            <div id="myAvatar" class="my-avatar">S</div>
-            <div><b id="myPlayerName">Sen</b><span>Senin elin <em id="handCount">7</em></span></div>
-            <div class="your-turn">OYUNCU</div>
-          </div>
-          <div class="hand-area"><div id="playerHand" class="player-hand" aria-label="Elindeki kartlar"></div></div>
-          <div class="hand-help">Sıra sende olduğunda kartını seç</div>
-        </div>
-      </div>
-    </section>
-
-    <div id="colorModal" class="color-modal" hidden>
-      <div class="color-dialog">
-        <button id="closeColorModal" class="modal-close" aria-label="Kapat">×</button>
-        <div class="color-kicker">JOKER KARTI</div>
-        <h2>Bir renk seç</h2>
-        <p>Masaya hangi renk gelsin?</p>
-        <div class="color-wheel">
-          <button class="color-choice choice-red" data-color="red" aria-label="Kırmızı"></button>
-          <button class="color-choice choice-blue" data-color="blue" aria-label="Mavi"></button>
-          <button class="color-choice choice-green" data-color="green" aria-label="Yeşil"></button>
-          <button class="color-choice choice-yellow" data-color="yellow" aria-label="Sarı"></button>
-          <div class="wheel-center">UNO</div>
-        </div>
-      </div>
-    </div>
-    <footer>PLAYTROOP <span>✦</span> UNO ONLINE</footer>
-  </main>
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="client.js?v=uno-card-input-confirmed-20261225d"></script>
-</body>
-</html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#073b32"><title>UNO Online | PlayTroop</title><link rel="stylesheet" href="style.css?v=uno-rebuild-20261225"></head>
+<body><main class="app">
+<a class="back" href="../">← PlayTroop</a>
+<section id="entry" class="entry"><div class="logo">UNO</div><p class="eyebrow">PLAYTROOP ONLINE</p><h1>UNO <span>ARENASI</span></h1><p class="muted">Arkadaşlarınla oyna veya Bot Ada'ya karşı yarış.</p><label>Oyuncu adın</label><input id="name" maxlength="16" placeholder="Adını yaz"><button id="create" class="primary">Yeni Oda Oluştur</button><div class="or">VEYA ODA KODUYLA KATIL</div><input id="code" inputmode="numeric" maxlength="4" placeholder="4 haneli kod"><button id="join" class="secondary">Odaya Katıl</button><p id="entryMsg" class="msg"></p></section>
+<section id="lobby" class="lobby" hidden><div class="room-head"><div><small>ODA KODU</small><b id="roomCode">----</b></div><button id="copy">Kodu Kopyala</button></div><h2>Oyuncular</h2><ul id="players"></ul><p id="lobbyMsg" class="msg">Arkadaşını bekle veya tek başına başla.</p><button id="start" class="primary">Oyunu Başlat</button><button id="leave" class="textbtn">Odadan Ayrıl</button></section>
+<section id="game" class="game" hidden>
+<header class="top"><div class="brand"><b>UNO</b><span>PLAYTROOP TABLE</span></div><div class="topright"><span>ODA <b id="gameCode"></b></span><button id="sound">♫ Ses Açık</button><button id="exit">Çıkış</button></div></header>
+<div class="opponents" id="opponents"></div>
+<section class="table"><div class="tabletitle">OYUN MASASI <span>● CANLI</span></div><div class="piles"><button id="drawPile" class="deck" aria-label="Desteden kart çek"><span>UNO</span><small id="deckCount">Deste</small></button><div class="discardWrap"><small>ATILAN KART</small><div id="discard"></div></div></div><div class="activeColor">AKTİF RENK <b id="activeColor">—</b></div><p id="turnText" class="turntext">Bağlanıyor...</p><div id="actions" class="actions"></div></section>
+<section class="myarea"><div class="myheader"><div class="avatar" id="myAvatar">S</div><div><b id="myName">Sen</b><small><span id="myCount">7</span> KART</small></div><strong id="myTurn">BEKLENİYOR</strong></div><div id="hand" class="hand" aria-label="Elindeki kartlar"></div><div class="handtip" id="handTip">Oynanabilir karta dokun.</div></section>
+<aside class="chat"><div class="chathead">CANLI SOHBET <i>●</i></div><ol id="messages"></ol><form id="chatForm"><input id="chatInput" maxlength="120" placeholder="Mesaj yaz..."><button>➤</button></form><div class="reactions"><button data-emoji="👍">👍</button><button data-emoji="😂">😂</button><button data-emoji="👏">👏</button><button data-emoji="🔥">🔥</button></div></aside>
+<div id="notice" class="notice" role="status"></div>
+</section>
+<div id="colorModal" class="modal" hidden><div class="dialog"><h2>Joker rengi seç</h2><div class="colors"><button data-color="red" class="red"></button><button data-color="blue" class="blue"></button><button data-color="green" class="green"></button><button data-color="yellow" class="yellow"></button></div><button id="cancelColor" class="textbtn">Vazgeç</button></div></div>
+</main><script src="/socket.io/socket.io.js"></script><script src="client.js?v=uno-rebuild-20261225"></script></body></html>
