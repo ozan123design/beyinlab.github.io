@@ -506,3 +506,56 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
 /* Kart hamlesi sunucu onayı gelene kadar elde sabit kalır. */
 .player-hand .playing-card:disabled{opacity:1;filter:none;cursor:wait}
 .player-hand .playing-card.card-unplayable{opacity:.72}
+
+
+/* Always-open compact live chat: fixed to the upper-right, away from the hand. */
+.social-panel{
+  position:absolute!important;z-index:46!important;
+  top:54px!important;right:10px!important;bottom:auto!important;left:auto!important;
+  width:188px!important;display:flex!important;flex-direction:column!important;
+  align-items:stretch!important;gap:5px!important;pointer-events:auto!important;
+}
+.quick-social-row{width:100%;box-sizing:border-box;justify-content:space-around}
+.quick-social-row button{flex:1}
+.social-panel .chat-toggle{display:none!important}
+.social-panel .chat-drawer{
+  display:grid!important;visibility:visible!important;position:relative!important;
+  inset:auto!important;width:100%!important;max-height:none!important;
+  box-sizing:border-box;padding:7px!important;gap:5px!important;
+  border-radius:12px!important;background:#06251fee!important;
+  border:1px solid #b3f2d75c!important;overflow:hidden!important;
+}
+.social-panel .chat-drawer[hidden]{display:grid!important}
+.social-panel .chat-drawer-head{min-height:15px}
+.social-panel .chat-drawer-head b{font-size:8px;letter-spacing:1.2px}
+.chat-live-dot{font-size:8px;color:#7ef0ae;text-shadow:0 0 8px #7ef0ae}
+.social-panel .chat-box{
+  display:flex!important;height:104px!important;min-height:104px!important;
+  padding:5px!important;gap:4px!important;border:0!important;
+  background:#031c19a8!important;box-shadow:none!important;
+}
+.social-panel #chatMessages{min-height:0;gap:3px}
+.social-panel #chatMessages li{font-size:8px;line-height:1.25}
+.social-panel #chatInput{height:27px!important;font-size:9px!important}
+.social-panel #chatForm button{height:27px!important}
+@media(max-width:650px){
+  .social-panel{
+    top:49px!important;right:7px!important;left:auto!important;bottom:auto!important;
+    width:min(164px,44vw)!important;gap:4px!important;
+  }
+  .quick-social-row{padding:3px!important;gap:1px!important}
+  .quick-social-row button{min-width:0!important;width:auto!important;height:25px!important;font-size:14px!important}
+  .social-panel .chat-drawer{padding:5px!important;border-radius:10px!important}
+  .social-panel .chat-box{height:92px!important;min-height:92px!important;padding:4px!important}
+  .social-panel #chatMessages li{font-size:7px!important}
+  .social-panel #chatInput{height:25px!important;font-size:8px!important}
+  .social-panel #chatForm button{height:25px!important}
+}
+@media(max-width:370px){
+  .social-panel{width:150px!important;right:5px!important}
+  .quick-social-row button{font-size:12px!important}
+}
+@media(max-height:650px) and (orientation:landscape){
+  .social-panel{top:42px!important;width:170px!important}
+  .social-panel .chat-box{height:70px!important;min-height:70px!important}
+}
