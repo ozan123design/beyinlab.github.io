@@ -559,3 +559,13 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
   .social-panel{top:42px!important;width:170px!important}
   .social-panel .chat-box{height:70px!important;min-height:70px!important}
 }
+
+
+/* Dokunmatik ekranda sticky :hover kartı yalnızca yukarı kaldırıp oynanmış gibi göstermesin. */
+@media (hover: none), (pointer: coarse) {
+  .player-hand .playing-card:hover,
+  .player-hand .playing-card:focus-visible {
+    transform: none !important;
+    filter: none !important;
+  }
+}
