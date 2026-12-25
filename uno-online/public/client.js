@@ -76,16 +76,13 @@
     if (!$("socialPanel")) {
       const panel = document.createElement("section");
       panel.id = "socialPanel"; panel.className = "social-panel";
-      panel.innerHTML = '<div class="quick-social-row" aria-label="Hızlı emoji tepkileri"><button type="button" data-emoji="👍" aria-label="Beğen">👍</button><button type="button" data-emoji="😂" aria-label="Gül">😂</button><button type="button" data-emoji="👏" aria-label="Alkış">👏</button><button type="button" data-emoji="🔥" aria-label="Ateş">🔥</button><button type="button" data-emoji="😮" aria-label="Şaşır">😮</button><button type="button" data-emoji="😎" aria-label="Havalı">😎</button></div><button type="button" id="chatToggle" class="chat-toggle" aria-expanded="false" aria-controls="chatDrawer"><span aria-hidden="true">▤</span><span>Sohbet</span><i id="chatUnread" hidden></i></button><div id="chatDrawer" class="chat-drawer" hidden><div class="chat-drawer-head"><b>OYUNCU SOHBETİ</b><button type="button" id="chatClose" aria-label="Sohbeti kapat">×</button></div><div class="chat-box"><ol id="chatMessages" aria-live="polite"></ol><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesaj yaz..."><button type="submit" aria-label="Gönder">➤</button></form></div></div>';
+      panel.innerHTML = '<div class="quick-social-row" aria-label="Hızlı emoji tepkileri"><button type="button" data-emoji="👍" aria-label="Beğen">👍</button><button type="button" data-emoji="😂" aria-label="Gül">😂</button><button type="button" data-emoji="👏" aria-label="Alkış">👏</button><button type="button" data-emoji="🔥" aria-label="Ateş">🔥</button><button type="button" data-emoji="😮" aria-label="Şaşır">😮</button><button type="button" data-emoji="😎" aria-label="Havalı">😎</button></div><div id="chatDrawer" class="chat-drawer"><div class="chat-drawer-head"><b>CANLI SOHBET</b><span class="chat-live-dot">●</span></div><div class="chat-box"><ol id="chatMessages" aria-live="polite"></ol><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesaj yaz..."><button type="submit" aria-label="Gönder">➤</button></form></div></div>';
       document.querySelector(".table-stage").append(panel);
-      const drawer = $("chatDrawer"), chatToggle = $("chatToggle");
-      const setChatOpen = open => {
-        drawer.hidden = !open; chatToggle.setAttribute("aria-expanded", String(open));
-        chatToggle.classList.toggle("is-open", open);
-        if (open) { chatIsOpen = true; chatUnreadCount = 0; updateChatUnread(); socket.emit("getChatHistory", {}, result => { if (result?.ok) renderChatHistory(result.messages || []); }); setTimeout(() => $("chatInput").focus(), 80); } else { chatIsOpen = false; }
-      };
-      chatToggle.addEventListener("click", () => setChatOpen(drawer.hidden));
-      $("chatClose").addEventListener("click", () => setChatOpen(false));
+      chatIsOpen = true;
+      chatUnreadCount = 0;
+      socket.emit("getChatHistory", {}, result => {
+        if (result?.ok) renderChatHistory(result.messages || []);
+      });
       panel.querySelectorAll("[data-emoji]").forEach(button => button.addEventListener("click", () => {
         socket.emit("sendReaction", { emoji: button.dataset.emoji }, result => {
           if (!result?.ok) setStatus(result?.error || "Tepki gönderilemedi.");
