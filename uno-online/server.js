@@ -354,6 +354,8 @@ function botPlayCard(room, botId, card) {
   if (hand.length === 0) {
     game.pendingUno = null;
     game.winnerId = botId;
+    if (card.value === "+2") drawCards(game, game.order[nextIndex(game)], 2);
+    if (card.value === "+4") drawCards(game, game.order[nextIndex(game)], 4);
     awardRoundPoints(room, botId);
     addActivity(game, playerName(room, botId) + " eli kazandı!", "win");
     io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, botId) + " KAZANDI!" });
@@ -588,6 +590,8 @@ io.on("connection", socket => {
     if (hand.length === 0) {
       game.pendingUno = null;
       game.winnerId = socket.id;
+      if (card.value === "+2") drawCards(game, game.order[nextIndex(game)], 2);
+      if (card.value === "+4") drawCards(game, game.order[nextIndex(game)], 4);
       awardRoundPoints(room, socket.id);
       addActivity(game, playerName(room, socket.id) + " eli kazandı!", "win");
       io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, socket.id) + " KAZANDI!" });
