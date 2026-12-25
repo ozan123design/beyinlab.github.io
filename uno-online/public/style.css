@@ -181,3 +181,5 @@
  .chat-panel{height:104px!important;max-height:104px!important}
  .activity-feed{max-height:55px!important}
 }
+
+.game-heading>div:first-child{display:none!important}
