@@ -266,9 +266,19 @@
     const corner = card.value === "reverse" ? "↻" : card.value === "skip" ? "⊘" : card.value;
     node.innerHTML = '<span class="corner top">' + corner + '</span>' + center +
       '<span class="corner bottom">' + corner + '</span>';
-    if (!small) node.addEventListener("click", () => chooseCard(card, node));
     return node;
   }
+
+  // Tek bir delegasyon dinleyicisi: her render'da yeniden oluşturulan kartlarda
+  // eski/stale click closure birikmesini önler.
+  $("playerHand").addEventListener("click", event => {
+    const node = event.target.closest(".playing-card[data-card-id]");
+    if (!node || node.disabled || !gameState) return;
+    const card = gameState.hand.find(item => item.id === node.dataset.cardId);
+    if (!card) return;
+    event.preventDefault();
+    chooseCard(card, node);
+  });
 
   function ensureGameControls() {
     if ($("turnStatus")) return;
@@ -349,6 +359,10 @@
   function chooseCard(card, element) {
     if (!gameState?.isMyTurn || cardActionPending || gameState.pendingWild4From || gameState.mustChooseStartColor) return;
     if (!gameState.hand.some(item => item.id === card.id)) return;
+    if (!canPlayOnClient(card)) {
+      setStatus("Bu kart masadaki renge veya sembole uymuyor. Uygun bir kart seç ya da desteden kart çek.");
+      return;
+    }
     if (gameState.drawnCardId && gameState.drawnCardId !== card.id) {
       setStatus("Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin.");
       return;
@@ -393,17 +407,17 @@
     pendingWildOriginRect = null;
     document.querySelectorAll("#playerHand .playing-card").forEach(card => { card.disabled = true; });
     setStatus("Kart hamlesi kontrol ediliyor…");
-    socket.timeout(10000).emit("playCard", { cardId, chosenColor }, (error, result) => {
+    socket.timeout(12000).emit("playCard", { cardId, chosenColor }, (error, result) => {
       cardActionPending = false;
       if (error || !result?.ok) {
         if (result?.state) renderGame(result.state);
         else if (gameState) renderGame(gameState);
-        setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
+        setStatus(result?.error || "Sunucu hamleyi onaylamadı. Kart elinde kaldı; bağlantıyı kontrol edip yeniden dene.");
         return;
       }
-      animateAcceptedCard(originRect, visualCard);
+      // Kart yalnızca sunucu kartı discard destesine taşıdığını onayladıktan sonra uçar.
       if (result.state) renderGame(result.state);
-      else if (gameState) renderGame(gameState);
+      animateAcceptedCard(originRect, visualCard);
     });
   }
   document.querySelectorAll(".color-choice").forEach(button => {
