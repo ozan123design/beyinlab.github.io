@@ -1005,3 +1005,27 @@ body.chat-open .table-board>.chat-panel{
   }
   .chat-toggle-btn{width:30px!important;height:28px!important;flex-basis:30px!important}
 }
+
+/* Live activity moved below the room controls; compact, low-contrast presentation */
+.game-heading{align-items:flex-start}
+.game-heading-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.game-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.game-heading-right>.activity-wrap{width:min(270px,100%);padding:5px 8px;gap:7px;border-color:#ffffff10;background:#0c2119}
+.game-heading-right .activity-title{font-size:7px;letter-spacing:.7px;color:#b5c6b9;gap:5px}
+.game-heading-right .activity-pulse{width:5px;height:5px;box-shadow:none}
+.game-heading-right .activity-order{font-size:6px;color:#718879}
+.game-heading-right .activity-feed{gap:4px}
+.game-heading-right .activity-item{font-size:7px;padding:3px 5px;background:#ffffff06;color:#a9bdb0}
+.game-heading-right .activity-item.newest{background:#ffffff09;color:#d6dfd8;border-color:#ffffff12}
+.game-heading-right .activity-item time{font-size:6px;color:#819789}
+.game-heading-right .activity-empty{font-size:7px;color:#82978a}
+@media(max-width:760px){
+ .game-heading{align-items:flex-start}
+ .game-heading-right{gap:5px;max-width:58%;min-width:0}
+ .game-heading-tools{gap:4px;flex-wrap:nowrap}
+ .game-heading-tools .quiet-btn{padding:7px 7px;font-size:7px}
+ .game-heading-right>.activity-wrap{width:min(235px,100%);padding:4px 6px;gap:5px}
+ .game-heading-right .activity-title{font-size:6px;letter-spacing:.4px}
+ .game-heading-right .activity-order{display:none}
+ .game-heading-right .activity-item{font-size:6px;padding:3px 4px}
+}
