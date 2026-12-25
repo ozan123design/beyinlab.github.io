@@ -961,3 +961,47 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
   }
   #toast.show{transform:translate(-50%, 0)!important}
 }
+
+
+/* CHAT TOGGLE ONLY: keep the table clear; open chat on demand from the emoji bar. */
+.table-board>.chat-panel{
+  display:none!important;
+  position:fixed!important;
+  inset:auto 18px 88px auto!important;
+  z-index:80!important;
+  width:min(340px,calc(100vw - 28px))!important;
+  height:min(360px,48dvh)!important;
+  min-height:180px!important;
+  max-height: min(360px,48dvh)!important;
+  border:1px solid #ffffff35!important;
+  border-radius:16px!important;
+  box-shadow:0 18px 55px #000b!important;
+}
+body.chat-open .table-board>.chat-panel{
+  display:flex!important;
+}
+.chat-toggle-btn{
+  position:relative!important;
+  width:30px!important;height:28px!important;flex:0 0 30px!important;
+  display:grid!important;place-items:center!important;
+  border-radius:9px!important;background:#ffffff12!important;
+  border:1px solid #ffffff35!important;color:#fff!important;
+  font-size:15px!important;line-height:1!important;
+}
+.chat-unread-dot{
+  position:absolute!important;top:-4px!important;right:-4px!important;
+  width:9px!important;height:9px!important;border-radius:50%!important;
+  background:#ff3434!important;border:2px solid #10271f!important;
+  box-shadow:0 0 8px #ff3434aa!important;
+}
+.chat-unread-dot[hidden]{display:none!important}
+@media(max-width:760px){
+  .table-board>.chat-panel{
+    inset:auto 8px calc(env(safe-area-inset-bottom,0px) + 190px) auto!important;
+    width:min(310px,calc(100vw - 24px))!important;
+    height:min(300px,42dvh)!important;
+    min-height:170px!important;
+    max-height:min(300px,42dvh)!important;
+  }
+  .chat-toggle-btn{width:30px!important;height:28px!important;flex-basis:30px!important}
+}
