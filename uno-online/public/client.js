@@ -1,61 +1,65 @@
-(()=>{"use strict";
+(()=>{'use strict';
 const $=id=>document.getElementById(id);
-const socket=io({reconnection:true,timeout:15000});
-let room=null,game=null,pending=false,pendingWild=null,sound=true;
-const token=localStorage.getItem("ptuno-token")||crypto.randomUUID();
-localStorage.setItem("ptuno-token",token);
-const names={red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"};
-const symbol=v=>({skip:"⊘",reverse:"⇄","+2":"+2","+4":"+4",wild:"★"})[v]||v;
-function text(id,value){const el=$(id);if(el)el.textContent=value??""}
-function notice(value){text("notice",value);clearTimeout(notice.timer);notice.timer=setTimeout(()=>text("notice",""),3200)}
-function screen(which){$("entry").hidden=which!=="entry";$("lobby").hidden=which!=="lobby";$("game").hidden=which!=="game"}
-function playerName(){return $("name").value.trim().slice(0,16)||"Oyuncu"}
-function request(event,payload={}){return new Promise(resolve=>{if(!socket.connected){resolve({ok:false,error:"Sunucuya bağlanıyor. Biraz bekle."});return}socket.timeout(12000).emit(event,payload,(err,result)=>resolve(err?{ok:false,error:"Sunucu yanıt vermedi. Bağlantını kontrol et."}:result||{ok:false,error:"Boş sunucu yanıtı."}))})}
-function setRoom(r){room=r;localStorage.setItem("ptuno-room",r.code);localStorage.setItem("ptuno-name",playerName());renderRoom()}
-function renderRoom(){if(!room)return;screen("lobby");text("roomCode",room.code);const list=$("players");list.replaceChildren();room.players.forEach(p=>{const li=document.createElement("li");li.textContent=p.name+(p.isHost?" · Kurucu":"")+(p.isBot?" · BOT":"");list.append(li)});text("lobbyMsg",room.players.length===1?"Tek başına başlat: Bot Ada rakibin olacak.":"Odada "+room.players.length+"/4 oyuncu var.");$("start").hidden=room.hostId!==socket.id}
-function makeCard(card,small=false){const b=document.createElement("button");b.type="button";b.className="card "+card.color+(small?" small":"");b.setAttribute("aria-label",(names[card.color]||"Joker")+" "+symbol(card.value));const corner=document.createElement("span");corner.className="corner";corner.textContent=symbol(card.value);const value=document.createElement("span");value.className="value";value.textContent=symbol(card.value);b.append(corner,value);return b}
-function playable(card){return !!game&&!!card&&(card.color==="wild"||card.color===game.currentColor||card.value===game.discard.value)}
-function render(){if(!game)return;screen("game");text("gameCode",game.code);const me=game.players.find(p=>p.id===socket.id);text("myName",me?.name||game.myName||"Sen");text("myAvatar",(me?.name||"S").charAt(0).toUpperCase());text("myCount",game.hand.length);text("activeColor",names[game.currentColor]||"—");text("deckCount",game.deckCount+" kart");
-const discard=$("discard");discard.replaceChildren(makeCard(game.discard,true));
-const hand=$("hand");hand.replaceChildren();game.hand.forEach(card=>{const b=makeCard(card);const isPlayable=game.isMyTurn&&!pending&&!game.pending4&&(!game.drawn||game.drawnCardId===card.id)&&playable(card);b.classList.toggle("playable",isPlayable);b.classList.toggle("locked",!isPlayable);b.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();tapCard(card.id)});hand.append(b)});
-const opponents=$("opponents");opponents.replaceChildren();game.players.filter(p=>p.id!==socket.id).forEach(p=>{const box=document.createElement("div");box.className="opponent"+(p.isCurrent?" active":"");const av=document.createElement("div");av.className="opavatar";av.textContent=(p.name||"?")[0].toUpperCase();const meta=document.createElement("div");meta.className="opmeta";const n=document.createElement("b");n.textContent=p.name+(p.isBot?" 🤖":"");const count=document.createElement("small");count.textContent=p.cardCount+" kart"+(p.isCurrent?" · SIRA ONDA":"");meta.append(n,count);box.append(av,meta);opponents.append(box)});
-const turn=game.players.find(p=>p.isCurrent);$("myheader").classList.toggle("active",game.isMyTurn);text("myTurn",game.winnerId?"EL BİTTİ":game.isMyTurn?"SIRA SENDE":"RAKİPTE");
-text("turnText",game.winnerId?(game.winnerId===socket.id?"🏆 Eli sen kazandın!":game.winnerName+" kazandı!"):game.pending4?(game.pending4.from+" +4 oynadı. Cezayı kabul et veya itiraz et."):game.isMyTurn?(game.drawn?"Çektiğin kartı oyna veya sıranı geçir.":"Sıra sende. Uygun karta dokun veya desteden çek."):(turn?.name||"Rakip")+" oynuyor.");
-$("drawPile").disabled=!game.canDraw||pending;
-const actions=$("actions");actions.replaceChildren();
-function action(label,event,alt=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(alt)b.className="alt";b.addEventListener("click",()=>act(event));actions.append(b)}
-if(game.canPass)action("SIRAYI GEÇ","passTurn",true);
-if(game.canCallUno)action("UNO!","sayUno");
-if(game.canCatchUno)action("UNO DEMEDİ! +2","callUno",true);
-if(game.pending4){action("+4 CEZASINI KABUL ET","acceptWild4");action("İTİRAZ ET","challengeWild4",true)}
-if(game.winnerId&&game.canRestart)action("YENİ EL","restartGame");
-text("handTip",game.isMyTurn?(game.drawn?"Yalnızca yeni çektiğin kartı oynayabilirsin.":"Renk veya sembol eşleşen karta dokun."):"Rakibin hamlesi bekleniyor.");
+const COLORS=['red','yellow','green','blue'];
+const NAMES={red:'Kırmızı',yellow:'Sarı',green:'Yeşil',blue:'Mavi',wild:'Joker'};
+const BOT_NAMES=['Bot Ada','Bot Efe','Bot Mira'];
+const makeDeck=()=>{const d=[];for(const color of COLORS){d.push({id:crypto.randomUUID(),color,value:'0'});for(let n=1;n<=9;n++)for(let k=0;k<2;k++)d.push({id:crypto.randomUUID(),color,value:String(n)});for(const value of ['skip','reverse','draw2'])for(let k=0;k<2;k++)d.push({id:crypto.randomUUID(),color,value})}for(let k=0;k<4;k++){d.push({id:crypto.randomUUID(),color:'wild',value:'wild'},{id:crypto.randomUUID(),color:'wild',value:'wild4'})}return shuffle(d)};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const makePlayers=name=>[{id:'human',name:name||'Ozan',human:true,hand:[]},...BOT_NAMES.map((name,i)=>({id:'bot'+i,name,hand:[]}))];
+function freshState(name){let deck=makeDeck(),players=makePlayers(name);for(let n=0;n<7;n++)players.forEach(p=>p.hand.push(deck.pop()));let first=deck.pop();while(first.color==='wild'||['skip','reverse','draw2'].includes(first.value)){deck.unshift(first);first=deck.pop()}return{deck,discardPile:[first],players,currentTurnIndex:0,direction:1,activeColor:first.color,activeValue:first.value,hasDrawnThisTurn:false,pendingDraw:0,winner:null,phase:'playing',drawnCardId:null,turnLock:false,isAnimating:false,pendingWildId:null,unoPending:null,score:null,turnSerial:0}}
+let state=freshState('Ozan'),watchdog=null,botTimer=null,sound=true,toastTimer=null;
+function top(s){return s.discardPile[s.discardPile.length-1]}
+function nextIndex(s,steps=1){let i=s.currentTurnIndex;for(let n=0;n<steps;n++)i=(i+s.direction+s.players.length)%s.players.length;return i}
+function canPlay(card,s){return card.color==='wild'||card.color===s.activeColor||card.value===s.activeValue}
+function reshuffle(s){if(s.deck.length)return; if(s.discardPile.length<=1)return;const keep=s.discardPile.pop();s.deck=shuffle(s.discardPile);s.discardPile=[keep]}
+function takeCards(s,player,count){for(let n=0;n<count;n++){reshuffle(s);if(!s.deck.length)break;player.hand.push(s.deck.pop())}}
+function log(msg){const li=document.createElement('li');li.innerHTML='<span class="time">'+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</span> '+msg;$('feed').prepend(li);while($('feed').children.length>24)$('feed').lastChild.remove()}
+function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function colorName(c){return NAMES[c]||c}
+function cardLabel(c){return c.value==='skip'?'⊘':c.value==='reverse'?'⇄':c.value==='draw2'?'+2':c.value==='wild'?'★':c.value==='wild4'?'+4':c.value}
+function colorHex(c){return({red:'#e9443d',yellow:'#edc83e',green:'#2e9d63',blue:'#397bd8',wild:'#34313b'})[c]}
+function reduce(s,a){if(s.phase!=='playing'&&a.type!=='RESTART')return s;let n={...s,players:s.players.map(p=>({...p,hand:[...p.hand]})),deck:[...s.deck],discardPile:[...s.discardPile]};
+const me=n.players[n.currentTurnIndex];
+switch(a.type){
+case 'LOCK': n.turnLock=true;n.isAnimating=true;return n;
+case 'UNLOCK': n.turnLock=false;n.isAnimating=false;return n;
+case 'PLAY_CARD':{if(n.turnLock||n.currentTurnIndex!==0&&a.actor!=='bot'||n.winner)return s;const p=n.players[n.currentTurnIndex],ix=p.hand.findIndex(c=>c.id===a.cardId);if(ix<0)return s;const card=p.hand[ix];if(!canPlay(card,n))return s;if(n.hasDrawnThisTurn&&p.human&&n.drawnCardId!==card.id)return s;p.hand.splice(ix,1);n.discardPile.push(card);n.activeValue=card.value;n.activeColor=card.color==='wild'?(a.color||'red'):card.color;n.hasDrawnThisTurn=false;n.drawnCardId=null;n.pendingWildId=null;n.turnSerial++;
+if(p.hand.length===0){n.winner=p.id;n.phase='finished';n.turnLock=false;n.isAnimating=false;return n}
+if(p.hand.length===1){n.unoPending=p.id;if(!p.human)n.unoPending=null}
+let steps=1;if(card.value==='reverse'){n.direction*=-1;if(n.players.length===2)steps=2}
+if(card.value==='skip')steps=2;
+if(card.value==='draw2'){takeCards(n,n.players[nextIndex(n)],2);steps=2}
+if(card.value==='wild4'){takeCards(n,n.players[nextIndex(n)],4);steps=2}
+n.currentTurnIndex=nextIndex(n,steps);return n}
+case 'DRAW_CARD':{if(n.turnLock||n.currentTurnIndex!==0||n.hasDrawnThisTurn||n.winner)return s;takeCards(n,n.players[0],1);const c=n.players[0].hand[n.players[0].hand.length-1];n.hasDrawnThisTurn=true;n.drawnCardId=c.id;n.turnSerial++;return n}
+case 'PASS':{if(n.turnLock||n.currentTurnIndex!==0||!n.hasDrawnThisTurn)return s;n.hasDrawnThisTurn=false;n.drawnCardId=null;n.currentTurnIndex=nextIndex(n);n.turnSerial++;return n}
+case 'BOT_DRAW':{if(n.turnLock||n.currentTurnIndex!==a.index)return s;takeCards(n,n.players[a.index],1);n.hasDrawnThisTurn=true;n.drawnCardId=n.players[a.index].hand.at(-1)?.id||null;return n}
+case 'BOT_PASS':{if(n.currentTurnIndex!==a.index)return s;n.hasDrawnThisTurn=false;n.drawnCardId=null;n.currentTurnIndex=nextIndex(n);n.turnSerial++;return n}
+case 'UNO_CALL':n.unoPending=null;return n;
+case 'RESTART':return freshState(a.name||'Ozan');
+default:return s}}
+function dispatch(action){const prev=state;state=reduce(state,action);if(state!==prev){render();if(state.phase==='finished')showResult();scheduleTurn()}return state}
+function renderCard(c,klass=''){const el=document.createElement('div');el.className='uno-card '+(c.color==='wild'?'wild':'');el.style.setProperty('--card-color',colorHex(c.color));el.innerHTML='<strong>'+cardLabel(c)+'</strong>';return el}
+function render(){const s=state,me=s.players[0];$('deckCount').textContent=s.deck.length;$('handCount').textContent=me.hand.length;$('humanName').textContent=me.name;$('humanAvatar').textContent=me.name.slice(0,1).toUpperCase();$('activeColor').textContent=colorName(s.activeColor);$('activeColor').className='color-chip '+s.activeColor;$('direction').innerHTML='<span>'+(s.direction===1?'↻':'↺')+'</span> SIRA YÖNÜ';$('turnStatus').textContent=s.winner?'Oyun bitti':s.players[s.currentTurnIndex].name+' oynuyor';$('humanTurn').textContent=s.currentTurnIndex===0?'SENİN SIRAN':'SIRA: '+s.players[s.currentTurnIndex].name;$('humanTurn').classList.toggle('winner-badge',s.currentTurnIndex===0);
+const discard=$('discardPile');discard.replaceChildren(renderCard(top(s)));const bots=$('bots');bots.replaceChildren();s.players.slice(1).forEach((p,i)=>{const el=document.createElement('div');el.className='bot'+(s.currentTurnIndex===i+1?' active':'');el.innerHTML='<div class="bot-avatar">'+['A','E','M'][i]+'</div><div><b>'+p.name+'</b><small>'+p.hand.length+' kart</small></div><i class="turn-dot"></i>';bots.append(el)});
+const hand=$('hand');hand.replaceChildren();me.hand.forEach(c=>{const b=document.createElement('button');const playable=canPlay(c,s)&&(!s.hasDrawnThisTurn||s.drawnCardId===c.id)&&s.currentTurnIndex===0&&!s.turnLock;b.className='hand-card '+(c.color==='wild'?'wild ':'')+(playable?'playable':'');b.style.setProperty('--card-color',colorHex(c.color));b.innerHTML='<strong>'+cardLabel(c)+'</strong>';b.disabled=!playable||s.phase!=='playing';b.setAttribute('aria-label',colorName(c.color)+' '+cardLabel(c));b.addEventListener('click',()=>playHuman(c,b));hand.append(b)});
+$('drawBtn').disabled=s.currentTurnIndex!==0||s.hasDrawnThisTurn||s.turnLock||s.phase!=='playing';$('unoBtn').hidden=me.hand.length!==1||s.unoPending!=='human';$('hint').textContent=s.currentTurnIndex!==0?'Botun hamlesi bekleniyor…':s.hasDrawnThisTurn?'Çektiğin kartı oyna veya pas geç.':'Oynanabilir karta dokun veya kart çek.';$('drawBtn').textContent=s.hasDrawnThisTurn?'Pas Geç':'＋ Kart Çek';
 }
-async function syncResult(r){pending=false;if(r?.state){game=r.state;render()}if(!r?.ok)notice(r?.error||"Hamle gerçekleşmedi.");}
-async function act(event){if(pending)return;pending=true;const r=await request(event);await syncResult(r)}
-async function tapCard(id){if(!game||pending)return;if(!game.isMyTurn){notice("Sıra sende değil.");return}const card=game.hand.find(c=>c.id===id);if(!card){notice("Kart artık elinde değil. Oyun güncelleniyor.");return}if(game.drawn&&game.drawnCardId!==id){notice("Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin.");return}if(!playable(card)){notice("Bu kart masadaki renge veya sembole uymuyor.");return}if(card.color==="wild"||card.value==="+4"){pendingWild=id;$("colorModal").hidden=false;return}await submitCard(id,null)}
-async function submitCard(id,color){if(pending)return;pending=true;$("colorModal").hidden=true;render();const r=await request("playCard",{cardId:id,chosenColor:color});await syncResult(r)}
-$("drawPile").addEventListener("click",()=>act("drawCard"));
-document.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>{if(!pendingWild)return;const id=pendingWild;pendingWild=null;submitCard(id,b.dataset.color)}));
-$("cancelColor").addEventListener("click",()=>{pendingWild=null;$("colorModal").hidden=true});
-async function enter(event,payload){const r=await request(event,payload);if(!r.ok){text("entryMsg",r.error);return}text("entryMsg","");setRoom(r.room)}
-$("create").addEventListener("click",()=>enter("createRoom",{name:playerName(),resumeToken:token}));
-$("join").addEventListener("click",()=>enter("joinRoom",{name:playerName(),code:$("code").value.trim(),resumeToken:token}));
-$("code").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,4));
-$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);notice("Oda kodu kopyalandı.")}catch{notice("Oda kodu: "+room.code)}});
-$("start").addEventListener("click",()=>act("startGame"));
-function exitRoom(){socket.emit("leaveRoom");localStorage.removeItem("ptuno-room");room=null;game=null;pending=false;screen("entry")}
-$("leave").addEventListener("click",exitRoom);$("exit").addEventListener("click",exitRoom);
-$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=$("chatInput"),value=input.value.trim();if(!value)return;const r=await request("chatMessage",{text:value});if(r.ok)input.value="";else notice(r.error)});
-document.querySelectorAll("[data-emoji]").forEach(b=>b.addEventListener("click",()=>socket.emit("sendReaction",{emoji:b.dataset.emoji})));
-function addMessage(m){const li=document.createElement("li"),bold=document.createElement("b"),span=document.createElement("span");bold.textContent=m.name+": ";span.textContent=m.text;li.append(bold,span);$("messages").append(li);while($("messages").children.length>40)$("messages").firstChild.remove();$("messages").scrollTop=$("messages").scrollHeight}
-socket.on("roomUpdate",r=>{if(room&&r.code===room.code&&!game){room=r;renderRoom()}});
-socket.on("gameStarted",()=>screen("game"));
-socket.on("gameState",s=>{game=s;pending=false;render()});
-socket.on("chatMessage",addMessage);socket.on("connect",()=>{if(room)socket.emit("getChatHistory",{},r=>{if(r?.ok){$("messages").replaceChildren();r.messages.forEach(addMessage)}})});socket.on("playerReaction",r=>notice(r.emoji+" "+r.name));socket.on("gameEffect",e=>notice(e.text));
-socket.on("connect",async()=>{const code=localStorage.getItem("ptuno-room");if(!code)return;const r=await request("resumeRoom",{code,resumeToken:token});if(r.ok){room=r.room;if(room.started){screen("game")}else renderRoom()}else{localStorage.removeItem("ptuno-room");screen("entry")}});
-socket.on("connect_error",()=>notice("Sunucuya bağlanılamıyor. Yeniden deneniyor."));
-$("sound").addEventListener("click",()=>{sound=!sound;$("sound").textContent=sound?"♫ Ses Açık":"♪ Ses Kapalı"});
-const saved=localStorage.getItem("ptuno-name");if(saved)$("name").value=saved;$("name").addEventListener("change",()=>localStorage.setItem("ptuno-name",playerName()));
-screen("entry");
+function animateCard(el){if(!el)return;const from=el.getBoundingClientRect(),to=$('discardPile').getBoundingClientRect();const clone=el.cloneNode(true);clone.classList.add('flying');clone.style.left=from.left+'px';clone.style.top=from.top+'px';clone.style.width=from.width+'px';clone.style.height=from.height+'px';clone.style.setProperty('--dx',(to.left-from.left)+'px');clone.style.setProperty('--dy',(to.top-from.top)+'px');document.body.append(clone);requestAnimationFrame(()=>requestAnimationFrame(()=>clone.style.opacity='.2'));setTimeout(()=>clone.remove(),500)}
+function playHuman(c,el){if(state.currentTurnIndex!==0||state.turnLock)return;if(!canPlay(c,state)){el.classList.add('shake');notify('Bu kart şu anda oynanamaz.');return}if(c.color==='wild'){$('colorModal').hidden=false;$('colorModal').dataset.cardId=c.id;return}animateCard(el);dispatch({type:'PLAY_CARD',cardId:c.id,actor:'human'});log('<b>Sen</b> '+colorName(c.color)+' '+cardLabel(c)+' attın.');}
+$('colorModal').querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{const id=$('colorModal').dataset.cardId,color=b.dataset.color;$('colorModal').hidden=true;const c=state.players[0].hand.find(x=>x.id===id);if(!c)return;dispatch({type:'PLAY_CARD',cardId:id,color,actor:'human'});log('<b>Sen</b> joker oynadı, '+colorName(color)+' seçti.')}));$('drawBtn').addEventListener('click',()=>{if(state.hasDrawnThisTurn){dispatch({type:'PASS'});log('<b>Sen</b> pas geçtin.')}else{dispatch({type:'DRAW_CARD'});if(state.drawnCardId){const c=state.players[0].hand.find(x=>x.id===state.drawnCardId);log('<b>Sen</b> desteden kart çektin.');if(!canPlay(c,state)){setTimeout(()=>{if(state.currentTurnIndex===0&&state.hasDrawnThisTurn&&state.drawnCardId===c.id){dispatch({type:'PASS'});notify('Çektiğin kart oynanamadı. Sıra geçti.')}},600)}}}});
+$('unoBtn').addEventListener('click',()=>{dispatch({type:'UNO_CALL'});log('<b>Sen</b> UNO dedi!')});
+function botChoice(p,s){const valid=p.hand.filter(c=>canPlay(c,s));const normal=valid.filter(c=>c.color!=='wild'&&!['skip','reverse','draw2'].includes(c.value));if(normal.length)return normal[0];const action=valid.filter(c=>c.color!=='wild');if(action.length)return action[0];const wilds=valid.filter(c=>c.value==='wild');if(wilds.length)return wilds[0];return valid.find(c=>c.value==='wild4')||null}
+function bestColor(hand){const counts=Object.fromEntries(COLORS.map(c=>[c,hand.filter(x=>x.color===c).length]));return COLORS.sort((a,b)=>counts[b]-counts[a])[0]}
+function scheduleTurn(){clearTimeout(botTimer);if(state.phase!=='playing'||state.turnLock)return;if(state.currentTurnIndex===0){if(state.unoPending==='human')notify('Son kartın! UNO demeyi unutma.');return}const index=state.currentTurnIndex,serial=state.turnSerial;botTimer=setTimeout(()=>{if(state.phase!=='playing'||state.currentTurnIndex!==index||state.turnSerial!==serial||state.turnLock)return;botTurn(index)},800+Math.random()*300)}
+function botTurn(index){const p=state.players[index];let card=botChoice(p,state);if(!card){dispatch({type:'BOT_DRAW',index});const drawn=state.players[index].hand.at(-1);log('<b>'+p.name+'</b> kart çekti.');if(drawn&&canPlay(drawn,state))card=drawn;else{setTimeout(()=>{if(state.currentTurnIndex===index&&state.hasDrawnThisTurn){dispatch({type:'BOT_PASS',index});log('<b>'+p.name+'</b> pas geçti.')}},600);return}}
+if(card){const color=card.color==='wild'?bestColor(p.hand.filter(x=>x.id!==card.id)):undefined;dispatch({type:'PLAY_CARD',cardId:card.id,color,actor:'bot'});log('<b>'+p.name+'</b> '+(card.color==='wild'?'joker oynadı, '+colorName(color)+' seçti.':colorName(card.color)+' '+cardLabel(card)+' attı.'))}}
+function showResult(){const s=state,w=s.players.find(p=>p.id===s.winner);$('winnerTitle').textContent=w?.name+' kazandı!';const scores=s.players.map(p=>({name:p.name,score:p.hand.reduce((v,c)=>v+(Number.isFinite(+c.value)?+c.value:['skip','reverse','draw2'].includes(c.value)?20:50),0),winner:p.id===s.winner})).sort((a,b)=>a.score-b.score);$('scoreSummary').innerHTML=scores.map(x=>'<div class="score-row"><b>'+(x.winner?'🏆 ':'')+x.name+'</b><span>'+x.score+' puan kaldı</span></div>').join('');$('resultModal').hidden=false;log('<b>'+w.name+'</b> oyunu kazandı!')}
+$('restartBtn').addEventListener('click',()=>{$('resultModal').hidden=true;state=freshState($('humanName').textContent);render();log('Yeni oyun başladı.');scheduleTurn()});
+$('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent=sound?'♫ Ses Açık':'♪ Ses Kapalı'});
+function watchdogReset(){clearTimeout(watchdog);watchdog=setTimeout(()=>{if(state.turnLock){dispatch({type:'UNLOCK'});notify('Hamle kilidi yenilendi.');scheduleTurn()}},2500)}
+// State-transition lock is only used around card-flight feedback; watchdog always releases a missed transition.
+function boot(){state=freshState('Ozan');render();log('Oyun başladı. İlk kart '+colorName(state.activeColor)+' '+cardLabel(top(state))+'.');scheduleTurn()}
+boot();
 })();
