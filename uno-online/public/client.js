@@ -361,12 +361,11 @@
     }
     submitCard(card.id, null, element);
   }
-  function animateAcceptedCard(originRect, cardId) {
+  function animateAcceptedCard(originRect, visualCard) {
     const target = $("discardPile");
-    if (!originRect || !target) return;
+    if (!originRect || !target || !visualCard) return;
     const targetRect = target.getBoundingClientRect();
-    const source = [...document.querySelectorAll("#playerHand .playing-card")].find(node => node.dataset.cardId === cardId);
-    const ghost = source?.cloneNode(true) || document.createElement("div");
+    const ghost = visualCard;
     ghost.classList.add("accepted-card-flight");
     ghost.disabled = false;
     Object.assign(ghost.style, {
@@ -388,7 +387,9 @@
   function submitCard(cardId, chosenColor, element) {
     if (cardActionPending || !gameState?.isMyTurn) return;
     cardActionPending = true;
-    const originRect = element?.getBoundingClientRect?.() || pendingWildOriginRect;
+    const sourceCard = element || [...document.querySelectorAll("#playerHand .playing-card")].find(node => node.dataset.cardId === cardId);
+    const visualCard = sourceCard?.cloneNode(true) || null;
+    const originRect = element?.getBoundingClientRect?.() || pendingWildOriginRect || sourceCard?.getBoundingClientRect?.() || null;
     pendingWildOriginRect = null;
     document.querySelectorAll("#playerHand .playing-card").forEach(card => { card.disabled = true; });
     setStatus("Kart hamlesi kontrol ediliyor…");
@@ -399,7 +400,7 @@
         setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
         return;
       }
-      animateAcceptedCard(originRect, cardId);
+      animateAcceptedCard(originRect, visualCard);
       if (result.state) renderGame(result.state);
       else if (gameState) renderGame(gameState);
     });
