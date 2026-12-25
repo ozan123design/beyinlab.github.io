@@ -347,6 +347,12 @@
       if (!pendingWildId) return;
       const id = pendingWildId, color = button.dataset.color;
       pendingWildId = null; $("colorModal").hidden = true;
+      if (id === "__start__") {
+        socket.emit("chooseStartColor", { color }, result => {
+          if (!result?.ok) setStatus(result?.error || "Açılış rengi seçilemedi.");
+        });
+        return;
+      }
       submitCard(id, color, null);
     });
   });
@@ -363,6 +369,10 @@
     if (!state) return;
     gameState = state;
     ensureGameControls(); ensureExtras();
+    if (state.mustChooseStartColor && !pendingWildId) {
+      pendingWildId = "__start__";
+      $("colorModal").hidden = false;
+    }
     $("gameRoomCode").textContent = state.code;
     const me = state.players.find(p => p.id === socket.id);
     $("myPlayerName").textContent = me?.name || playerName() || "Sen";
