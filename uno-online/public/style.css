@@ -822,3 +822,47 @@ body.game-immersive .reaction-bar{margin:4px auto 0!important}
     justify-content:center!important;
   }
 }
+
+
+/* CHAT LAYOUT ONLY: keep the chat in its own row below the card piles, never over cards or controls. */
+.table-board>.chat-panel{
+  position:relative!important;
+  inset:auto!important;
+  float:none!important;
+  transform:none!important;
+  z-index:7!important;
+  align-self:center!important;
+  order:3!important;
+  width:min(260px,72%)!important;
+  height:92px!important;
+  min-height:82px!important;
+  max-height:92px!important;
+  margin:8px auto 4px!important;
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+.table-board>.chat-panel .chat-messages{
+  min-height:0!important;
+  flex:1 1 auto!important;
+  overflow-y:auto!important;
+}
+@media(max-width:760px){
+  .table-board>.chat-panel{
+    width:min(230px,74%)!important;
+    height:78px!important;
+    min-height:72px!important;
+    max-height:78px!important;
+    margin:5px auto 3px!important;
+  }
+}
+@media(max-height:520px) and (orientation:landscape){
+  .table-board>.chat-panel{
+    width:min(220px,40%)!important;
+    height:64px!important;
+    min-height:60px!important;
+    max-height:64px!important;
+    margin:3px auto 2px!important;
+  }
+}
