@@ -327,7 +327,7 @@ function botPlayCard(room, botId, card) {
   io.to(room.code).emit("gameEffect", { kind: "play", text: playerName(room, botId) + " kart attı." });
   if (card.value === "+2" || card.value === "+4") io.to(room.code).emit("gameEffect", { kind: card.value === "+2" ? "plus2" : "plus4", text: card.value + " KARTI! " + playerName(room, botId) + " oynadı." });
   if (hand.length === 1 && before === 2) {
-    game.pendingUno = { playerId: botId, targetId: game.order[nextIndex(game)] };
+    game.pendingUno = { playerId: botId, targetId: null };
     addActivity(game, playerName(room, botId) + " UNO! dedi.", "uno");
     io.to(room.code).emit("gameEffect", { kind: "uno", text: playerName(room, botId) + " UNO!" });
   }
@@ -361,6 +361,7 @@ function botPlayCard(room, botId, card) {
     game.currentIndex = game.order.indexOf(targetId);
     addActivity(game, playerName(room, botId) + " +4 oynadı. İtiraz hakkı açık.", "special");
   } else advance(game, 1);
+  if (hand.length === 1 && game.pendingUno?.playerId === botId) game.pendingUno.targetId = currentPlayerId(game);
   broadcastGame(room);
 }
 
