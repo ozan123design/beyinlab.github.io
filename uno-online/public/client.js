@@ -281,11 +281,15 @@
     pass.textContent = "Sırayı Geç"; pass.hidden = true;
     const restart = document.createElement("button"); restart.id = "restartActionBtn"; restart.className = "game-action restart-action";
     restart.textContent = "Tekrar Oyna"; restart.hidden = true;
+    const challenge = document.createElement("button"); challenge.id = "challengeWild4Btn"; challenge.className = "game-action call-uno-action";
+    challenge.textContent = "+4'E İTİRAZ ET"; challenge.hidden = true;
+    const accept = document.createElement("button"); accept.id = "acceptWild4Btn"; accept.className = "game-action secondary-action";
+    accept.textContent = "+4'Ü KABUL ET"; accept.hidden = true;
     const uno = document.createElement("button"); uno.id = "unoActionBtn"; uno.className = "game-action uno-action";
     uno.textContent = "UNO!"; uno.hidden = true;
     const call = document.createElement("button"); call.id = "callUnoBtn"; call.className = "game-action call-uno-action";
     call.textContent = "UNO DEMEDİ! +2"; call.hidden = true;
-    actions.append(draw, pass, uno, call, restart);
+    actions.append(draw, pass, challenge, accept, uno, call, restart);
     seat.insertBefore(status, seat.querySelector(".hand-area"));
     seat.insertBefore(actions, seat.querySelector(".hand-help"));
     draw.addEventListener("click", () => {
@@ -306,6 +310,12 @@
     }));
     call.addEventListener("click", () => socket.emit("callUno", {}, result => {
       if (!result?.ok) setStatus(result?.error || "UNO cezası verilemedi.");
+    }));
+    challenge.addEventListener("click", () => socket.emit("challengeWild4", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "+4 itirazı yapılamadı.");
+    }));
+    accept.addEventListener("click", () => socket.emit("acceptWild4", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "+4 cezası kabul edilemedi.");
     }));
   }
   function setStatus(message) { if ($("turnStatus")) $("turnStatus").textContent = message; }
@@ -387,9 +397,11 @@
     const activeColor = ({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor;
     const status = state.winnerId
       ? (state.winnerId === socket.id ? "🎉 UNO! Bu eli sen kazandın." : "🏆 " + state.winnerName + " bu eli kazandı.")
-      : state.isMyTurn
-        ? state.canPass ? "Çektiğin kartı oyna veya sıranı geçir." : "Sıra sende! Uyan bir kart oyna ya da kart çek."
-        : (state.players.find(p => p.isCurrent)?.name || "Rakip") + " oynuyor.";
+      : state.canChallenge
+        ? state.pendingWild4From + " +4 oynadı. İtiraz edebilir veya 4 kart çekmeyi kabul edebilirsin."
+        : state.isMyTurn
+          ? state.canPass ? "Çektiğin kartı oyna veya sıranı geçir." : "Sıra sende! Kart oyna ya da istersen kart çek."
+          : (state.players.find(p => p.isCurrent)?.name || "Rakip") + " oynuyor.";
     setStatus(status + "  •  Aktif renk: " + activeColor);
     $("drawActionBtn").hidden = !state.canDraw;
     $("passActionBtn").hidden = !state.canPass;
@@ -397,6 +409,8 @@
     $("restartActionBtn").disabled = !state.canRestart;
     $("unoActionBtn").hidden = !state.unoPendingForMe;
     $("callUnoBtn").hidden = !state.canCallUno;
+    $("challengeWild4Btn").hidden = !state.canChallenge;
+    $("acceptWild4Btn").hidden = !state.canAcceptWild4;
     renderActivity(state.activity);
     if (state.isMyTurn && !lastTurnState) playSound("turn");
     lastTurnState = state.isMyTurn;
