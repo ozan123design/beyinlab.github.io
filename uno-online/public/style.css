@@ -1040,3 +1040,63 @@ body.chat-open .table-board>.chat-panel{
 body.game-immersive .activity-wrap{left:auto!important;right:12px!important}
 @media(max-width:760px){body.game-immersive .activity-wrap{left:auto!important;right:8px!important}}
 @media(max-width:390px){body.game-immersive .activity-wrap{left:auto!important;right:7px!important}}
+
+
+/* +4 DECISION PANEL: keep Accept / Challenge clearly visible in a dedicated
+   fixed position above the player's hand. No gameplay or other layout changes. */
+#penaltyPanel:not([hidden]){
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:clamp(155px,18vh,205px)!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:9999!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  width:max-content!important;
+  max-width:calc(100vw - 24px)!important;
+  padding:12px 14px!important;
+  white-space:normal!important;
+  box-sizing:border-box!important;
+}
+#penaltyPanel:not([hidden]) b{
+  flex:1 0 100%!important;
+  text-align:center!important;
+  font-size:12px!important;
+}
+#penaltyPanel:not([hidden]) button{
+  min-width:112px!important;
+  min-height:46px!important;
+  padding:11px 16px!important;
+  font-size:12px!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  #penaltyPanel:not([hidden]){
+    bottom:calc(env(safe-area-inset-bottom,0px) + 190px)!important;
+    width:min(390px,calc(100vw - 20px))!important;
+    gap:8px!important;
+    padding:10px!important;
+  }
+  #penaltyPanel:not([hidden]) button{
+    flex:1 1 0!important;
+    min-width:0!important;
+    min-height:48px!important;
+    padding:11px 9px!important;
+    font-size:12px!important;
+  }
+}
+@media(max-height:520px) and (orientation:landscape){
+  #penaltyPanel:not([hidden]){
+    bottom:calc(env(safe-area-inset-bottom,0px) + 78px)!important;
+    width:min(420px,calc(100vw - 24px))!important;
+    padding:7px 10px!important;
+    gap:7px!important;
+  }
+  #penaltyPanel:not([hidden]) b{font-size:10px!important}
+  #penaltyPanel:not([hidden]) button{min-height:40px!important;font-size:11px!important}
+}
