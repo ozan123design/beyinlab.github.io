@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=uno-online-v7">
+<link rel="stylesheet" href="/style.css?v=uno-online-v8">
 </head>
 <body>
 <div class="app-shell">
@@ -51,12 +51,13 @@
       <div id="opponents" class="opponents"></div>
       <div class="activity-wrap"><div class="activity-title"><span class="activity-pulse"></span> CANLI OYUN AKIŞI <span class="activity-order">ESKİDEN YENİYE</span></div><div id="activityFeed" class="activity-feed"><span class="activity-empty">Oyuncu hamleleri burada görünecek.</span></div></div>
       <div class="table-board">
-        <div class="board-glow"></div><aside class="chat-panel"><div class="chat-head"><div><span class="chat-icon">✉</span><div><b>Oyun Sohbeti</b><small>Masadaki herkesle konuş</small></div></div><span class="chat-live">CANLI</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Sohbet burada görünecek. İlk mesajı sen gönder!</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesajını yaz…"><button aria-label="Mesaj gönder">➤</button></form></aside>
+        <div class="board-glow"></div>
         <div class="board-topline"><span class="live-pill"><i></i> CANLI OYUN</span><span id="turnDirection" class="direction-pill">↻ SAAT YÖNÜ</span></div>
         <div class="play-piles">
           <button id="drawPile" class="draw-pile" aria-label="Desteden kart çek"><span class="card-back"><b>UNO</b></span><small>ÇEK <strong id="deckCount">108</strong></small></button>
           <div class="discard-area"><small>MASADAKİ KART</small><div id="discardPile" class="discard-slot"></div></div>
         </div>
+        <aside class="chat-panel"><div class="chat-head"><div><span class="chat-icon">✉</span><div><b>Oyun Sohbeti</b><small>Masadaki herkesle konuş</small></div></div><span class="chat-live">CANLI</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Sohbet burada görünecek. İlk mesajı sen gönder!</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesajını yaz…"><button aria-label="Mesaj gönder">➤</button></form></aside>
         <div class="active-color-row"><span>AKTİF RENK</span><b id="activeColor" class="color-chip">—</b></div>
         <div id="turnBanner" class="turn-banner">Oyun hazırlanıyor…</div>
         <div id="penaltyPanel" class="penalty-panel" hidden><b id="penaltyText">+4 CEZASI</b><button id="acceptPenaltyBtn">Kartları çek</button><button id="challengeBtn" class="challenge-btn">İtiraz et</button></div>
@@ -80,6 +81,6 @@
 <div id="resultModal" class="modal" hidden><div class="modal-card result-card"><div class="result-trophy">🏆</div><div class="modal-kicker">EL TAMAMLANDI</div><h2 id="winnerTitle">Kazanan!</h2><p id="winnerSub">Harika oyun!</p><button id="restartBtn" class="primary-btn">Yeniden oyna ↻</button><a href="https://playtroop.github.io/">PlayTroop'a dön</a></div></div>
 <div id="toast" role="status"></div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="/client.js?v=uno-online-v4"></script>
+<script src="/client.js?v=uno-online-v5"></script>
 </body></html>
 <!-- Render auto-deploy sync: latest UNO UI -->
