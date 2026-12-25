@@ -651,12 +651,12 @@ io.on("connection", socket => {
         game.currentIndex = game.order.indexOf(targetId);
         addActivity(game, playerName(room, socket.id) + " son kart olarak +4 oynadı. İtiraz hakkı açık.", "special");
         broadcastGame(room);
-        return reply(callback, { ok: true });
+        return reply(callback, { ok: true, state: publicGameState(room, socket.id) });
       }
       if (card.value === "+2") drawCards(game, game.order[nextIndex(game)], 2);
       finishRound(room, socket.id);
       broadcastGame(room);
-      return reply(callback, { ok: true });
+      return reply(callback, { ok: true, state: publicGameState(room, socket.id) });
     }
 
     const count = game.order.length;
@@ -689,7 +689,7 @@ io.on("connection", socket => {
       addActivity(game, playerName(room, socket.id) + " UNO demeli!", "uno");
     }
     broadcastGame(room);
-    reply(callback, { ok: true });
+    reply(callback, { ok: true, state: publicGameState(room, socket.id) });
   });
 
   socket.on("drawCard", (_payload, callback) => {
@@ -708,7 +708,7 @@ io.on("connection", socket => {
     game.drawnCardId = card.id;
     if (!canPlay(card, game)) advance(game, 1);
     broadcastGame(room);
-    reply(callback, { ok: true, playable: currentPlayerId(game) === socket.id });
+    reply(callback, { ok: true, playable: currentPlayerId(game) === socket.id, state: publicGameState(room, socket.id) });
   });
 
   socket.on("callUno", (_payload, callback) => {
@@ -775,7 +775,7 @@ io.on("connection", socket => {
     addActivity(game, playerName(room, socket.id) + " sırasını geçti.", "normal");
     advance(game, 1);
     broadcastGame(room);
-    reply(callback, { ok: true });
+    reply(callback, { ok: true, state: publicGameState(room, socket.id) });
   });
 
   socket.on("restartGame", (_payload, callback) => {
