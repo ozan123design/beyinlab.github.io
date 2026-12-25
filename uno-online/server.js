@@ -174,7 +174,8 @@ function dealGame(room) {
   const game = {
     deck, discard: [first], hands, order: room.players.map(p => p.id),
     currentIndex: 0, direction: 1,
-    currentColor: first.color === "wild" ? COLORS[randomInt(0, COLORS.length)] : first.color,
+    currentColor: first.color === "wild" ? null : first.color,
+    startWildPending: first.color === "wild",
     turnHasDrawn: false, drawnCardId: null, winnerId: null,
     pendingUno: null, pendingWild4: null,
     activity: [{ id: randomUUID(), text: "Oyun başladı. Her oyuncuya 7 kart dağıtıldı.", type: "system", at: Date.now() }]
@@ -248,6 +249,7 @@ function publicGameState(room, viewerId) {
     canChallenge: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
     canAcceptWild4: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
     pendingWild4From: game.pendingWild4 ? playerName(room, game.pendingWild4.offenderId) : null,
+    mustChooseStartColor: !!game.startWildPending && currentPlayerId === viewerId,
     canRestart: !!game.winnerId && !game.matchWinnerId && (game.winnerId === viewerId || room.hostId === viewerId),
     canCallUno: !!game.pendingUno && game.pendingUno.playerId !== viewerId && game.pendingUno.targetId === viewerId,
     unoPendingForMe: !!game.pendingUno && game.pendingUno.playerId === viewerId,
@@ -667,6 +669,19 @@ io.on("connection", socket => {
     game.pendingUno = null;
     addActivity(game, playerName(room, socket.id) + " UNO! dedi.", "uno");
     io.to(room.code).emit("gameEffect", { kind: "uno", text: "UNO!" });
+    broadcastGame(room);
+    reply(callback, { ok: true });
+  });
+
+  socket.on("chooseStartColor", (payload = {}, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || !game.startWildPending || currentPlayerId(game) !== socket.id)
+      return reply(callback, { ok: false, error: "Açılış rengi şu anda senin tarafından seçilemez." });
+    if (!VALID_COLORS.has(payload.color))
+      return reply(callback, { ok: false, error: "Geçerli bir renk seçmelisin." });
+    game.currentColor = payload.color;
+    game.startWildPending = false;
+    addActivity(game, playerName(room, socket.id) + " açılış rengini seçti.", "special");
     broadcastGame(room);
     reply(callback, { ok: true });
   });
