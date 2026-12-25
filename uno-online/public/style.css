@@ -425,3 +425,45 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
 .player-hand.many-cards .playing-card:focus-visible{
   transform:translateY(-18px) scale(1.08)!important;
 }
+
+
+/* Persistent quick reactions: visible without opening chat, away from the hand/cards */
+.social-panel{
+  position:absolute!important;z-index:35!important;
+  top:52px!important;right:10px!important;bottom:auto!important;left:auto!important;
+  width:auto!important;display:flex!important;align-items:center!important;
+  flex-direction:row!important;gap:7px!important;pointer-events:auto!important;
+}
+.quick-social-row{
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  padding:4px 5px;border:1px solid #ffffff30;border-radius:12px;
+  background:#06251fd9;backdrop-filter:blur(10px);
+  box-shadow:0 4px 14px #001b1670;
+}
+.quick-social-row button{
+  width:27px;height:29px;min-width:27px;padding:0;border:0;
+  border-radius:8px;background:#ffffff0c;font-size:16px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+}
+.quick-social-row button:active{transform:scale(1.16);background:#ffffff30}
+.social-panel .chat-toggle{white-space:nowrap;min-height:35px;padding:0 10px}
+.social-panel .chat-drawer{
+  position:absolute!important;top:42px!important;right:0!important;bottom:auto!important;
+  width:min(280px,calc(100vw - 20px))!important;max-height:40vh;overflow:auto;
+}
+.social-panel .chat-drawer .chat-box{height:145px!important}
+@media(max-width:650px){
+  .social-panel{top:48px!important;right:7px!important;gap:4px!important}
+  .quick-social-row{gap:2px;padding:3px 4px;border-radius:10px}
+  .quick-social-row button{width:24px;height:27px;min-width:24px;font-size:14px}
+  .social-panel .chat-toggle{min-height:33px;padding:0 8px;font-size:9px}
+  .social-panel .chat-drawer{top:39px!important;width:min(260px,calc(100vw - 14px))!important}
+}
+@media(max-width:370px){
+  .quick-social-row button{width:21px;min-width:21px;font-size:13px}
+  .social-panel{right:5px!important;gap:3px!important}
+  .social-panel .chat-toggle{padding:0 6px}
+}
+@media(max-height:700px) and (orientation:landscape){
+  .social-panel{top:45px!important;right:10px!important;bottom:auto!important}
+}
