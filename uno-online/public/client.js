@@ -1,73 +1,553 @@
-(()=>{'use strict';
-const $=id=>document.getElementById(id);
-const socket=io({transports:['websocket','polling'],reconnection:true,reconnectionAttempts:Infinity,reconnectionDelay:700,reconnectionDelayMax:5000});
-const COLORS=['red','yellow','green','blue'];
-const COLOR_NAMES={red:'Kırmızı',yellow:'Sarı',green:'Yeşil',blue:'Mavi',wild:'Joker'};
-const LABELS={skip:'PAS',reverse:'YÖN', '+2':'+2','+4':'+4',wild:'★'};
-let room=null,game=null,playerName='',pendingCardId=null,soundOn=true,audio=null,toastTimer=null,lastWinner=null;
-let resumeToken=localStorage.getItem('ptUnoToken')||'';
-let roomCode=localStorage.getItem('ptUnoRoom')||'';
-function token(){if(crypto.randomUUID)return crypto.randomUUID();return 'pt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
-function setMessage(t,error=false){const e=$('lobbyMessage');if(e){e.textContent=t;e.classList.toggle('error',!!error)}}
-function notify(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
-function beep(freq=480,duration=.07){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.045;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration)}catch{}}
-function emit(name,data){return new Promise(resolve=>{socket.emit(name,data||{},res=>resolve(res||{ok:false,error:'Sunucudan yanıt alınamadı.'}))})}
-function saveSession(){if(room?.code){localStorage.setItem('ptUnoRoom',room.code);localStorage.setItem('ptUnoToken',resumeToken)}}
-function clearSession(){localStorage.removeItem('ptUnoRoom');localStorage.removeItem('ptUnoToken');roomCode='';resumeToken='';room=null;game=null}
-function showScreen(id){['lobbyScreen','roomScreen','gameScreen'].forEach(x=>$(x).hidden=x!==id);if(id!=='gameScreen')document.body.classList.remove('game-immersive')}
-function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function cardLabel(c){return LABELS[c.value]||c.value}
-function cardColor(c){return c.color==='red'?'#f04448':c.color==='blue'?'#3988f4':c.color==='green'?'#20a66c':c.color==='yellow'?'#f3c744':'#282833'}
-function cardNode(c,small=false){const el=document.createElement('div');el.className='uno-card '+(c.color==='wild'?'wild':'');el.style.setProperty('--card-color',cardColor(c));el.innerHTML='<span class="card-corner">'+safeText(cardLabel(c))+'</span><strong>'+safeText(cardLabel(c))+'</strong><span class="card-corner bottom">'+safeText(cardLabel(c))+'</span>';if(small)el.classList.add('small');return el}
-function playerInitial(n){return (String(n||'P').trim()[0]||'P').toLocaleUpperCase('tr-TR')}
-function renderLobby(){if(!room)return;showScreen('roomScreen');$('roomCodeDisplay').textContent=room.code;$('lobbyPlayerCount').textContent=room.players.length+' / 4';const list=$('lobbyPlayers');list.replaceChildren();room.players.forEach((p,i)=>{const el=document.createElement('div');el.className='lobby-player'+(p.isHost?' host':'');el.innerHTML='<span class="lobby-avatar avatar-'+(i%4)+'">'+safeText(playerInitial(p.name))+'</span><span class="lobby-player-name"><b>'+safeText(p.name)+'</b><small>'+(p.isHost?'ODA KURUCUSU':p.isBot?'BOT OYUNCU':'HAZIR')+'</small></span>'+(p.isHost?'<span class="host-crown">♛</span>':'<span class="ready-dot"></span>');list.append(el)});const mine=room.players.find(p=>p.id===socket.id);const host=room.hostId===socket.id;$('startGameBtn').disabled=!host||room.players.length<1;$('startGameBtn').textContent=room.players.length===1?'Botla başlat →':'Oyunu Başlat →';$('roomHint').textContent=host?(room.players.length===1?'Tek başına oynamak için botla başlayabilirsin. Arkadaşların kodla katılabilir.':'Herkes hazırsa oyunu başlat.'):'Oda kurucusunun oyunu başlatması bekleniyor.'}
-function addChat(m){const box=$('chatMessages');if(!box)return;const empty=box.querySelector('.chat-empty');if(empty)empty.remove();const el=document.createElement('div');el.className='chat-message'+(m.senderId===socket.id?' mine':'');el.innerHTML='<div class="chat-meta"><b>'+safeText(m.name)+'</b><time>'+new Date(m.at||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</time></div><p>'+safeText(m.text)+'</p>';box.append(el);while(box.children.length>5)box.firstElementChild.remove();box.scrollTop=box.scrollHeight}
-function renderFeed(items){const box=$('chatMessages');if(!box)return;/* Activity is deliberately separate from chat; room messages stay readable. */}
-function renderGame(s){if(!s)return;game=s;showScreen('gameScreen');$('gameRoomCode').textContent=s.code||room?.code||'----';$('deckCount').textContent=s.deckCount;$('myName').textContent=s.myName||playerName||'Oyuncu';$('myAvatar').textContent=playerInitial(s.myName||playerName);$('myCardCount').textContent=s.hand.length;$('activeColor').textContent=COLOR_NAMES[s.currentColor]||'Joker';$('activeColor').className='color-chip '+s.currentColor;$('turnDirection').textContent=(s.direction===1?'↻':'↺')+(s.direction===1?' SAAT YÖNÜ':' TERS YÖN');
-const discard=$('discardPile');discard.replaceChildren(cardNode(s.discard));const opponents=$('opponents');opponents.replaceChildren();s.players.filter(p=>p.id!==socket.id).forEach((p,i)=>{const el=document.createElement('div');el.className='opponent'+(p.isCurrent?' active':'');el.innerHTML='<div class="op-avatar avatar-'+(i%4)+'">'+safeText(playerInitial(p.name))+'</div><div class="op-info"><b>'+safeText(p.name)+(p.isBot?' <i>BOT</i>':'')+'</b><small>'+p.cardCount+' kart kaldı</small></div><div class="op-count">'+p.cardCount+'</div>'+(p.isCurrent?'<span class="thinking-dot"></span>':'');opponents.append(el)});
-const hand=$('myHand');hand.replaceChildren();s.hand.forEach(c=>{const b=document.createElement('button');const playable=(s.isMyTurn&&(!s.drawn||s.drawnCardId===c.id)&&!s.pending4)&& (c.color==='wild'||c.color===s.currentColor||c.value===s.discard.value);b.className='hand-card'+(playable?' playable':'')+(c.color==='wild'?' wild':'');b.style.setProperty('--card-color',cardColor(c));b.innerHTML='<span>'+safeText(cardLabel(c))+'</span>';b.disabled=!playable||!!s.winnerId;b.setAttribute('aria-label',COLOR_NAMES[c.color]+' '+cardLabel(c));b.addEventListener('click',()=>playCard(c.id,b));hand.append(b)});
-$('myTurnBadge').textContent=s.isMyTurn?'SENİN SIRAN':'SIRA: '+(s.players.find(p=>p.isCurrent)?.name||'Rakip');$('myTurnBadge').classList.toggle('is-active',!!s.isMyTurn);$('turnBanner').textContent=s.winnerName?s.winnerName+' eli kazandı!':s.isMyTurn?'SIRA SENDE — HAMLE YAP':'SIRA '+(s.players.find(p=>p.isCurrent)?.name||'RAKİP')+' OYNUYOR';$('turnBanner').classList.toggle('my-turn',!!s.isMyTurn);
-$('drawPile').disabled=!s.canDraw;$('passBtn').hidden=!s.canPass;$('unoBtn').hidden=!s.canCallUno;$('catchUnoBtn').hidden=!s.canCatchUno;$('gameHint').textContent=s.pending4?'Sana +4 geldi. Kabul et veya itiraz et.':s.canPass?'Çektiğin kartı oynayabilir ya da pas geçebilirsin.':s.isMyTurn?'Oynanabilir kartını seç veya desteden kart çek.':'Rakibinin hamlesi bekleniyor.';
-$('penaltyPanel').hidden=!s.canChallenge;$('penaltyText').textContent=s.pending4?'⚡ '+s.pending4.from+' sana +4 attı!':'CEZA';$('acceptPenaltyBtn').textContent='+4 kabul et';$('challengeBtn').textContent='İtiraz et';
-if(s.winnerId&&lastWinner!==s.winnerId){lastWinner=s.winnerId;$('winnerTitle').textContent=s.winnerName+' kazandı!';$('winnerSub').textContent='Tebrikler! Yeni bir el için hazır mısınız?';$('restartBtn').hidden=!s.canRestart;$('resultModal').hidden=false;beep(720,.22)}else if(!s.winnerId){$('resultModal').hidden=true;lastWinner=null}
-if(s.activity?.length)renderActivity(s.activity);
-}
-function renderActivity(items){const box=$('activityFeed');if(!box)return;box.replaceChildren();const rows=(items||[]).slice(-5);if(!rows.length){box.innerHTML='<span class="activity-empty">Henüz hamle yok.</span>';return}rows.forEach((item,i)=>{const row=document.createElement('div');row.className='activity-item'+(i===rows.length-1?' newest':'');const when=new Date(item.at||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});row.innerHTML='<time>'+when+'</time><span>'+safeText(item.text)+'</span>';box.append(row)})}
-function playCard(id,el){if(!game?.isMyTurn)return;const c=game.hand.find(x=>x.id===id);if(!c)return;if(c.color==='wild'){$('colorModal').hidden=false;pendingCardId=id;return}sendPlay(id,null)}
-async function sendPlay(id,color){const res=await emit('playCard',{cardId:id,chosenColor:color});if(!res.ok){notify(res.error||'Kart oynanamadı.');beep(180,.12)}else{beep(560,.06)}}
-$('colorModal').querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{if(!pendingCardId)return;const id=pendingCardId,color=b.dataset.color;pendingCardId=null;$('colorModal').hidden=true;sendPlay(id,color)}));
-$('createRoomBtn').addEventListener('click',async()=>{if(!socket.connected)return setMessage('Sunucuya bağlanılıyor, biraz bekle.',true);playerName=$('playerName').value.trim()||'Oyuncu';resumeToken=resumeToken||token();const r=await emit('createRoom',{name:playerName,resumeToken});if(!r.ok)return setMessage(r.error,true);room=r.room;roomCode=room.code;saveSession();renderLobby();setMessage('Odan hazır. Kodu arkadaşlarınla paylaş.')});
-$('joinRoomBtn').addEventListener('click',async()=>{if(!socket.connected)return setMessage('Sunucuya bağlanılıyor, biraz bekle.',true);playerName=$('playerName').value.trim()||'Oyuncu';const code=$('roomCodeInput').value.trim();if(!/^\d{4}$/.test(code))return setMessage('4 haneli oda kodunu gir.',true);resumeToken=token();const r=await emit('joinRoom',{code,name:playerName,resumeToken});if(!r.ok)return setMessage(r.error,true);room=r.room;roomCode=room.code;saveSession();renderLobby();setMessage('Odaya katıldın. İyi oyunlar!')});
-function requestNativeFullscreen(){const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen){try{const p=root.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}catch{}}}
-$('startGameBtn').addEventListener('click',async()=>{const r=await emit('startGame',{});if(!r.ok)notify(r.error||'Oyun başlatılamadı.')});
-$('copyCodeBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(room?.code||'');notify('Oda kodu kopyalandı!')}catch{notify('Oda kodu: '+(room?.code||''))}});
-async function leaveRoom(){await emit('leaveRoom',{});clearSession();showScreen('lobbyScreen');setMessage('Odadan ayrıldın. Yeni bir oda kurabilirsin.')}
-$('leaveRoomBtn').addEventListener('click',leaveRoom);$('gameLeaveBtn').addEventListener('click',leaveRoom);
-$('drawPile').addEventListener('click',async()=>{const r=await emit('drawCard',{});if(!r.ok)notify(r.error||'Kart çekilemedi.');else{beep(350);if(r.playable)notify('Çektiğin kart oynanabilir!')}});$('passBtn').addEventListener('click',async()=>{const r=await emit('passTurn',{});if(!r.ok)notify(r.error||'Sıra geçilemedi.')});
-$('unoBtn').addEventListener('click',async()=>{const r=await emit('sayUno',{});if(r.ok){notify('UNO!');beep(780,.16)}else notify(r.error)});
-$('catchUnoBtn').addEventListener('click',async()=>{const r=await emit('callUno',{});if(r.ok){notify('UNO cezası uygulandı! +2');beep(210,.2)}else notify(r.error)});
-$('acceptPenaltyBtn').addEventListener('click',async()=>{const r=await emit('acceptWild4',{});if(!r.ok)notify(r.error)});
-$('challengeBtn').addEventListener('click',async()=>{const r=await emit('challengeWild4',{});if(!r.ok)notify(r.error);else notify('İtirazın değerlendirildi.')});
-$('restartBtn').addEventListener('click',async()=>{const r=await emit('restartGame',{});if(!r.ok)notify(r.error);else{$('resultModal').hidden=true;lastWinner=null}});
-$('chatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('chatInput'),text=input.value.trim();if(!text)return;const r=await emit('chatMessage',{text});if(r.ok)input.value='';else notify(r.error||'Mesaj gönderilemedi.')});
-$('reactionBar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(!socket.connected)return notify('Bağlantı yok; tepki gönderilemedi.');b.classList.add('sent');setTimeout(()=>b.classList.remove('sent'),250);socket.emit('sendReaction',{emoji:b.dataset.emoji},r=>{if(!r?.ok)notify(r?.error||'Tepki gönderilemedi.');})}));
-function toggleGameFullscreen(){const active=document.body.classList.toggle('game-immersive');if(active)requestNativeFullscreen();else if(document.fullscreenElement)document.exitFullscreen?.();$('gameFullscreenBtn').textContent=active?'⛶ Tam ekrandan çık':'⛶ Tam ekran';}
-$('gameFullscreenBtn').addEventListener('click',toggleGameFullscreen);
-$('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)requestNativeFullscreen();else document.exitFullscreen?.()});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('game-immersive');const b=$('gameFullscreenBtn');if(b)b.textContent='⛶ Tam ekran';}});
-$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ Ses açık':'♪ Ses kapalı';if(soundOn)beep()});
-socket.on('connect',async()=>{$('connectionDot').classList.add('online');$('connectionText').textContent='Bağlı';if(roomCode&&resumeToken){const r=await emit('resumeRoom',{code:roomCode,resumeToken});if(r.ok){room=r.room;saveSession();if(room.started){showScreen('gameScreen');socket.emit('getChatHistory',{},h=>{(h?.messages||[]).forEach(addChat)})}else renderLobby();setMessage('Bağlantı yeniden kuruldu.')}else{clearSession();showScreen('lobbyScreen');setMessage('Önceki oda bulunamadı. Yeni oda kurabilir veya kodla katılabilirsin.',true)}}else setMessage('Hazır! Oda oluşturabilir veya arkadaşının koduyla katılabilirsin.')});
-socket.on('disconnect',()=>{$('connectionDot').classList.remove('online');$('connectionText').textContent='Bağlantı kesildi';notify('Bağlantı koptu. Yeniden bağlanılıyor…')});
-socket.on('connect_error',()=>{$('connectionText').textContent='Bağlanıyor…';setMessage('Sunucuya bağlanılamadı. Birazdan yeniden denenecek.',true)});
-socket.on('roomUpdate',r=>{room=r;roomCode=r.code;saveSession();if(!r.started&&$('gameScreen').hidden)renderLobby()});
-socket.on('gameStarted',()=>{showScreen('gameScreen');$('gameRoomCode').textContent=room?.code||roomCode;socket.emit('getChatHistory',{},h=>{const box=$('chatMessages');box.replaceChildren();(h?.messages||[]).forEach(addChat)})});
-socket.on('gameState',renderGame);
-socket.on('chatMessage',addChat);
-socket.on('gameEffect',e=>{if(e?.text)notify(e.text);beep(e?.kind==='win'?740:520,.1)});
-socket.on('playerReaction',r=>{if(!r?.emoji)return;const layer=$('reactionPopups');const bubble=document.createElement('span');bubble.className='reaction-float';bubble.textContent=r.emoji; bubble.setAttribute('aria-label',(r.name||'Oyuncu')+' tepki gönderdi');layer.append(bubble);setTimeout(()=>bubble.remove(),1900);notify((r.name||'Oyuncu')+' '+r.emoji)});
-$('rulesBtn').addEventListener('click',()=>$('rulesModal').hidden=false);$('closeRulesBtn').addEventListener('click',()=>$('rulesModal').hidden=true);$('rulesModal').addEventListener('click',e=>{if(e.target===$('rulesModal'))$('rulesModal').hidden=true});
-$('roomCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
-$('playerName').value=localStorage.getItem('ptUnoName')||'';
-$('playerName').addEventListener('change',()=>localStorage.setItem('ptUnoName',$('playerName').value.trim()));
-if(roomCode&&resumeToken)setMessage('Önceki oyun odana bağlanılıyor…');else setMessage('Sunucuya bağlanılıyor…');
+(() => {
+  const socket = io({ reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, reconnectionDelayMax: 5000, timeout: 20000 });
+  const $ = id => document.getElementById(id);
+  const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
+  const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
+  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null;
+  let audioEnabled = true, audioContext = null, lastTurnState = false;
+  const soundKey = "playtroop-uno-sound";
+  const resumeKey = "playtroop-uno-session";
+  function getResumeToken() {
+    let token = localStorage.getItem("playtroop-uno-resume-token");
+    if (!token) {
+      token = (window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+      localStorage.setItem("playtroop-uno-resume-token", token);
+    }
+    return token;
+  }
+  function saveRoomSession(room) {
+    if (room) localStorage.setItem(resumeKey, JSON.stringify({ code: room.code, name: playerName() || localStorage.getItem("playtroop-uno-name") || "Oyuncu" }));
+  }
+  function clearRoomSession() { localStorage.removeItem(resumeKey); localStorage.removeItem("playtroop-uno-resume-token"); }
+
+  function showMessage(target, message) { if ($(target)) $(target).textContent = message || ""; }
+  function audio() {
+    if (!audioEnabled) return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!audioContext) audioContext = new AudioCtx();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    return audioContext;
+  }
+  function tone(freq, duration = .12, type = "sine", volume = .045, delay = 0) {
+    const ctx = audio(); if (!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + .015);
+    gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay); osc.stop(ctx.currentTime + delay + duration + .03);
+  }
+  function playSound(kind) {
+    if (!audioEnabled) return;
+    if (kind === "draw") { tone(260,.09,"triangle"); tone(190,.08,"triangle",.035,.08); }
+    else if (kind === "play") { tone(520,.07,"sine"); tone(760,.1,"sine",.04,.06); }
+    else if (kind === "turn") { tone(660,.12,"sine"); tone(880,.16,"sine",.04,.12); }
+    else if (kind === "plus2" || kind === "plus4" || kind === "penalty") {
+      tone(180,.22,"sawtooth",.035); tone(125,.28,"triangle",.045,.13);
+    } else if (kind === "uno") {
+      tone(620,.13,"square",.035); tone(830,.2,"square",.035,.14);
+    } else if (kind === "win") {
+      [523,659,784,1046].forEach((f,i)=>tone(f,.25,"triangle",.05,i*.14));
+    }
+  }
+  function ensureExtras() {
+    if (!$("soundToggle")) {
+      const toggle = document.createElement("button");
+      toggle.id = "soundToggle"; toggle.className = "sound-toggle";
+      toggle.type = "button"; toggle.textContent = "♫ Ses açık";
+      document.querySelector(".game-topbar").append(toggle);
+      toggle.addEventListener("click", () => {
+        audioEnabled = !audioEnabled; localStorage.setItem(soundKey, audioEnabled ? "1" : "0");
+        toggle.textContent = audioEnabled ? "♫ Ses açık" : "♪ Ses kapalı";
+        if (audioEnabled) { tone(660,.08); }
+      });
+    }
+    if (!$("activityFeed")) {
+      const feed = document.createElement("aside"); feed.id = "activityFeed"; feed.className = "activity-feed";
+      feed.innerHTML = '<div class="feed-title">CANLI AKIŞ</div><ol></ol>';
+      document.querySelector(".table-stage").append(feed);
+    }
+    if (!$("effectBanner")) {
+      const banner = document.createElement("div"); banner.id = "effectBanner"; banner.className = "effect-banner";
+      banner.setAttribute("aria-live","assertive"); document.querySelector(".table-stage").append(banner);
+    }
+    if (!$("socialPanel")) {
+      const panel = document.createElement("section");
+      panel.id = "socialPanel"; panel.className = "social-panel";
+      panel.innerHTML = '<button type="button" id="chatToggle" class="chat-toggle" aria-expanded="false" aria-controls="chatDrawer"><span aria-hidden="true">▤</span><span>Sohbet</span><i id="chatUnread" hidden></i></button><div id="chatDrawer" class="chat-drawer" hidden><div class="chat-drawer-head"><b>OYUNCU SOHBETİ</b><button type="button" id="chatClose" aria-label="Sohbeti kapat">×</button></div><div class="reaction-row" aria-label="Hızlı tepkiler"><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="👏">👏</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="😮">😮</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="🔥">🔥</button></div><div class="chat-box"><ol id="chatMessages" aria-live="polite"></ol><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesaj yaz..."><button type="submit" aria-label="Gönder">➤</button></form></div></div>';
+      document.querySelector(".table-stage").append(panel);
+      const drawer = $("chatDrawer"), chatToggle = $("chatToggle");
+      const setChatOpen = open => {
+        drawer.hidden = !open; chatToggle.setAttribute("aria-expanded", String(open));
+        chatToggle.classList.toggle("is-open", open);
+        if (open) { $("chatUnread").hidden = true; setTimeout(() => $("chatInput").focus(), 80); }
+      };
+      chatToggle.addEventListener("click", () => setChatOpen(drawer.hidden));
+      $("chatClose").addEventListener("click", () => setChatOpen(false));
+      panel.querySelectorAll("[data-emoji]").forEach(button => button.addEventListener("click", () => {
+        socket.emit("sendReaction", { emoji: button.dataset.emoji });
+      }));
+      $("chatForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const input = $("chatInput"), value = input.value.trim();
+        if (!value) return;
+        socket.emit("chatMessage", { text: value }, result => {
+          if (!result?.ok) setStatus(result?.error || "Mesaj gönderilemedi.");
+        });
+        input.value = ""; input.focus();
+      });
+    }
+    if (!$("fullscreenBtn")) {
+      const full = document.createElement("button");
+      full.id = "fullscreenBtn"; full.className = "fullscreen-btn";
+      full.type = "button"; full.textContent = "⛶ Tam ekran";
+      document.querySelector(".game-topbar").insertBefore(full, $("exitGameBtn"));
+      full.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+          else await document.exitFullscreen?.();
+        } catch { setStatus("Tam ekran bu tarayıcıda desteklenmiyor."); }
+      });
+    }
+    if (!$("connectionBanner")) {
+      const banner = document.createElement("div"); banner.id = "connectionBanner"; banner.className = "connection-banner";
+      banner.setAttribute("role","status"); banner.hidden = true; document.body.append(banner);
+    }
+  }
+  function showEffect(kind, text) {
+    ensureExtras(); const banner = $("effectBanner");
+    banner.textContent = text || "ÖZEL KART!";
+    banner.className = "effect-banner effect-" + kind + " visible";
+    window.clearTimeout(showEffect.timer);
+    showEffect.timer = window.setTimeout(() => banner.classList.remove("visible"), 1650);
+    playSound(kind);
+  }
+  function renderActivity(items) {
+    ensureExtras(); const list = $("activityFeed").querySelector("ol");
+    list.innerHTML = "";
+    (items || []).slice(-6).forEach(item => {
+      const li = document.createElement("li");
+      li.className = "feed-" + (item.type || "normal");
+      li.textContent = item.text;
+      list.append(li);
+    });
+  }
+  function playerName() { return $("playerName").value.trim().slice(0, 16); }
+  function enterLobby(room) {
+    currentRoom = room; saveRoomSession(room); entryScreen.hidden = true; startedScreen.hidden = true;
+    gameScreen.hidden = true; lobbyScreen.hidden = false; renderRoom(room);
+    if (roomSyncTimer) window.clearInterval(roomSyncTimer);
+    // Keep the lobby roster authoritative even if a roomUpdate packet is missed.
+    roomSyncTimer = window.setInterval(() => {
+      if (!currentRoom || !socket.connected) return;
+      socket.timeout(8000).emit("getRoom", {}, (error, result) => {
+        if (error) {
+          showMessage("lobbyMessage", "Sunucu yanıt vermiyor. Bağlantı yeniden deneniyor…");
+          return;
+        }
+        if (!result?.ok) {
+          showMessage("lobbyMessage", result?.error || "Oda bilgisi alınamadı.");
+          return;
+        }
+        if (currentRoom && result.room?.code === currentRoom.code) renderRoom(result.room);
+      });
+    }, 2500);
+  }
+  function renderRoom(room) {
+    if (!room) return;
+    currentRoom = room; isHost = room.hostId === socket.id;
+    $("visibleRoomCode").textContent = room.code;
+    $("playerCount").textContent = room.players.length + "/4";
+    $("playerList").innerHTML = "";
+    room.players.forEach(player => {
+      const item = document.createElement("li");
+      const avatar = document.createElement("span");
+      avatar.className = "player-avatar";
+      avatar.textContent = player.name.charAt(0).toLocaleUpperCase("tr-TR");
+      const name = document.createElement("span");
+      name.className = "player-name"; name.textContent = player.name;
+      item.append(avatar, name);
+      if (player.isBot) {
+        const tag = document.createElement("span"); tag.className = "host-tag bot-tag";
+        tag.textContent = "BOT"; item.append(tag);
+      }
+      if (player.isHost) {
+        const tag = document.createElement("span"); tag.className = "host-tag";
+        tag.textContent = "KURUCU"; item.append(tag);
+      }
+      $("playerList").append(item);
+    });
+    $("startGameBtn").hidden = !isHost;
+    $("startGameBtn").disabled = room.players.length < 1 || room.started;
+    showMessage("lobbyMessage", room.started ? "Oyun başlatıldı." :
+      room.players.length === 1 ? "Tek başına başlatırsan 3 bot eklenir. Arkadaşların katılırsa yalnızca gerçek oyuncular oynar." :
+      room.players.length < 4 ? "Şu anda " + room.players.length + " gerçek oyuncusunuz. Oyun bu oyuncu sayısıyla başlayacak; bot eklenmeyecek. İsterseniz diğer arkadaşlarınızı da bekleyebilirsiniz." :
+      "4 gerçek oyuncu tamamlandı. Oyunu başlatabilirsiniz.");
+  }
+  function handleRoomResult(error, result) {
+    if (error) return showMessage("entryMessage", "Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.");
+    if (!result || !result.ok) return showMessage("entryMessage", result?.error || "İşlem gerçekleştirilemedi.");
+    showMessage("entryMessage", ""); enterLobby(result.room);
+  }
+  function requestRoomAction(eventName, payload) {
+    if (!socket.connected) {
+      showMessage("entryMessage", "UNO sunucusuna bağlanılıyor. Birkaç saniye sonra tekrar dene.");
+      return;
+    }
+    showMessage("entryMessage", "Bağlanıyor…");
+    localStorage.setItem("playtroop-uno-name", playerName());
+    socket.timeout(12000).emit(eventName, { ...payload, resumeToken: getResumeToken() }, handleRoomResult);
+  }
+
+  $("createRoomBtn").addEventListener("click", () => {
+    if (!playerName()) return showMessage("entryMessage", "Önce oyuncu adını yaz.");
+    requestRoomAction("createRoom", { name: playerName() });
+  });
+  $("joinRoomBtn").addEventListener("click", () => {
+    const code = $("roomCode").value.trim();
+    if (!playerName()) return showMessage("entryMessage", "Önce oyuncu adını yaz.");
+    if (!/^\d{4}$/.test(code)) return showMessage("entryMessage", "4 haneli oda kodunu gir.");
+    requestRoomAction("joinRoom", { name: playerName(), code });
+  });
+  $("roomCode").addEventListener("input", event => {
+    event.target.value = event.target.value.replace(/\D/g, "").slice(0, 4);
+  });
+  $("copyCodeBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(currentRoom.code);
+      $("copyCodeBtn").textContent = "Kopyalandı ✓";
+      setTimeout(() => $("copyCodeBtn").textContent = "Kodu Kopyala", 1400);
+    } catch { showMessage("lobbyMessage", "Kod: " + currentRoom.code); }
+  });
+  $("startGameBtn").addEventListener("click", () => socket.emit("startGame", {}, result => {
+    if (!result?.ok) showMessage("lobbyMessage", result?.error || "Oyun başlatılamadı.");
+  }));
+  function leaveRoom() {
+    if (roomSyncTimer) { window.clearInterval(roomSyncTimer); roomSyncTimer = null; }
+    socket.emit("leaveRoom"); currentRoom = null; gameState = null; clearRoomSession();
+    lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
+    entryScreen.hidden = false;
+  }
+  $("leaveRoomBtn").addEventListener("click", () => {
+    leaveRoom(); showMessage("entryMessage", "Odadan ayrıldın.");
+  });
+  $("exitGameBtn").addEventListener("click", () => {
+    leaveRoom(); showMessage("entryMessage", "Oyundan ayrıldın.");
+  });
+
+  function iconSvg(type) {
+    const paths = {
+      skip: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+      reverse: '<path d="M4 8h13l-3-3m6 11H7l3 3"/><path d="M17 5a8 8 0 0 1 3 11M7 19a8 8 0 0 1-3-11"/>',
+      plus2: '<path d="M5 7h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h11"/><path d="M17 15v8m-4-4h8"/>',
+      plus4: '<path d="M12 3 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9Z"/><path d="M12 7v8m-4-4h8"/>',
+      wild: '<path d="M12 3 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9Z"/>'
+    };
+    return '<span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true">' + paths[type] + '</svg></span>';
+  }
+  function cardLabel(card) {
+    return ({ skip: "Engelle", reverse: "Yön Değiştir", "+2": "+2", "+4": "+4", wild: "Renk Jokeri" })[card.value] || card.value;
+  }
+  function cardMarkup(card, index, small = false) {
+    const node = document.createElement(small ? "div" : "button");
+    if (!small) node.type = "button";
+    node.className = "playing-card card-" + card.color + (small ? " sample-discard" : "");
+    node.setAttribute("aria-label", cardLabel(card) + " " + card.color);
+    let center;
+    if (card.value === "skip") center = iconSvg("skip");
+    else if (card.value === "reverse") center = iconSvg("reverse");
+    else if (card.value === "+2") center = iconSvg("plus2");
+    else if (card.value === "+4") center = iconSvg("plus4");
+    else if (card.value === "wild") center = iconSvg("wild");
+    else center = '<span class="card-oval">' + card.value + '</span>';
+    const corner = card.value === "reverse" ? "↻" : card.value === "skip" ? "⊘" : card.value;
+    node.innerHTML = '<span class="corner top">' + corner + '</span>' + center +
+      '<span class="corner bottom">' + corner + '</span>';
+    if (!small) node.addEventListener("click", () => chooseCard(card, node));
+    return node;
+  }
+
+  function ensureGameControls() {
+    if ($("turnStatus")) return;
+    const seat = document.querySelector(".my-seat");
+    const status = document.createElement("div");
+    status.id = "turnStatus"; status.className = "turn-status"; status.setAttribute("role", "status");
+    const actions = document.createElement("div"); actions.className = "game-actions";
+    const draw = document.createElement("button"); draw.id = "drawActionBtn"; draw.className = "game-action";
+    draw.textContent = "Kart Çek";
+    const pass = document.createElement("button"); pass.id = "passActionBtn"; pass.className = "game-action secondary-action";
+    pass.textContent = "Sırayı Geç"; pass.hidden = true;
+    const restart = document.createElement("button"); restart.id = "restartActionBtn"; restart.className = "game-action restart-action";
+    restart.textContent = "Tekrar Oyna"; restart.hidden = true;
+    const challenge = document.createElement("button"); challenge.id = "challengeWild4Btn"; challenge.className = "game-action call-uno-action";
+    challenge.textContent = "+4'E İTİRAZ ET"; challenge.hidden = true;
+    const accept = document.createElement("button"); accept.id = "acceptWild4Btn"; accept.className = "game-action secondary-action";
+    accept.textContent = "+4'Ü KABUL ET"; accept.hidden = true;
+    const uno = document.createElement("button"); uno.id = "unoActionBtn"; uno.className = "game-action uno-action";
+    uno.textContent = "UNO!"; uno.hidden = true;
+    const call = document.createElement("button"); call.id = "callUnoBtn"; call.className = "game-action call-uno-action";
+    call.textContent = "UNO DEMEDİ! +2"; call.hidden = true;
+    actions.append(draw, pass, challenge, accept, uno, call, restart);
+    seat.insertBefore(status, seat.querySelector(".hand-area"));
+    seat.insertBefore(actions, seat.querySelector(".hand-help"));
+    draw.addEventListener("click", () => {
+      playSound("draw");
+      socket.emit("drawCard", {}, result => {
+        if (!result?.ok) setStatus(result?.error || "Kart çekilemedi.");
+        else if (result.playable) setStatus("Çektiğin kartı oynayabilir veya sıranı geçebilirsin.");
+      });
+    });
+    pass.addEventListener("click", () => socket.emit("passTurn", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "Sıra geçirilemedi.");
+    }));
+    restart.addEventListener("click", () => socket.emit("restartGame", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "Yeni el başlatılamadı.");
+    }));
+    uno.addEventListener("click", () => socket.emit("sayUno", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "UNO denemesi başarısız.");
+    }));
+    call.addEventListener("click", () => socket.emit("callUno", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "UNO cezası verilemedi.");
+    }));
+    challenge.addEventListener("click", () => socket.emit("challengeWild4", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "+4 itirazı yapılamadı.");
+    }));
+    accept.addEventListener("click", () => socket.emit("acceptWild4", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "+4 cezası kabul edilemedi.");
+    }));
+  }
+  function setStatus(message) { if ($("turnStatus")) $("turnStatus").textContent = message; }
+  function chooseCard(card, element) {
+    if (!gameState?.isMyTurn) return;
+    if (card.color === "wild") {
+      pendingWildId = card.id; $("colorModal").hidden = false; return;
+    }
+    submitCard(card.id, null, element);
+  }
+  function submitCard(cardId, chosenColor, element) {
+    if (element) {
+      const target = $("discardPile").getBoundingClientRect();
+      const source = element.getBoundingClientRect();
+      element.style.setProperty("--fly-x", (target.left + target.width / 2 - source.left - source.width / 2) + "px");
+      element.style.setProperty("--fly-y", (target.top + target.height / 2 - source.top - source.height / 2) + "px");
+      element.style.setProperty("--fly-r", (Math.random() * 20 - 10) + "deg");
+      element.classList.add("is-playing");
+    }
+    socket.emit("playCard", { cardId, chosenColor }, result => {
+      if (!result?.ok) {
+        if (element) element.classList.remove("is-playing");
+        setStatus(result?.error || "Kart oynanamadı.");
+      }
+    });
+  }
+  document.querySelectorAll(".color-choice").forEach(button => {
+    button.addEventListener("click", () => {
+      if (!pendingWildId) return;
+      const id = pendingWildId, color = button.dataset.color;
+      pendingWildId = null; $("colorModal").hidden = true;
+      if (id === "__start__") {
+        socket.emit("chooseStartColor", { color }, result => {
+          if (!result?.ok) setStatus(result?.error || "Açılış rengi seçilemedi.");
+        });
+        return;
+      }
+      submitCard(id, color, null);
+    });
+  });
+  $("closeColorModal").addEventListener("click", () => {
+    pendingWildId = null; $("colorModal").hidden = true;
+  });
+  $("colorModal").addEventListener("click", event => {
+    if (event.target === $("colorModal")) {
+      pendingWildId = null; $("colorModal").hidden = true;
+    }
+  });
+
+  function renderGame(state) {
+    if (!state) return;
+    gameState = state;
+    ensureGameControls(); ensureExtras();
+    if (state.mustChooseStartColor && !pendingWildId) {
+      pendingWildId = "__start__";
+      $("colorModal").hidden = false;
+    }
+    $("gameRoomCode").textContent = state.code;
+    const me = state.players.find(p => p.id === socket.id);
+    $("myPlayerName").textContent = me?.name || playerName() || "Sen";
+    $("myAvatar").textContent = $("myPlayerName").textContent.charAt(0).toLocaleUpperCase("tr-TR");
+    $("handCount").textContent = state.hand.length;
+    const myMeta = document.querySelector(".my-player span");
+    if (myMeta) myMeta.textContent = "Elin: " + state.hand.length + " • " + (state.myScore || 0) + " puan";
+    $("playerHand").innerHTML = "";
+    state.hand.forEach((card, index) => {
+      const node = cardMarkup(card, index);
+      const playable = state.isMyTurn && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId);
+      node.disabled = !playable;
+      node.classList.toggle("card-unplayable", !playable);
+      $("playerHand").append(node);
+    });
+    const pile = $("discardPile"); pile.innerHTML = "";
+    pile.append(cardMarkup(state.discard, 0, true));
+    $("drawPile").querySelector(".deck-count").textContent = state.deckCount + " KART";
+    $("drawPile").disabled = !state.canDraw;
+    $("drawPile").style.opacity = state.canDraw ? "1" : ".55";
+
+    const opponents = state.players.filter(p => p.id !== socket.id);
+    const positions = ["top", "left", "right"];
+    const boxes = [...document.querySelectorAll(".opponent")];
+    boxes.forEach((box, i) => {
+      const p = opponents[i];
+      box.hidden = !p;
+      if (!p) return;
+      box.querySelector(".op-info b").textContent = p.name + (p.isBot ? " 🤖" : "");
+      box.querySelector(".op-info span").textContent = p.cardCount + " kart • " + (p.score || 0) + " puan";
+      box.querySelector(".op-avatar").textContent = p.name.charAt(0).toLocaleUpperCase("tr-TR");
+      box.classList.toggle("active-turn", p.isCurrent);
+    });
+    const activeColor = ({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor;
+    const status = state.winnerId
+      ? (state.matchWinnerId
+          ? (state.matchWinnerId === socket.id ? "🏆 Tebrikler! Maçı 500 puanla kazandın." : "🏆 " + state.matchWinnerName + " maçı 500 puanla kazandı.")
+          : (state.winnerId === socket.id ? "🎉 Bu eli sen kazandın!" : "🏆 " + state.winnerName + " bu eli kazandı."))
+      : state.canChallenge
+        ? state.pendingWild4From + " +4 oynadı. İtiraz edebilir veya 4 kart çekmeyi kabul edebilirsin."
+        : state.isMyTurn
+          ? state.canPass ? "Çektiğin kartı oyna veya sıranı geçir." : "Sıra sende! Kart oyna ya da istersen kart çek."
+          : (state.players.find(p => p.isCurrent)?.name || "Rakip") + " oynuyor.";
+    setStatus(status + "  •  Aktif renk: " + activeColor);
+    $("drawActionBtn").hidden = !state.canDraw;
+    $("passActionBtn").hidden = !state.canPass;
+    $("restartActionBtn").hidden = !state.winnerId;
+    $("restartActionBtn").disabled = !state.canRestart;
+    $("unoActionBtn").hidden = !state.unoPendingForMe;
+    $("callUnoBtn").hidden = !state.canCallUno;
+    $("challengeWild4Btn").hidden = !state.canChallenge;
+    $("acceptWild4Btn").hidden = !state.canAcceptWild4;
+    renderActivity(state.activity);
+    if (state.isMyTurn && !lastTurnState) playSound("turn");
+    lastTurnState = state.isMyTurn;
+    $("drawPile").disabled = !state.canDraw;
+    $("drawPile").setAttribute("aria-label", state.canDraw ? "Desteden kart çek" : "Şu anda kart çekemezsin");
+    document.querySelector(".table-label").innerHTML = 'OYUN MASASI <span>•</span> CANLI OYUN';
+    document.querySelector(".demo-note").textContent = "Sıra yönü: " + (state.direction === 1 ? "Saat yönü" : "Saat yönünün tersi") + " • Deste: " + state.deckCount;
+    document.querySelector(".hand-help").textContent = state.isMyTurn
+      ? "Kartı seçerek oyna • Uymuyorsa desteden kart çek"
+      : "Rakibin hamlesi bekleniyor";
+  }
+
+  $("drawPile").addEventListener("click", () => {
+    playSound("draw");
+    socket.emit("drawCard", {}, result => {
+      if (!result?.ok) setStatus(result?.error || "Kart çekilemedi.");
+      else if (result.playable) setStatus("Çektiğin kartı oynayabilir veya sıranı geçebilirsin.");
+    });
+  });
+  socket.on("roomUpdate", room => {
+    if (currentRoom && room.code === currentRoom.code) renderRoom(room);
+  });
+  socket.on("gameStarted", () => {
+    lobbyScreen.hidden = true; entryScreen.hidden = true; startedScreen.hidden = true;
+    gameScreen.hidden = false;
+  });
+  socket.on("gameState", renderGame);
+  socket.on("chatMessage", message => {
+    ensureExtras();
+    const list = $("chatMessages");
+    const item = document.createElement("li");
+    const name = document.createElement("b"); name.textContent = message.name + ": ";
+    const body = document.createElement("span"); body.textContent = message.text;
+    item.append(name, body); list.append(item);
+    while (list.children.length > 35) list.firstElementChild.remove();
+    list.scrollTop = list.scrollHeight;
+  });
+  socket.on("playerReaction", reaction => {
+    ensureExtras();
+    const toast = document.createElement("div");
+    toast.className = "reaction-toast";
+    toast.textContent = reaction.emoji + "  " + reaction.name;
+    document.querySelector(".table-stage").append(toast);
+    window.setTimeout(() => toast.remove(), 1800);
+  });
+  socket.on("gameEffect", effect => {
+    if (effect.kind === "play") playSound("play");
+    else showEffect(effect.kind, effect.text);
+  });
+  let resumeInFlight = false;
+  socket.on("connect", () => {
+    ensureExtras();
+    const banner = $("connectionBanner");
+    if (socket.recovered) {
+      banner.textContent = "Bağlantı yeniden kuruldu; oyun oturumu korundu.";
+      banner.hidden = false;
+      window.setTimeout(() => { if (banner.textContent.includes("oturumu korundu")) banner.hidden = true; }, 1800);
+      showMessage("entryMessage", "");
+      return;
+    }
+
+    // Socket.IO recovery is not guaranteed after a mobile network switch or a
+    // reconnect outside the recovery window. Always reclaim the seat by token,
+    // even when currentRoom still contains stale client-side data.
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(resumeKey) || "null"); } catch { saved = null; }
+    const token = localStorage.getItem("playtroop-uno-resume-token");
+    const savedCode = currentRoom?.code || saved?.code;
+    if (savedCode && token && !resumeInFlight) {
+      resumeInFlight = true;
+      const nameInput = $("playerName");
+      if (nameInput && !nameInput.value) nameInput.value = saved?.name || localStorage.getItem("playtroop-uno-name") || "";
+      banner.textContent = "Bağlantı kuruldu. Oyun odan geri yükleniyor…";
+      banner.hidden = false;
+      socket.timeout(15000).emit("resumeRoom", { resumeToken: token }, (error, result) => {
+        resumeInFlight = false;
+        if (error || !result?.ok) {
+          // Do not pretend the old room is still active. Keep its code visible
+          // so the player can retry joining if the server still has that room.
+          currentRoom = null; gameState = null;
+          if ($("roomCode")) $("roomCode").value = savedCode;
+          lobbyScreen.hidden = true; startedScreen.hidden = true; gameScreen.hidden = true;
+          entryScreen.hidden = false;
+          banner.textContent = result?.error || "Bağlantı kuruldu ancak oda bilgisi sunucuda bulunamadı. Oda koduyla yeniden katılmayı dene.";
+          banner.hidden = false;
+          return;
+        }
+        enterLobby(result.room);
+        if (result.room.started) {
+          lobbyScreen.hidden = true; entryScreen.hidden = true;
+          startedScreen.hidden = true; gameScreen.hidden = false;
+        }
+        banner.textContent = "Oda bağlantısı geri yüklendi.";
+        banner.hidden = false;
+        window.setTimeout(() => { if (banner.textContent === "Oda bağlantısı geri yüklendi.") banner.hidden = true; }, 2200);
+      });
+    } else if (!savedCode) {
+      banner.hidden = true;
+    }
+    showMessage("entryMessage", "");
+  });
+  socket.on("connectionNotice", () => {
+    $("connectionBanner").textContent = "Yeniden bağlandın. Oyuna devam edebilirsin.";
+    $("connectionBanner").hidden = false;
+    window.setTimeout(() => $("connectionBanner").hidden = true, 2200);
+  });
+  socket.on("connect_error", () => {
+    ensureExtras();
+    $("connectionBanner").textContent = "Sunucuya bağlanılamıyor. Yeniden bağlanmayı deniyoruz…";
+    $("connectionBanner").hidden = false;
+  });
+  socket.on("disconnect", reason => {
+    if (currentRoom) {
+      ensureExtras();
+      $("connectionBanner").textContent = "Bağlantı kesildi. Oyun koltuğun 90 saniye korunacak; yeniden bağlanılıyor…";
+      $("connectionBanner").hidden = false;
+    }
+  });
+  socket.io.on("reconnect_failed", () => {
+    if ($("connectionBanner")) $("connectionBanner").textContent = "Bağlantı kurulamadı. Sayfayı yenileyip tekrar dene.";
+  });
+  const savedName = localStorage.getItem("playtroop-uno-name");
+  if (savedName && $("playerName")) $("playerName").value = savedName;
+  audioEnabled = localStorage.getItem(soundKey) !== "0";
+  window.addEventListener("pointerdown", () => { if (audioEnabled) audio(); }, { once: true });
 })();
