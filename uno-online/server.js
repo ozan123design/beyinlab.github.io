@@ -790,7 +790,7 @@ io.on("connection", socket => {
   socket.on("chatMessage", (payload = {}, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code);
     if (!room?.game) return reply(callback, { ok: false, error: "Sohbet yalnızca oyun sırasında açık." });
-    const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 120);
+    const message = String(payload.text || "").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
     if (!message) return reply(callback, { ok: false, error: "Mesaj boş olamaz." });
     if (!Array.isArray(room.chatMessages)) room.chatMessages = [];
     const entry = { senderId: socket.id, name: playerName(room, socket.id), text: message, at: Date.now() };
