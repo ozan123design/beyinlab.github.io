@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=uno-online-v4">
+<link rel="stylesheet" href="/style.css?v=uno-online-v5">
 </head>
 <body>
 <div class="app-shell">
@@ -45,11 +45,11 @@
 </section>
 
 <section id="gameScreen" class="game-screen" hidden>
-  <div class="game-heading"><div><div class="eyebrow">PLAYTROOP ARENA / CANLI MAÇ</div><h2>UNO <span>DUEL</span></h2></div><div class="game-heading-right"><div class="room-mini">ODA <b id="gameRoomCode">----</b></div><button id="gameLeaveBtn" class="quiet-btn">Odadan çık</button></div></div>
+  <div class="game-heading"><div><div class="eyebrow">PLAYTROOP ARENA / CANLI MAÇ</div><h2>UNO <span>DUEL</span></h2></div><div class="game-heading-right"><div class="room-mini">ODA <b id="gameRoomCode">----</b></div><button id="rulesBtn" class="quiet-btn">Kurallar</button><button id="gameLeaveBtn" class="quiet-btn">Odadan çık</button></div></div>
   <div class="game-layout">
     <section class="arena-column">
       <div id="opponents" class="opponents"></div>
-      <div class="activity-wrap"><div class="activity-title"><span class="activity-pulse"></span> CANLI OYUN AKIŞI</div><div id="activityFeed" class="activity-feed"><span class="activity-empty">Oyuncu hamleleri burada görünecek.</span></div></div>
+      <div class="activity-wrap"><div class="activity-title"><span class="activity-pulse"></span> CANLI OYUN AKIŞI <span class="activity-order">ESKİDEN YENİYE</span></div><div id="activityFeed" class="activity-feed"><span class="activity-empty">Oyuncu hamleleri burada görünecek.</span></div><aside class="chat-panel"><div class="chat-head"><div><span class="chat-icon">✉</span><div><b>Oyun Sohbeti</b><small>Masadaki herkesle konuş</small></div></div><span class="chat-live">CANLI</span></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Sohbet burada görünecek. İlk mesajı sen gönder!</div></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesajını yaz…"><button aria-label="Mesaj gönder">➤</button></form></aside></div>
       <div class="table-board">
         <div class="board-glow"></div>
         <div class="board-topline"><span class="live-pill"><i></i> CANLI OYUN</span><span id="turnDirection" class="direction-pill">↻ SAAT YÖNÜ</span></div>
@@ -69,17 +69,13 @@
       </div>
       <div id="reactionBar" class="reaction-bar"><span>TEPKİ VER</span><button data-emoji="👍">👍</button><button data-emoji="😂">😂</button><button data-emoji="👏">👏</button><button data-emoji="😎">😎</button><button data-emoji="🔥">🔥</button><button data-emoji="😮">😮</button><button data-emoji="😭">😭</button></div>
     </section>
-    <aside class="chat-panel">
-      <div class="chat-head"><div><span class="chat-icon">✉</span><div><b>Oyun Sohbeti</b><small>Masadaki herkesle konuş</small></div></div><span class="chat-live">CANLI</span></div>
-      <div id="chatMessages" class="chat-messages"><div class="chat-empty">Sohbet burada görünecek. İlk mesajı sen gönder!</div></div>
-      <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesajını yaz…"><button aria-label="Mesaj gönder">➤</button></form>
-    </aside>
   </div>
 </section>
 </main>
 <footer><span>© 2026 PLAYTROOP</span><span>İyi oyunlar, bol şans.</span></footer>
 </div>
 
+<div id="rulesModal" class="modal" hidden><div class="modal-card rules-card"><div class="modal-kicker">PLAYTROOP UNO / KLASİK KURALLAR</div><h2>UNO oynanış kitapçığı</h2><div class="rules-content"><h3>Oyunun amacı</h3><p>Elindeki kartları ilk bitiren oyuncu eli kazanır. Oyun başında herkese 7 kart dağıtılır.</p><h3>Sıra sende olduğunda</h3><ul><li>Masadaki son kartla aynı renkten, sayıdan veya sembolden bir kart atabilirsin. Joker her zaman oynanabilir.</li><li>Uygun kartın yoksa desteden 1 kart çek. Çektiğin kart uygunsa aynı turda oynayabilirsin; değilse sıra geçer.</li><li>Elinde oynanabilir kart olsa bile kart çekmeyi seçebilirsin. Çektikten sonra yalnızca o kartı oynayabilirsin.</li></ul><h3>Özel kartlar</h3><ul><li><b>+2:</b> Sonraki oyuncu 2 kart çeker ve turunu kaybeder.</li><li><b>Pas:</b> Sonraki oyuncunun turu atlanır.</li><li><b>Ters:</b> Oyun yönü değişir. İki kişilik oyunda oynayan oyuncu tekrar oynar.</li><li><b>Joker:</b> İstediğin rengi seçersin.</li><li><b>Joker +4:</b> Yalnızca elinde masadaki aktif renkten kart yoksa oynanır. Sonraki oyuncu 4 kart çekip turunu kaybedebilir veya itiraz edebilir. İtiraz başarılıysa kartı atan 4 kart çeker; değilse itiraz eden 6 kart çeker.</li></ul><h3>UNO demeyi unutma</h3><p>Elinde 1 kart kaldığında UNO demelisin. Sıradaki oyuncu hamlesine başlamadan yakalanırsan 2 kart ceza çekersin.</p><h3>Önemli</h3><p>+2 ve +4 cezaları üst üste biriktirilmez. Bir elde bir oyuncu son kartını oynadığında el biter.</p></div><button id="closeRulesBtn" class="primary-btn">Oyuna dön</button></div></div>
 <div id="colorModal" class="modal" hidden><div class="modal-card"><div class="modal-kicker">JOKER KARTI</div><h2>Hangi renk devam etsin?</h2><p>Masadaki aktif rengi sen belirle.</p><div class="color-options"><button data-color="red" class="red" aria-label="Kırmızı"></button><button data-color="yellow" class="yellow" aria-label="Sarı"></button><button data-color="green" class="green" aria-label="Yeşil"></button><button data-color="blue" class="blue" aria-label="Mavi"></button></div></div></div>
 <div id="resultModal" class="modal" hidden><div class="modal-card result-card"><div class="result-trophy">🏆</div><div class="modal-kicker">EL TAMAMLANDI</div><h2 id="winnerTitle">Kazanan!</h2><p id="winnerSub">Harika oyun!</p><button id="restartBtn" class="primary-btn">Yeniden oyna ↻</button><a href="https://playtroop.github.io/">PlayTroop'a dön</a></div></div>
 <div id="toast" role="status"></div>
