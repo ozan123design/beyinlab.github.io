@@ -1029,3 +1029,8 @@ body.chat-open .table-board>.chat-panel{
  .game-heading-right .activity-order{display:none}
  .game-heading-right .activity-item{font-size:6px;padding:3px 4px}
 }
+
+
+/* LIVE ACTIVITY POSITION ONLY: pin the existing feed to the right edge of the game heading. */
+.game-heading-right>.activity-wrap{align-self:flex-end!important;margin-left:auto!important;margin-right:0!important;justify-self:end!important}
+@media(max-width:760px){.game-heading-right>.activity-wrap{align-self:flex-end!important;margin-left:auto!important;margin-right:0!important}}
