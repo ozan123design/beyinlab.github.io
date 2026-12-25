@@ -395,6 +395,7 @@
       pendingWildId = "__start__";
       $("colorModal").hidden = false;
     }
+    $("closeColorModal").hidden = !!state.mustChooseStartColor;
     $("gameRoomCode").textContent = state.code;
     const me = state.players.find(p => p.id === socket.id);
     $("myPlayerName").textContent = me?.name || playerName() || "Sen";
@@ -442,13 +443,16 @@
     myPlayerSeat.classList.toggle("active-turn", !!state.isMyTurn && !state.winnerId);
     const myTurnLabel = document.querySelector(".your-turn");
     myTurnLabel.textContent = state.winnerId ? "EL BİTTİ" : state.isMyTurn ? "SIRA SENDE" : "BEKLENİYOR";
-    const activeColor = ({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor;
+    const activeColor = state.startWildPending ? "Renk seçiliyor" :
+      (({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor || "—");
     const status = state.winnerId
       ? (state.matchWinnerId
           ? (state.matchWinnerId === socket.id ? "🏆 Tebrikler! Maçı 500 puanla kazandın." : "🏆 " + state.matchWinnerName + " maçı 500 puanla kazandı.")
           : (state.winnerId === socket.id ? "🎉 Bu eli sen kazandın!" : "🏆 " + state.winnerName + " bu eli kazandı."))
-      : state.canChallenge
-        ? state.pendingWild4From + " +4 oynadı. İtiraz edebilir veya 4 kart çekmeyi kabul edebilirsin."
+      : state.startWildPending
+        ? "Açılış Jokeri: ilk oyuncu renk seçiyor."
+        : state.canChallenge
+          ? state.pendingWild4From + " +4 oynadı. İtiraz edebilir veya 4 kart çekmeyi kabul edebilirsin."
         : state.isMyTurn
           ? state.canPass ? "Çektiğin kartı oyna veya sıranı geçir." : "Sıra sende! Kart oyna ya da istersen kart çek."
           : (state.players.find(p => p.isCurrent)?.name || "Rakip") + " oynuyor.";
