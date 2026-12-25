@@ -87,7 +87,9 @@
       chatToggle.addEventListener("click", () => setChatOpen(drawer.hidden));
       $("chatClose").addEventListener("click", () => setChatOpen(false));
       panel.querySelectorAll("[data-emoji]").forEach(button => button.addEventListener("click", () => {
-        socket.emit("sendReaction", { emoji: button.dataset.emoji });
+        socket.emit("sendReaction", { emoji: button.dataset.emoji }, result => {
+          if (!result?.ok) setStatus(result?.error || "Tepki gönderilemedi.");
+        });
       }));
       $("chatForm").addEventListener("submit", event => {
         event.preventDefault();
@@ -357,10 +359,12 @@
     });
   });
   $("closeColorModal").addEventListener("click", () => {
+    // The opening Wild has no card to tap again; its color choice is mandatory.
+    if (pendingWildId === "__start__") return;
     pendingWildId = null; $("colorModal").hidden = true;
   });
   $("colorModal").addEventListener("click", event => {
-    if (event.target === $("colorModal")) {
+    if (event.target === $("colorModal") && pendingWildId !== "__start__") {
       pendingWildId = null; $("colorModal").hidden = true;
     }
   });
@@ -402,7 +406,7 @@
     $("playerHand").innerHTML = "";
     state.hand.forEach((card, index) => {
       const node = cardMarkup(card, index);
-      const playable = state.isMyTurn && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId);
+      const playable = state.isMyTurn && !state.mustChooseStartColor && !state.pendingWild4From && (!state.drawnCardId || card.id === state.drawnCardId);
       node.disabled = !playable;
       node.classList.toggle("card-unplayable", !playable);
       $("playerHand").append(node);
@@ -424,7 +428,20 @@
       box.querySelector(".op-info span").textContent = p.cardCount + " kart • " + (p.score || 0) + " puan";
       box.querySelector(".op-avatar").textContent = p.name.charAt(0).toLocaleUpperCase("tr-TR");
       box.classList.toggle("active-turn", p.isCurrent);
+      let turnBadge = box.querySelector(".turn-indicator");
+      if (!turnBadge) {
+        turnBadge = document.createElement("small");
+        turnBadge.className = "turn-indicator";
+        turnBadge.setAttribute("aria-live", "polite");
+        box.querySelector(".op-info").append(turnBadge);
+      }
+      turnBadge.textContent = p.isCurrent ? "SIRA ONDA" : "";
+      turnBadge.hidden = !p.isCurrent;
     });
+    const myPlayerSeat = document.querySelector(".my-player");
+    myPlayerSeat.classList.toggle("active-turn", !!state.isMyTurn && !state.winnerId);
+    const myTurnLabel = document.querySelector(".your-turn");
+    myTurnLabel.textContent = state.winnerId ? "EL BİTTİ" : state.isMyTurn ? "SIRA SENDE" : "BEKLENİYOR";
     const activeColor = ({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor;
     const status = state.winnerId
       ? (state.matchWinnerId
