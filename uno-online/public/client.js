@@ -79,13 +79,13 @@
       panel.innerHTML = '<button type="button" id="chatToggle" class="chat-toggle" aria-expanded="false" aria-controls="chatDrawer"><span aria-hidden="true">▤</span><span>Sohbet</span><i id="chatUnread" hidden></i></button><div id="chatDrawer" class="chat-drawer" hidden><div class="chat-drawer-head"><b>OYUNCU SOHBETİ</b><button type="button" id="chatClose" aria-label="Sohbeti kapat">×</button></div><div class="reaction-row" aria-label="Hızlı tepkiler"><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="👏">👏</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="😮">😮</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="🔥">🔥</button></div><div class="chat-box"><ol id="chatMessages" aria-live="polite"></ol><form id="chatForm"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Mesaj yaz..."><button type="submit" aria-label="Gönder">➤</button></form></div></div>';
       document.querySelector(".table-stage").append(panel);
       const drawer = $("chatDrawer"), chatToggle = $("chatToggle");
-      const setChatOpen = open => {
-        drawer.hidden = !open; chatToggle.setAttribute("aria-expanded", String(open));
-        chatToggle.classList.toggle("is-open", open);
-        if (open) { $("chatUnread").hidden = true; setTimeout(() => $("chatInput").focus(), 80); }
+      const setChatOpen = () => {
+        drawer.hidden = false; chatToggle.setAttribute("aria-expanded", "true");
+        chatToggle.classList.add("is-open"); $("chatUnread").hidden = true;
       };
-      chatToggle.addEventListener("click", () => setChatOpen(drawer.hidden));
-      $("chatClose").addEventListener("click", () => setChatOpen(false));
+      setChatOpen();
+      chatToggle.addEventListener("click", () => { setChatOpen(); $("chatInput").focus(); });
+      $("chatClose").hidden = true;
       panel.querySelectorAll("[data-emoji]").forEach(button => button.addEventListener("click", () => {
         socket.emit("sendReaction", { emoji: button.dataset.emoji });
       }));
