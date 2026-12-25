@@ -32,7 +32,7 @@ $('penaltyPanel').hidden=!s.canChallenge;$('penaltyText').textContent=s.pending4
 if(s.winnerId&&lastWinner!==s.winnerId){lastWinner=s.winnerId;$('winnerTitle').textContent=s.winnerName+' kazandı!';$('winnerSub').textContent='Tebrikler! Yeni bir el için hazır mısınız?';$('restartBtn').hidden=!s.canRestart;$('resultModal').hidden=false;beep(720,.22)}else if(!s.winnerId){$('resultModal').hidden=true;lastWinner=null}
 if(s.activity?.length)renderActivity(s.activity);
 }
-function renderActivity(items){/* server activity is reflected as small toast only when the last entry changes */}
+function renderActivity(items){const box=$('activityFeed');if(!box)return;box.replaceChildren();const rows=(items||[]).slice(-4).reverse();if(!rows.length){box.innerHTML='<span class="activity-empty">Henüz hamle yok.</span>';return}rows.forEach((item,i)=>{const row=document.createElement('div');row.className='activity-item'+(i===0?' newest':'');const when=new Date(item.at||Date.now()).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});row.innerHTML='<time>'+when+'</time><span>'+safeText(item.text)+'</span>';box.append(row)})}
 function playCard(id,el){if(!game?.isMyTurn)return;const c=game.hand.find(x=>x.id===id);if(!c)return;if(c.color==='wild'){$('colorModal').hidden=false;pendingCardId=id;return}sendPlay(id,null)}
 async function sendPlay(id,color){const res=await emit('playCard',{cardId:id,chosenColor:color});if(!res.ok){notify(res.error||'Kart oynanamadı.');beep(180,.12)}else{beep(560,.06)}}
 $('colorModal').querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>{if(!pendingCardId)return;const id=pendingCardId,color=b.dataset.color;pendingCardId=null;$('colorModal').hidden=true;sendPlay(id,color)}));
@@ -49,7 +49,7 @@ $('acceptPenaltyBtn').addEventListener('click',async()=>{const r=await emit('acc
 $('challengeBtn').addEventListener('click',async()=>{const r=await emit('challengeWild4',{});if(!r.ok)notify(r.error);else notify('İtirazın değerlendirildi.')});
 $('restartBtn').addEventListener('click',async()=>{const r=await emit('restartGame',{});if(!r.ok)notify(r.error);else{$('resultModal').hidden=true;lastWinner=null}});
 $('chatForm').addEventListener('submit',async e=>{e.preventDefault();const input=$('chatInput'),text=input.value.trim();if(!text)return;const r=await emit('chatMessage',{text});if(r.ok)input.value='';else notify(r.error||'Mesaj gönderilemedi.')});
-$('reactionBar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>socket.emit('sendReaction',{emoji:b.dataset.emoji},r=>{if(!r?.ok)notify(r?.error||'Tepki gönderilemedi.')})));
+$('reactionBar').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(!socket.connected)return notify('Bağlantı yok; tepki gönderilemedi.');b.classList.add('sent');setTimeout(()=>b.classList.remove('sent'),250);socket.emit('sendReaction',{emoji:b.dataset.emoji},r=>{if(!r?.ok)notify(r?.error||'Tepki gönderilemedi.');})}));
 $('fullscreenBtn').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ Ses açık':'♪ Ses kapalı';if(soundOn)beep()});
 socket.on('connect',async()=>{$('connectionDot').classList.add('online');$('connectionText').textContent='Bağlı';if(roomCode&&resumeToken){const r=await emit('resumeRoom',{code:roomCode,resumeToken});if(r.ok){room=r.room;saveSession();if(room.started){showScreen('gameScreen');socket.emit('getChatHistory',{},h=>{(h?.messages||[]).forEach(addChat)})}else renderLobby();setMessage('Bağlantı yeniden kuruldu.')}else{clearSession();showScreen('lobbyScreen');setMessage('Önceki oda bulunamadı. Yeni oda kurabilir veya kodla katılabilirsin.',true)}}else setMessage('Hazır! Oda oluşturabilir veya arkadaşının koduyla katılabilirsin.')});
@@ -60,7 +60,7 @@ socket.on('gameStarted',()=>{showScreen('gameScreen');$('gameRoomCode').textCont
 socket.on('gameState',renderGame);
 socket.on('chatMessage',addChat);
 socket.on('gameEffect',e=>{if(e?.text)notify(e.text);beep(e?.kind==='win'?740:520,.1)});
-socket.on('playerReaction',r=>notify((r.name||'Oyuncu')+' '+r.emoji));
+socket.on('playerReaction',r=>{if(!r?.emoji)return;const layer=$('reactionPopups');const bubble=document.createElement('span');bubble.className='reaction-float';bubble.textContent=r.emoji; bubble.setAttribute('aria-label',(r.name||'Oyuncu')+' tepki gönderdi');layer.append(bubble);setTimeout(()=>bubble.remove(),1900);notify((r.name||'Oyuncu')+' '+r.emoji)});
 $('roomCodeInput').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
 $('playerName').value=localStorage.getItem('ptUnoName')||'';
 $('playerName').addEventListener('change',()=>localStorage.setItem('ptUnoName',$('playerName').value.trim()));
