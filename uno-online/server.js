@@ -168,16 +168,33 @@ function dealGame(room) {
   for (let round = 0; round < 7; round++) {
     for (const player of room.players) hands.get(player.id).push(deck.pop());
   }
-  // Start with a number card so the opening turn has no special-card side effects.
-  const numberIndex = deck.findIndex(card => card.value >= "0" && card.value <= "9");
-  if (numberIndex >= 0) [deck[numberIndex], deck[deck.length - 1]] = [deck[deck.length - 1], deck[numberIndex]];
-  const first = deck.pop();
-  room.game = {
+  // Klasik UNO başlangıcı: +4 ilk kart olamaz; diğer açılış kartları etkisini uygular.
+  let first = deck.pop();
+  while (first?.value === "+4") { deck.unshift(first); shuffle(deck); first = deck.pop(); }
+  const game = {
     deck, discard: [first], hands, order: room.players.map(p => p.id),
-    currentIndex: 0, direction: 1, currentColor: first.color,
+    currentIndex: 0, direction: 1,
+    currentColor: first.color === "wild" ? COLORS[randomInt(0, COLORS.length)] : first.color,
     turnHasDrawn: false, drawnCardId: null, winnerId: null,
-    pendingUno: null, activity: [{ id: randomUUID(), text: "Oyun başladı. İyi eğlenceler!", type: "system", at: Date.now() }]
+    pendingUno: null, pendingWild4: null,
+    activity: [{ id: randomUUID(), text: "Oyun başladı. Her oyuncuya 7 kart dağıtıldı.", type: "system", at: Date.now() }]
   };
+  const firstTarget = game.order[nextIndex(game)];
+  if (first.value === "+2") {
+    for (let i = 0; i < 2; i++) { const c = drawOne(game); if (c) hands.get(firstTarget).push(c); }
+    game.currentIndex = nextIndex(game);
+    addActivity(game, playerName(room, firstTarget) + " açılış +2 cezasıyla 2 kart çekti ve sırası atlandı.", "special");
+    game.currentIndex = nextIndex(game);
+  } else if (first.value === "skip") {
+    game.currentIndex = nextIndex(game);
+    addActivity(game, "Açılış engelle kartı: ilk oyuncunun sırası atlandı.", "special");
+  } else if (first.value === "reverse") {
+    game.direction = -1;
+    addActivity(game, "Açılış yön değiştirme kartı: oyun ters yönde başlayacak.", "special");
+  } else if (first.color === "wild") {
+    addActivity(game, "Açılış Jokeri: oyun rengi " + game.currentColor + " olarak belirlendi.", "special");
+  }
+  room.game = game;
   room.started = true;
 }
 function roomSnapshot(room) {
@@ -207,10 +224,13 @@ function publicGameState(room, viewerId) {
     winnerId: game.winnerId,
     winnerName: room.players.find(p => p.id === game.winnerId)?.name || null,
     isMyTurn: currentPlayerId === viewerId,
-    canDraw: currentPlayerId === viewerId && !game.turnHasDrawn && !game.winnerId,
-    canPass: currentPlayerId === viewerId && game.turnHasDrawn && !game.winnerId,
+    canDraw: currentPlayerId === viewerId && !game.turnHasDrawn && !game.winnerId && !game.pendingWild4,
+    canPass: currentPlayerId === viewerId && game.turnHasDrawn && !!game.drawnCardId && !game.winnerId,
+    canChallenge: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
+    canAcceptWild4: !!game.pendingWild4 && game.pendingWild4.targetId === viewerId,
+    pendingWild4From: game.pendingWild4 ? playerName(room, game.pendingWild4.offenderId) : null,
     canRestart: !!game.winnerId && (game.winnerId === viewerId || room.hostId === viewerId),
-    canCallUno: !!game.pendingUno && game.pendingUno.playerId !== viewerId,
+    canCallUno: !!game.pendingUno && game.pendingUno.playerId !== viewerId && game.pendingUno.targetId === viewerId,
     unoPendingForMe: !!game.pendingUno && game.pendingUno.playerId === viewerId,
     activity: game.activity.slice(-8),
     drawnCardId: currentPlayerId === viewerId ? game.drawnCardId : null
@@ -239,6 +259,37 @@ function applyMissedUnoPenalty(room) {
 }
 function reply(callback, payload) { if (typeof callback === "function") callback(payload); }
 function currentPlayerId(game) { return game.order[game.currentIndex]; }
+function drawCards(game, playerId, count) {
+  const hand = game.hands.get(playerId);
+  for (let i = 0; i < count; i++) { const card = drawOne(game); if (card && hand) hand.push(card); }
+}
+function hasCurrentColor(hand, color) {
+  return hand.some(card => card.color === color);
+}
+function resolveWild4(room, challenged) {
+  const game = room.game, pending = game?.pendingWild4;
+  if (!pending) return { ok: false, error: "Çözülecek +4 cezası bulunamadı." };
+  const targetId = pending.targetId;
+  if (challenged && pending.illegal) {
+    drawCards(game, pending.offenderId, 4);
+    addActivity(game, playerName(room, pending.offenderId) + " hatalı +4 oynadığı için 4 kart çekti. İtiraz başarılı!", "penalty");
+    io.to(room.code).emit("gameEffect", { kind: "challenge", text: "İTİRAZ BAŞARILI! +4 oynayan 4 kart çekti." });
+    // Successful challenge: challenger keeps the turn.
+    game.currentIndex = game.order.indexOf(targetId);
+  } else {
+    const amount = challenged ? 6 : 4;
+    drawCards(game, targetId, amount);
+    addActivity(game, playerName(room, targetId) + " " + amount + " kart çekti ve sırası atlandı.", "draw");
+    if (challenged) {
+      addActivity(game, "İtiraz başarısız: +4 yasal oynanmıştı.", "penalty");
+      io.to(room.code).emit("gameEffect", { kind: "challenge", text: "İTİRAZ BAŞARISIZ! 6 KART ÇEK." });
+    }
+    game.currentIndex = game.order.indexOf(targetId);
+    advance(game, 1);
+  }
+  game.pendingWild4 = null;
+  return { ok: true };
+}
 
 function scheduleBotTurn(room) {
   const game = room.game;
@@ -263,7 +314,7 @@ function botPlayCard(room, botId, card) {
   const hand = game.hands.get(botId) || [];
   const index = hand.findIndex(item => item.id === card.id);
   if (index < 0 || !canPlay(card, game)) return;
-  if (game.pendingUno && game.pendingUno.playerId !== botId) applyMissedUnoPenalty(room);
+  if (game.pendingUno && game.pendingUno.playerId !== botId && game.pendingUno.targetId === botId) applyMissedUnoPenalty(room);
   const before = hand.length;
   hand.splice(index, 1);
   game.discard.push(card);
@@ -274,7 +325,7 @@ function botPlayCard(room, botId, card) {
   io.to(room.code).emit("gameEffect", { kind: "play", text: playerName(room, botId) + " kart attı." });
   if (card.value === "+2" || card.value === "+4") io.to(room.code).emit("gameEffect", { kind: card.value === "+2" ? "plus2" : "plus4", text: card.value + " KARTI! " + playerName(room, botId) + " oynadı." });
   if (hand.length === 1 && before === 2) {
-    game.pendingUno = null;
+    game.pendingUno = { playerId: botId, targetId: game.order[nextIndex(game)] };
     addActivity(game, playerName(room, botId) + " UNO! dedi.", "uno");
     io.to(room.code).emit("gameEffect", { kind: "uno", text: playerName(room, botId) + " UNO!" });
   }
@@ -294,13 +345,19 @@ function botPlayCard(room, botId, card) {
   } else if (card.value === "skip") {
     addActivity(game, "Sıradaki oyuncu engellendi!", "special");
     advance(game, 2);
-  } else if (card.value === "+2" || card.value === "+4") {
-    const amount = card.value === "+2" ? 2 : 4;
+  } else if (card.value === "+2") {
     const targetId = game.order[nextIndex(game)];
-    const targetHand = game.hands.get(targetId);
-    for (let i = 0; i < amount; i++) { const drawn = drawOne(game); if (drawn && targetHand) targetHand.push(drawn); }
-    addActivity(game, playerName(room, targetId) + " " + amount + " kart çekti.", "draw");
+    drawCards(game, targetId, 2);
+    addActivity(game, playerName(room, targetId) + " +2 nedeniyle 2 kart çekti ve sırası atlandı.", "draw");
     advance(game, 2);
+  } else if (card.value === "+4") {
+    const targetId = game.order[nextIndex(game)];
+    game.pendingWild4 = {
+      offenderId: botId, targetId, colorBefore: game.currentColor,
+      illegal: hasCurrentColor(hand, game.currentColor)
+    };
+    game.currentIndex = game.order.indexOf(targetId);
+    addActivity(game, playerName(room, botId) + " +4 oynadı. İtiraz hakkı açık.", "special");
   } else advance(game, 1);
   broadcastGame(room);
 }
@@ -312,8 +369,14 @@ function runBotTurn(room) {
   const bot = room.players.find(p => p.id === botId);
   if (!bot?.isBot) return;
   if (game.pendingUno && game.pendingUno.playerId !== botId) applyMissedUnoPenalty(room);
+  if (game.pendingWild4?.targetId === botId) {
+    resolveWild4(room, !!game.pendingWild4.illegal);
+    broadcastGame(room);
+    return;
+  }
   const hand = game.hands.get(botId) || [];
-  let playable = hand.filter(card => canPlay(card, game));
+  let playable = hand.filter(card => canPlay(card, game) &&
+    (card.value !== "+4" || !hasCurrentColor(hand, game.currentColor)));
   if (!playable.length) {
     const drawn = drawOne(game);
     if (drawn) {
@@ -472,13 +535,16 @@ io.on("connection", socket => {
     const index = hand.findIndex(card => card.id === payload.cardId);
     if (index < 0) return reply(callback, { ok: false, error: "Bu kart elinde bulunmuyor." });
     const card = hand[index];
+    if (game.pendingWild4) return reply(callback, { ok: false, error: "Önce +4 cezasını kabul et veya itiraz et." });
     if (game.turnHasDrawn && card.id !== game.drawnCardId)
       return reply(callback, { ok: false, error: "Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin." });
+    if (card.value === "+4" && hasCurrentColor(hand, game.currentColor))
+      return reply(callback, { ok: false, error: "Elinde mevcut renkten kart varken +4 Joker oynayamazsın." });
     const chosenColor = payload.chosenColor;
     if (card.color === "wild" && !VALID_COLORS.has(chosenColor))
       return reply(callback, { ok: false, error: "Joker için geçerli bir renk seçmelisin." });
     if (!canPlay(card, game)) return reply(callback, { ok: false, error: "Bu kart mevcut renge veya sembole uymuyor." });
-    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
+    if (game.pendingUno && game.pendingUno.playerId !== socket.id && game.pendingUno.targetId === socket.id) applyMissedUnoPenalty(room);
 
     const previousHandCount = hand.length;
     hand.splice(index, 1);
@@ -495,13 +561,7 @@ io.on("connection", socket => {
     game.currentColor = card.color === "wild" ? chosenColor : card.color;
     game.turnHasDrawn = false; game.drawnCardId = null;
 
-    if (hand.length === 1 && previousHandCount === 2) {
-      game.pendingUno = { playerId: socket.id };
-      io.to(socket.id).emit("unoPrompt", { show: true });
-      addActivity(game, playerName(room, socket.id) + " UNO demeli!", "uno");
-    } else if (hand.length !== 1) {
-      game.pendingUno = null;
-    }
+    if (hand.length !== 1) game.pendingUno = null;
     if (hand.length === 0) {
       game.pendingUno = null;
       game.winnerId = socket.id;
@@ -519,18 +579,26 @@ io.on("connection", socket => {
     } else if (card.value === "skip") {
       addActivity(game, "Sıradaki oyuncu engellendi!", "special");
       advance(game, 2);
-    } else if (card.value === "+2" || card.value === "+4") {
-      const amount = card.value === "+2" ? 2 : 4;
+    } else if (card.value === "+2") {
       const targetId = game.order[nextIndex(game)];
-      const targetHand = game.hands.get(targetId);
-      for (let i = 0; i < amount; i++) {
-        const drawn = drawOne(game);
-        if (drawn && targetHand) targetHand.push(drawn);
-      }
-      addActivity(game, playerName(room, targetId) + " " + amount + " kart çekti.", "draw");
+      drawCards(game, targetId, 2);
+      addActivity(game, playerName(room, targetId) + " +2 nedeniyle 2 kart çekti ve sırası atlandı.", "draw");
       advance(game, 2);
+    } else if (card.value === "+4") {
+      const targetId = game.order[nextIndex(game)];
+      game.pendingWild4 = {
+        offenderId: socket.id, targetId, colorBefore: game.currentColor,
+        illegal: hasCurrentColor(hand, game.currentColor)
+      };
+      game.currentIndex = game.order.indexOf(targetId);
+      addActivity(game, playerName(room, socket.id) + " +4 oynadı. İtiraz hakkı açık.", "special");
     } else {
       advance(game, 1);
+    }
+    if (hand.length === 1 && previousHandCount === 2) {
+      game.pendingUno = { playerId: socket.id, targetId: currentPlayerId(game) };
+      io.to(socket.id).emit("unoPrompt", { show: true });
+      addActivity(game, playerName(room, socket.id) + " UNO demeli!", "uno");
     }
     broadcastGame(room);
     reply(callback, { ok: true });
@@ -541,10 +609,8 @@ io.on("connection", socket => {
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
     if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
     if (game.turnHasDrawn) return reply(callback, { ok: false, error: "Bu tur zaten kart çektin." });
-    const handBeforeDraw = game.hands.get(socket.id) || [];
-    if (handBeforeDraw.some(cardInHand => canPlay(cardInHand, game)))
-      return reply(callback, { ok: false, error: "Elinde oynayabileceğin bir kart var; önce onu oyna." });
-    if (game.pendingUno && game.pendingUno.playerId !== socket.id) applyMissedUnoPenalty(room);
+    if (game.pendingWild4) return reply(callback, { ok: false, error: "Önce +4 cezasını kabul et veya itiraz et." });
+    if (game.pendingUno && game.pendingUno.playerId !== socket.id && game.pendingUno.targetId === socket.id) applyMissedUnoPenalty(room);
     const card = drawOne(game);
     if (!card) return reply(callback, { ok: false, error: "Çekilecek kart kalmadı." });
     game.hands.get(socket.id).push(card);
@@ -559,8 +625,8 @@ io.on("connection", socket => {
   socket.on("callUno", (_payload, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif oyun bulunamadı." });
-    if (!game.pendingUno || game.pendingUno.playerId === socket.id)
-      return reply(callback, { ok: false, error: "Şu anda UNO cezası verilemez." });
+    if (!game.pendingUno || game.pendingUno.playerId === socket.id || game.pendingUno.targetId !== socket.id)
+      return reply(callback, { ok: false, error: "UNO cezasını yalnızca sıradaki oyuncu, hamlesine başlamadan verebilir." });
     const offenderId = game.pendingUno.playerId;
     applyMissedUnoPenalty(room);
     addActivity(game, playerName(room, socket.id) + " UNO DEMEDİ! dedi.", "penalty");
@@ -579,11 +645,31 @@ io.on("connection", socket => {
     reply(callback, { ok: true });
   });
 
+  socket.on("challengeWild4", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || !game.pendingWild4 || game.pendingWild4.targetId !== socket.id)
+      return reply(callback, { ok: false, error: "Bu +4 kartına şu anda itiraz edemezsin." });
+    if (game.pendingUno && game.pendingUno.targetId === socket.id) applyMissedUnoPenalty(room);
+    const result = resolveWild4(room, true);
+    broadcastGame(room);
+    reply(callback, result);
+  });
+
+  socket.on("acceptWild4", (_payload, callback) => {
+    const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
+    if (!game || !game.pendingWild4 || game.pendingWild4.targetId !== socket.id)
+      return reply(callback, { ok: false, error: "Kabul edilecek +4 cezası bulunamadı." });
+    if (game.pendingUno && game.pendingUno.targetId === socket.id) applyMissedUnoPenalty(room);
+    const result = resolveWild4(room, false);
+    broadcastGame(room);
+    reply(callback, result);
+  });
+
   socket.on("passTurn", (_payload, callback) => {
     const code = socketRooms.get(socket.id), room = code && rooms.get(code), game = room?.game;
     if (!game || game.winnerId) return reply(callback, { ok: false, error: "Aktif bir oyun bulunamadı." });
     if (currentPlayerId(game) !== socket.id) return reply(callback, { ok: false, error: "Sıra sende değil." });
-    if (!game.turnHasDrawn) return reply(callback, { ok: false, error: "Önce desteden kart çekmelisin." });
+    if (!game.turnHasDrawn || !game.drawnCardId) return reply(callback, { ok: false, error: "Önce desteden kart çekmelisin." });
     addActivity(game, playerName(room, socket.id) + " sırasını geçti.", "normal");
     advance(game, 1);
     broadcastGame(room);
