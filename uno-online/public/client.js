@@ -368,6 +368,8 @@
     $("myPlayerName").textContent = me?.name || playerName() || "Sen";
     $("myAvatar").textContent = $("myPlayerName").textContent.charAt(0).toLocaleUpperCase("tr-TR");
     $("handCount").textContent = state.hand.length;
+    const myMeta = document.querySelector(".my-player span");
+    if (myMeta) myMeta.textContent = "Elin: " + state.hand.length + " • " + (state.myScore || 0) + " puan";
     $("playerHand").innerHTML = "";
     state.hand.forEach((card, index) => {
       const node = cardMarkup(card, index);
@@ -390,13 +392,15 @@
       box.hidden = !p;
       if (!p) return;
       box.querySelector(".op-info b").textContent = p.name + (p.isBot ? " 🤖" : "");
-      box.querySelector(".op-info span").textContent = p.cardCount + " kart";
+      box.querySelector(".op-info span").textContent = p.cardCount + " kart • " + (p.score || 0) + " puan";
       box.querySelector(".op-avatar").textContent = p.name.charAt(0).toLocaleUpperCase("tr-TR");
       box.classList.toggle("active-turn", p.isCurrent);
     });
     const activeColor = ({red:"Kırmızı",blue:"Mavi",green:"Yeşil",yellow:"Sarı"})[state.currentColor] || state.currentColor;
     const status = state.winnerId
-      ? (state.winnerId === socket.id ? "🎉 UNO! Bu eli sen kazandın." : "🏆 " + state.winnerName + " bu eli kazandı.")
+      ? (state.matchWinnerId
+          ? (state.matchWinnerId === socket.id ? "🏆 Tebrikler! Maçı 500 puanla kazandın." : "🏆 " + state.matchWinnerName + " maçı 500 puanla kazandı.")
+          : (state.winnerId === socket.id ? "🎉 Bu eli sen kazandın!" : "🏆 " + state.winnerName + " bu eli kazandı."))
       : state.canChallenge
         ? state.pendingWild4From + " +4 oynadı. İtiraz edebilir veya 4 kart çekmeyi kabul edebilirsin."
         : state.isMyTurn
