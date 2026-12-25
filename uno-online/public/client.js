@@ -6,15 +6,18 @@ const COLOR_NAMES={red:'Kırmızı',yellow:'Sarı',green:'Yeşil',blue:'Mavi',wi
 const LABELS={skip:'PAS',reverse:'YÖN', '+2':'+2','+4':'+4',wild:'★'};
 let room=null,game=null,playerName='',pendingCardId=null,pendingStartColor=false,actionBusy=false,soundOn=true,audio=null,toastTimer=null,lastWinner=null;
 const pendingEvents=new Set(),pendingRequests=new Map();let requestSequence=0;
-let resumeToken=localStorage.getItem('ptUnoToken')||'';
-let roomCode=localStorage.getItem('ptUnoRoom')||'';
+let resumeToken='';
+let roomCode='';
+// A room is valid only for this open page session; never restore an old game after re-entry.
+localStorage.removeItem('ptUnoRoom');
+localStorage.removeItem('ptUnoToken');
 function token(){if(crypto.randomUUID)return crypto.randomUUID();return 'pt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function setMessage(t,error=false){const e=$('lobbyMessage');if(e){e.textContent=t;e.classList.toggle('error',!!error)}}
 function notify(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
 function beep(freq=480,duration=.07){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.045;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration)}catch{}}
 function emit(name,data){if(!socket.connected)return Promise.resolve({ok:false,error:'Sunucu bağlantısı yok. Yeniden bağlanınca tekrar dene.'});if(pendingEvents.has(name))return Promise.resolve({ok:false,error:'Bu işlem zaten gönderiliyor.'});pendingEvents.add(name);return new Promise(resolve=>{const id=++requestSequence;let done=false;const finish=res=>{if(done)return;done=true;clearTimeout(timer);pendingRequests.delete(id);pendingEvents.delete(name);resolve(res)};const timer=setTimeout(()=>finish({ok:false,error:'Sunucu yanıtı gecikti. Bağlantı kontrol ediliyor.'}),15000);pendingRequests.set(id,{finish});socket.emit(name,data||{},res=>finish(res||{ok:false,error:'Sunucudan geçerli yanıt alınamadı.'}))})}
 function failPending(){for(const request of [...pendingRequests.values()])request.finish({ok:false,error:'Bağlantı kesildi. Oyun durumu yeniden eşitlenecek.'})}
-function saveSession(){if(room?.code){localStorage.setItem('ptUnoRoom',room.code);localStorage.setItem('ptUnoToken',resumeToken)}}
+function saveSession(){/* Keep reconnect credentials in memory only; a fresh visit starts in the lobby. */}
 function clearSession(){localStorage.removeItem('ptUnoRoom');localStorage.removeItem('ptUnoToken');roomCode='';resumeToken='';room=null;game=null}
 function showScreen(id){['lobbyScreen','roomScreen','gameScreen'].forEach(x=>$(x).hidden=x!==id)}
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
