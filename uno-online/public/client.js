@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const entryScreen = $("entryScreen"), lobbyScreen = $("lobbyScreen");
   const startedScreen = $("startedScreen"), gameScreen = $("gameScreen");
-  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, roomSyncTimer = null, cardActionPending = false, chatUnreadCount = 0, chatIsOpen = false;
+  let currentRoom = null, isHost = false, gameState = null, pendingWildId = null, pendingWildOriginRect = null, roomSyncTimer = null, cardActionPending = false, chatUnreadCount = 0, chatIsOpen = false;
   let audioEnabled = true, audioContext = null, lastTurnState = false;
   const soundKey = "playtroop-uno-sound";
   const resumeKey = "playtroop-uno-session";
@@ -254,6 +254,7 @@
     const node = document.createElement(small ? "div" : "button");
     if (!small) node.type = "button";
     node.className = "playing-card card-" + card.color + (small ? " sample-discard" : "");
+    if (!small) node.dataset.cardId = card.id;
     node.setAttribute("aria-label", cardLabel(card) + " " + card.color);
     let center;
     if (card.value === "skip") center = iconSvg("skip");
@@ -354,18 +355,20 @@
     }
     if (card.color === "wild") {
       pendingWildId = card.id;
+      pendingWildOriginRect = element?.getBoundingClientRect?.() || null;
       $("colorModal").hidden = false;
       return;
     }
     submitCard(card.id, null, element);
   }
-  function animateAcceptedCard(originRect) {
+  function animateAcceptedCard(originRect, cardId) {
     const target = $("discardPile");
     if (!originRect || !target) return;
     const targetRect = target.getBoundingClientRect();
-    const ghost = document.createElement("div");
-    ghost.className = "playing-card card-wild accepted-card-flight";
-    ghost.innerHTML = '<span class="card-oval">UNO</span>';
+    const source = [...document.querySelectorAll("#playerHand .playing-card")].find(node => node.dataset.cardId === cardId);
+    const ghost = source?.cloneNode(true) || document.createElement("div");
+    ghost.classList.add("accepted-card-flight");
+    ghost.disabled = false;
     Object.assign(ghost.style, {
       position: "fixed", left: originRect.left + "px", top: originRect.top + "px",
       width: originRect.width + "px", height: originRect.height + "px",
@@ -385,7 +388,8 @@
   function submitCard(cardId, chosenColor, element) {
     if (cardActionPending || !gameState?.isMyTurn) return;
     cardActionPending = true;
-    const originRect = element?.getBoundingClientRect?.() || null;
+    const originRect = element?.getBoundingClientRect?.() || pendingWildOriginRect;
+    pendingWildOriginRect = null;
     document.querySelectorAll("#playerHand .playing-card").forEach(card => { card.disabled = true; });
     setStatus("Kart hamlesi kontrol ediliyor…");
     socket.timeout(10000).emit("playCard", { cardId, chosenColor }, (error, result) => {
@@ -395,7 +399,7 @@
         setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
         return;
       }
-      animateAcceptedCard(originRect);
+      animateAcceptedCard(originRect, cardId);
       if (result.state) renderGame(result.state);
       else if (gameState) renderGame(gameState);
     });
@@ -417,7 +421,7 @@
   $("closeColorModal").addEventListener("click", () => {
     // The opening Wild has no card to tap again; its color choice is mandatory.
     if (pendingWildId === "__start__") return;
-    pendingWildId = null; $("colorModal").hidden = true;
+    pendingWildId = null; pendingWildOriginRect = null; $("colorModal").hidden = true;
   });
   $("colorModal").addEventListener("click", event => {
     if (event.target === $("colorModal") && pendingWildId !== "__start__") {
