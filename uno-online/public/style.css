@@ -339,3 +339,68 @@
  .activity-feed{max-height:15vh!important}
  .activity-wrap>.chat-panel{height:128px!important;min-height:118px!important}
 }
+
+
+/* Compact, fixed overlays: last five moves + chat contained on the felt. */
+.activity-wrap{
+ position:fixed!important;z-index:30!important;top:12px!important;left:12px!important;
+ right:auto!important;bottom:auto!important;width:min(250px,27vw)!important;
+ max-width:calc(100vw - 24px)!important;padding:8px!important;gap:5px!important;
+ display:flex!important;flex-direction:column!important;
+ border:1px solid #b5f4d54a!important;border-radius:12px!important;
+ background:#052a25e8!important;backdrop-filter:blur(12px)!important;
+}
+.activity-title{font-size:8px!important;letter-spacing:.7px!important}
+.activity-feed{
+ display:flex!important;flex-direction:column!important;gap:3px!important;
+ height:104px!important;max-height:104px!important;min-height:104px!important;
+ overflow:hidden!important;
+}
+.activity-item{font-size:8px!important;padding:4px 5px!important;line-height:1.2!important}
+.activity-item time{font-size:7px!important}
+.table-board{position:relative!important}
+.table-board>.chat-panel{
+ position:absolute!important;z-index:6!important;right:14px!important;bottom:14px!important;
+ left:auto!important;top:auto!important;width:clamp(145px,18vw,190px)!important;
+ height:112px!important;min-height:0!important;max-height:112px!important;
+ margin:0!important;display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;border-radius:10px!important;
+ background:#061c1bed!important;border:1px solid #b3f2d78a!important;
+ box-shadow:0 5px 18px #001b1470!important;backdrop-filter:blur(10px)!important;
+}
+.table-board>.chat-panel .chat-head{min-height:25px!important;padding:3px 6px!important}
+.table-board>.chat-panel .chat-head small{display:none!important}
+.table-board>.chat-panel .chat-icon{width:18px!important;height:18px!important}
+.table-board>.chat-panel .chat-head b{font-size:8px!important}
+.table-board>.chat-panel .chat-live{font-size:6px!important}
+.table-board>.chat-panel .chat-messages{
+ min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;
+ padding:3px 5px!important;gap:3px!important;
+}
+.table-board>.chat-panel .chat-message{padding:3px 5px!important;border-radius:6px!important}
+.table-board>.chat-panel .chat-meta b,
+.table-board>.chat-panel .chat-message p{font-size:7px!important}
+.table-board>.chat-panel .chat-meta time{font-size:6px!important}
+.table-board>.chat-panel .chat-message p{margin-top:1px!important;line-height:1.2!important}
+.table-board>.chat-panel .chat-empty{font-size:7px!important}
+.table-board>.chat-panel .chat-form{flex:0 0 auto!important;padding:3px 4px!important;gap:4px!important}
+.table-board>.chat-panel .chat-form input{font-size:7px!important;padding:5px 6px!important;min-width:0!important}
+.table-board>.chat-panel .chat-form button{width:22px!important;flex-basis:22px!important;height:24px!important;font-size:9px!important}
+@media(max-width:760px){
+ .activity-wrap{top:7px!important;left:7px!important;width:min(190px,45vw)!important;max-width:calc(100vw - 14px)!important;padding:6px!important}
+ .activity-feed{height:82px!important;max-height:82px!important;min-height:82px!important}
+ .activity-item{font-size:7px!important;padding:3px 4px!important}
+ .table-board>.chat-panel{
+  right:8px!important;bottom:8px!important;width:clamp(126px,37vw,158px)!important;
+  height:94px!important;min-height:0!important;max-height:94px!important;
+ }
+ .table-board>.chat-panel .chat-head{min-height:21px!important;padding:2px 4px!important}
+ .table-board>.chat-panel .chat-messages{padding:2px 4px!important;gap:2px!important}
+ .table-board>.chat-panel .chat-form{padding:2px 3px!important}
+ .table-board>.chat-panel .chat-form input{font-size:7px!important;padding:4px 5px!important}
+ .table-board>.chat-panel .chat-form button{width:19px!important;flex-basis:19px!important;height:21px!important}
+}
+@media(max-width:380px){
+ .activity-wrap{width: min(165px,43vw)!important}
+ .table-board>.chat-panel{width:124px!important;height:88px!important;max-height:88px!important}
+}
