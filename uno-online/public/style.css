@@ -383,3 +383,45 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
  .social-panel{top:7px!important}.activity-feed{top:7px}
  .chat-drawer .chat-box{height:125px}
 }
+
+
+/* Son düzenleme: sohbeti üst menüden ayır, kart elini ekrana sığdır */
+@media(max-width:650px){
+  .social-panel{
+    left:auto!important;right:10px!important;top:auto!important;
+    bottom:218px!important;width:auto!important;z-index:45!important;
+  }
+  .chat-toggle{min-height:36px;padding:0 11px;font-size:10px}
+  .chat-drawer{
+    top:auto!important;bottom:44px!important;right:0!important;
+    width:min(280px,calc(100vw - 20px))!important;
+    max-height:min(310px,42vh);overflow:auto;
+  }
+  .chat-drawer .chat-box{height:145px!important}
+}
+@media(min-width:651px){
+  .social-panel{top:auto!important;right:18px!important;bottom:225px!important;z-index:45!important}
+  .chat-drawer{top:auto!important;bottom:48px!important}
+}
+@media(max-height:700px) and (orientation:landscape){
+  .social-panel{bottom:135px!important;top:auto!important}
+  .chat-drawer{bottom:44px!important;top:auto!important}
+}
+.player-hand .playing-card{
+  width:var(--hand-card-width,62px)!important;
+  height:var(--hand-card-height,93px)!important;
+  margin-left:calc(var(--hand-overlap,18px) * -1)!important;
+  flex:0 0 auto;
+}
+.player-hand .playing-card:first-child{margin-left:0!important}
+.player-hand .playing-card .card-oval{font-size:clamp(16px,calc(var(--hand-card-width,62px)*.48),34px)}
+.player-hand .playing-card .corner{font-size:clamp(9px,calc(var(--hand-card-width,62px)*.22),15px)}
+.player-hand .playing-card .card-icon{
+  width:calc(var(--hand-card-width,62px)*.48);
+  height:calc(var(--hand-card-width,62px)*.48);
+}
+.player-hand.many-cards .playing-card{transform:none!important}
+.player-hand.many-cards .playing-card:hover,
+.player-hand.many-cards .playing-card:focus-visible{
+  transform:translateY(-18px) scale(1.08)!important;
+}
