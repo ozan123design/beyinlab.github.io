@@ -24,7 +24,9 @@ text("turnText",game.winnerId?(game.winnerId===socket.id?"🏆 Eli sen kazandın
 $("drawPile").disabled=!game.canDraw||pending;
 const actions=$("actions");actions.replaceChildren();
 function action(label,event,alt=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(alt)b.className="alt";b.addEventListener("click",()=>act(event));actions.append(b)}
-if(game.canPass)action("SIRAYI GEÇ","passTurn",true);\nif(game.canCallUno)action("UNO!","sayUno");\nif(game.canCatchUno)action("UNO DEMEDİ! +2","callUno",true);
+if(game.canPass)action("SIRAYI GEÇ","passTurn",true);
+if(game.canCallUno)action("UNO!","sayUno");
+if(game.canCatchUno)action("UNO DEMEDİ! +2","callUno",true);
 if(game.pending4){action("+4 CEZASINI KABUL ET","acceptWild4");action("İTİRAZ ET","challengeWild4",true)}
 if(game.winnerId&&game.canRestart)action("YENİ EL","restartGame");
 text("handTip",game.isMyTurn?(game.drawn?"Yalnızca yeni çektiğin kartı oynayabilirsin.":"Renk veya sembol eşleşen karta dokun."):"Rakibin hamlesi bekleniyor.");
