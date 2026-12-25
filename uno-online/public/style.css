@@ -1034,3 +1034,9 @@ body.chat-open .table-board>.chat-panel{
 /* LIVE ACTIVITY POSITION ONLY: pin the existing feed to the right edge of the game heading. */
 .game-heading-right>.activity-wrap{align-self:flex-end!important;margin-left:auto!important;margin-right:0!important;justify-self:end!important}
 @media(max-width:760px){.game-heading-right>.activity-wrap{align-self:flex-end!important;margin-left:auto!important;margin-right:0!important}}
+
+
+/* Live commentary position: right side only; preserve all other game styling */
+body.game-immersive .activity-wrap{left:auto!important;right:12px!important}
+@media(max-width:760px){body.game-immersive .activity-wrap{left:auto!important;right:8px!important}}
+@media(max-width:390px){body.game-immersive .activity-wrap{left:auto!important;right:7px!important}}
