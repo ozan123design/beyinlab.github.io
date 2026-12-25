@@ -309,6 +309,12 @@ function resolveWild4(room, challenged) {
     }
     game.currentIndex = game.order.indexOf(targetId);
     advance(game, 1);
+    if (pending.roundWinnerPending) {
+      game.winnerId = pending.offenderId;
+      awardRoundPoints(room, pending.offenderId);
+      addActivity(game, playerName(room, pending.offenderId) + " eli kazandı!", "win");
+      io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, pending.offenderId) + " KAZANDI!" });
+    }
   }
   game.pendingWild4 = null;
   return { ok: true };
@@ -355,9 +361,19 @@ function botPlayCard(room, botId, card) {
   }
   if (hand.length === 0) {
     game.pendingUno = null;
+    if (card.value === "+4") {
+      const targetId = game.order[nextIndex(game)];
+      game.pendingWild4 = {
+        offenderId: botId, targetId, colorBefore,
+        illegal: hasCurrentColor(hand, colorBefore), roundWinnerPending: true
+      };
+      game.currentIndex = game.order.indexOf(targetId);
+      addActivity(game, playerName(room, botId) + " son kart olarak +4 oynadı. İtiraz hakkı açık.", "special");
+      broadcastGame(room);
+      return;
+    }
     game.winnerId = botId;
     if (card.value === "+2") drawCards(game, game.order[nextIndex(game)], 2);
-    if (card.value === "+4") drawCards(game, game.order[nextIndex(game)], 4);
     awardRoundPoints(room, botId);
     addActivity(game, playerName(room, botId) + " eli kazandı!", "win");
     io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, botId) + " KAZANDI!" });
@@ -603,9 +619,19 @@ io.on("connection", socket => {
     if (hand.length !== 1) game.pendingUno = null;
     if (hand.length === 0) {
       game.pendingUno = null;
+      if (card.value === "+4") {
+        const targetId = game.order[nextIndex(game)];
+        game.pendingWild4 = {
+          offenderId: socket.id, targetId, colorBefore,
+          illegal: hasCurrentColor(hand, colorBefore), roundWinnerPending: true
+        };
+        game.currentIndex = game.order.indexOf(targetId);
+        addActivity(game, playerName(room, socket.id) + " son kart olarak +4 oynadı. İtiraz hakkı açık.", "special");
+        broadcastGame(room);
+        return reply(callback, { ok: true });
+      }
       game.winnerId = socket.id;
       if (card.value === "+2") drawCards(game, game.order[nextIndex(game)], 2);
-      if (card.value === "+4") drawCards(game, game.order[nextIndex(game)], 4);
       awardRoundPoints(room, socket.id);
       addActivity(game, playerName(room, socket.id) + " eli kazandı!", "win");
       io.to(room.code).emit("gameEffect", { kind: "win", text: playerName(room, socket.id) + " KAZANDI!" });
