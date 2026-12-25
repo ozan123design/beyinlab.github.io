@@ -269,3 +269,117 @@ body:has(.game-screen:not([hidden])) footer{display:none!important}
  .social-panel{right:8px!important;top:46px!important;left:auto!important;bottom:auto!important}
  .chat-drawer .chat-box{height:130px}
 }
+
+
+/* UNO LIVE — mobile-first polished table */
+.game-screen{position:fixed!important;inset:0!important;z-index:30!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important}
+.table-stage{isolation:isolate;background:
+ radial-gradient(ellipse at 50% 48%,#16835d 0,#0b6249 38%,#064235 68%,#032b2b 100%)!important}
+.table-stage:after{content:"";position:absolute;inset:7% 5% 10%;border:2px solid #8df0c22b;border-radius:48% / 38%;box-shadow:inset 0 0 55px #001c1844,0 0 35px #61ffbf12;pointer-events:none}
+.table-glow{width:74%;height:48%;left:13%;top:31%;background:#5dffb51c!important;filter:blur(58px)!important}
+.opponent{z-index:3;min-width:clamp(112px,17vw,165px);padding:10px 14px 10px 10px;border-radius:17px;border-color:#b8f5d65c;background:linear-gradient(140deg,#174d43eF,#092e2deF);box-shadow:0 10px 28px #001a1677,inset 0 1px #ffffff24}
+.op-avatar{width:44px;height:44px;border-radius:50%;font-size:17px}
+.op-info b{font-size:12px}.op-info span{font-size:10px}
+.opponent-top{top:7.5%}
+.opponent-left{left:4%;top:39%}
+.opponent-right{right:4%;top:39%}
+.center-table{z-index:2;top:45%;width:min(470px,74%);padding:18px 12px 14px;border:1px solid #c8ffe02b;border-radius:28px;background:radial-gradient(ellipse at center,#ffffff0d,#002c2612 72%);box-shadow:0 0 50px #001b1733}
+.table-label{font-size:10px;letter-spacing:2.5px;margin-bottom:15px}
+.piles{gap:clamp(28px,8vw,74px)}
+.deck-button,.discard-pile{width:clamp(88px,14vw,116px);height:clamp(128px,20vw,166px)}
+.deck-card{border-radius:15px;border-width:3px;box-shadow:inset 0 0 0 5px #15232d,inset 0 0 0 7px #dce8e4}
+.deck-oval{top:42%;font-size:clamp(18px,3vw,25px)}
+.playing-card{width:clamp(88px,14vw,116px);height:clamp(128px,20vw,166px);border-radius:15px;border-width:4px;box-shadow:0 13px 24px #00110d88,inset 0 0 0 1px #ffffffb8}
+.playing-card:before{inset:14px 9px}
+.playing-card:after{inset:18px 14px}
+.card-oval{font-size:clamp(38px,6vw,52px)}
+.corner{font-size:19px}
+.card-icon{width:48px;height:48px}
+.deck-count{font-size:10px;letter-spacing:1.5px}
+.demo-note{margin-top:22px;font-size:10px;color:#c2f4df}
+.my-seat{z-index:8;min-height:220px;padding:9px 8px max(10px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#02251ff2 0%,#03352bc9 62%,transparent 100%)}
+.my-player{padding:7px 14px 7px 7px;border-radius:18px;background:linear-gradient(120deg,#0b3932ed,#082a29ed);border:1px solid #9af5d477;box-shadow:0 0 22px #39f5b533}
+.my-avatar{width:42px;height:42px;border-radius:50%;font-size:17px}
+.my-player b{font-size:12px}.my-player span{font-size:10px}
+.your-turn{font-size:9px;color:#ffe18a}
+.hand-area{height:clamp(112px,20vh,158px);align-items:flex-end;padding:0 4px}
+.player-hand{height:100%;align-items:flex-end;padding:0 3px 4px;overflow:visible}
+.player-hand .playing-card{width:clamp(54px,15.2vw,76px);height:clamp(82px,22vw,112px);margin-left:clamp(-21px,-4.2vw,-13px);border-width:3px;border-radius:11px;box-shadow:0 9px 18px #00110d99,inset 0 0 0 1px #ffffffb8}
+.player-hand .playing-card:first-child{margin-left:0}
+.player-hand .card-oval{font-size:clamp(27px,7vw,40px);letter-spacing:-2px}
+.player-hand .corner{font-size:clamp(12px,3.3vw,17px)}
+.player-hand .card-icon{width:clamp(27px,7vw,38px);height:clamp(27px,7vw,38px)}
+.player-hand .playing-card:hover,.player-hand .playing-card:focus-visible{transform:translateY(-26px) rotate(0) scale(1.08)!important}
+.hand-help{font-size:10px;color:#c1e9d9;margin-top:2px}
+.turn-status{font-size:11px;color:#fff1b6;text-shadow:0 1px 5px #00251c}
+.game-actions{gap:9px;margin:2px auto 4px}
+.game-action{padding:9px 16px;border-radius:12px;font-size:11px;box-shadow:0 5px 18px #00150f66}
+.activity-feed{z-index:12;left:12px;right:auto;top:14px;width:min(170px,31%);padding:10px 12px;background:#052a25d9;border-color:#b5f4d53d}
+.social-panel{z-index:42!important;right:12px!important;top:14px!important}
+.chat-toggle{min-height:42px;padding:0 14px;border-radius:14px;background:linear-gradient(135deg,#145746f5,#07382ff5);border-color:#a9f0d388;font-size:12px;box-shadow:0 8px 28px #001b16a3}
+.chat-drawer{border-color:#b3f2d75c;background:#062b25f7}
+.reaction-row button{font-size:19px}
+.chat-drawer .chat-box{height:min(230px,38vh)}
+.effect-banner{z-index:35}
+@media(max-width:650px){
+ .game-topbar{top:max(7px,env(safe-area-inset-top));right:8px;gap:6px}
+ .table-stage:before{inset:7px;border-radius:0}
+ .table-stage:after{inset:13% 3% 13%;border-radius:48% / 35%}
+ .opponent{min-width:104px;padding:7px 9px 7px 7px;gap:7px;border-radius:14px}
+ .op-avatar{width:36px;height:36px;font-size:14px}
+ .op-info b{font-size:10px}.op-info span{font-size:8px}
+ .opponent-top{top:9%}
+ .opponent-left{left:2%;top:34%}
+ .opponent-right{right:2%;top:34%}
+ .center-table{top:45%;width:78%;padding:12px 6px 10px;border-radius:22px}
+ .table-label{font-size:8px;letter-spacing:1.6px;margin-bottom:12px}
+ .piles{gap:clamp(24px,8vw,36px)}
+ .deck-button,.discard-pile{width:clamp(78px,23vw,94px);height:clamp(116px,34vw,140px)}
+ .playing-card{width:clamp(78px,23vw,94px);height:clamp(116px,34vw,140px);border-radius:12px}
+ .card-oval{font-size:clamp(34px,10vw,43px)}
+ .corner{font-size:16px}
+ .card-icon{width:39px;height:39px}
+ .deck-count{font-size:8px}
+ .demo-note{font-size:8px;margin-top:17px}
+ .my-seat{min-height:0;padding:5px 4px max(8px,env(safe-area-inset-bottom))}
+ .my-player{gap:7px;padding:5px 10px 5px 5px}
+ .my-avatar{width:34px;height:34px;font-size:14px}
+ .my-player b{font-size:10px}.my-player span{font-size:8px}
+ .your-turn{font-size:7px;padding-left:7px}
+ .hand-area{height:clamp(106px,18vh,132px)}
+ .player-hand{height:100%;padding:0 2px 3px}
+ .player-hand .playing-card{width:clamp(49px,15.2vw,63px);height:clamp(76px,23.5vw,96px);margin-left:clamp(-18px,-4.4vw,-13px);border-radius:9px;border-width:2.5px}
+ .player-hand .card-oval{font-size:clamp(25px,7.5vw,32px)}
+ .player-hand .corner{font-size:clamp(11px,3vw,14px)}
+ .player-hand .card-icon{width:27px;height:27px}
+ .hand-help{font-size:8px}
+ .turn-status{font-size:9px;min-height:18px;padding:2px 5px}
+ .game-actions{gap:5px;min-height:27px}
+ .game-action{padding:7px 10px;font-size:9px;border-radius:9px}
+ .activity-feed{left:7px;top:8px;width:105px;padding:6px 7px}
+ .feed-title{font-size:6px}.activity-feed li{font-size:6.5px}
+ .social-panel{right:7px!important;top:8px!important}
+ .chat-toggle{min-height:34px;padding:0 9px;font-size:9px;gap:5px;border-radius:10px}
+ .chat-toggle>span:first-child{font-size:14px}
+ .chat-drawer{top:40px;width:min(270px,calc(100vw - 14px))}
+ .chat-drawer .chat-box{height:170px}
+ .reaction-row button{font-size:16px}
+}
+@media(max-width:380px){
+ .opponent-left,.opponent-right{top:32%}
+ .center-table{top:44%}
+ .piles{gap:20px}
+ .player-hand .playing-card{width:clamp(46px,14.5vw,56px);height:clamp(70px,22vw,86px);margin-left:-14px}
+ .player-hand .playing-card:first-child{margin-left:0}
+ .activity-feed{width:90px}
+}
+@media(max-height:700px) and (orientation:landscape){
+ .opponent-top{top:6%}.opponent-left,.opponent-right{top:35%}
+ .center-table{top:45%;width:54%}
+ .my-seat{min-height:0;padding:3px 8px max(4px,env(safe-area-inset-bottom))}
+ .my-player{padding:4px 9px}.my-avatar{width:30px;height:30px}
+ .hand-area{height:clamp(75px,19vh,105px)}
+ .player-hand .playing-card{width:clamp(43px,7vw,58px);height:clamp(64px,10vw,86px)}
+ .social-panel{top:7px!important}.activity-feed{top:7px}
+ .chat-drawer .chat-box{height:125px}
+}
