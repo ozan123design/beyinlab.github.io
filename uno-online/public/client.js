@@ -24,7 +24,7 @@ text("turnText",game.winnerId?(game.winnerId===socket.id?"🏆 Eli sen kazandın
 $("drawPile").disabled=!game.canDraw||pending;
 const actions=$("actions");actions.replaceChildren();
 function action(label,event,alt=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(alt)b.className="alt";b.addEventListener("click",()=>act(event));actions.append(b)}
-if(game.canPass)action("SIRAYI GEÇ","passTurn",true);
+if(game.canPass)action("SIRAYI GEÇ","passTurn",true);\nif(game.canCallUno)action("UNO!","sayUno");\nif(game.canCatchUno)action("UNO DEMEDİ! +2","callUno",true);
 if(game.pending4){action("+4 CEZASINI KABUL ET","acceptWild4");action("İTİRAZ ET","challengeWild4",true)}
 if(game.winnerId&&game.canRestart)action("YENİ EL","restartGame");
 text("handTip",game.isMyTurn?(game.drawn?"Yalnızca yeni çektiğin kartı oynayabilirsin.":"Renk veya sembol eşleşen karta dokun."):"Rakibin hamlesi bekleniyor.");
@@ -50,7 +50,7 @@ function addMessage(m){const li=document.createElement("li"),bold=document.creat
 socket.on("roomUpdate",r=>{if(room&&r.code===room.code&&!game){room=r;renderRoom()}});
 socket.on("gameStarted",()=>screen("game"));
 socket.on("gameState",s=>{game=s;pending=false;render()});
-socket.on("chatMessage",addMessage);socket.on("playerReaction",r=>notice(r.emoji+" "+r.name));socket.on("gameEffect",e=>notice(e.text));
+socket.on("chatMessage",addMessage);socket.on("connect",()=>{if(room)socket.emit("getChatHistory",{},r=>{if(r?.ok){$("messages").replaceChildren();r.messages.forEach(addMessage)}})});socket.on("playerReaction",r=>notice(r.emoji+" "+r.name));socket.on("gameEffect",e=>notice(e.text));
 socket.on("connect",async()=>{const code=localStorage.getItem("ptuno-room");if(!code)return;const r=await request("resumeRoom",{code,resumeToken:token});if(r.ok){room=r.room;if(room.started){screen("game")}else renderRoom()}else{localStorage.removeItem("ptuno-room");screen("entry")}});
 socket.on("connect_error",()=>notice("Sunucuya bağlanılamıyor. Yeniden deneniyor."));
 $("sound").addEventListener("click",()=>{sound=!sound;$("sound").textContent=sound?"♫ Ses Açık":"♪ Ses Kapalı"});
