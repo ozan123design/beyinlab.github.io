@@ -192,7 +192,7 @@ function dealGame(room) {
     game.direction = -1;
     addActivity(game, "Açılış yön değiştirme kartı: oyun ters yönde başlayacak.", "special");
   } else if (first.color === "wild") {
-    addActivity(game, "Açılış Jokeri: oyun rengi " + game.currentColor + " olarak belirlendi.", "special");
+    addActivity(game, "Açılış Jokeri: ilk oyuncu oyun rengini seçecek.", "special");
   }
   room.game = game;
   room.started = true;
@@ -244,6 +244,7 @@ function publicGameState(room, viewerId) {
     hand: hand.map(card => ({ ...card })),
     discard: { ...topCard(game) },
     currentColor: game.currentColor,
+    startWildPending: !!game.startWildPending,
     currentPlayerId,
     deckCount: game.deck.length,
     direction: game.direction,
