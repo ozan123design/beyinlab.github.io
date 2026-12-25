@@ -346,26 +346,58 @@
     }
   }
   function chooseCard(card, element) {
-    if (!gameState?.isMyTurn) return;
+    if (!gameState?.isMyTurn || cardActionPending || gameState.pendingWild4From || gameState.mustChooseStartColor) return;
+    if (!gameState.hand.some(item => item.id === card.id)) return;
+    if (gameState.drawnCardId && gameState.drawnCardId !== card.id) {
+      setStatus("Kart çektikten sonra yalnızca çektiğin kartı oynayabilirsin.");
+      return;
+    }
     if (card.color === "wild") {
-      pendingWildId = card.id; $("colorModal").hidden = false; return;
+      pendingWildId = card.id;
+      $("colorModal").hidden = false;
+      return;
     }
     submitCard(card.id, null, element);
   }
+  function animateAcceptedCard(originRect) {
+    const target = $("discardPile");
+    if (!originRect || !target) return;
+    const targetRect = target.getBoundingClientRect();
+    const ghost = document.createElement("div");
+    ghost.className = "playing-card card-wild accepted-card-flight";
+    ghost.innerHTML = '<span class="card-oval">UNO</span>';
+    Object.assign(ghost.style, {
+      position: "fixed", left: originRect.left + "px", top: originRect.top + "px",
+      width: originRect.width + "px", height: originRect.height + "px",
+      margin: "0", zIndex: "9999", pointerEvents: "none",
+      transition: "transform .42s cubic-bezier(.2,.75,.25,1),opacity .42s ease",
+      transform: "translate(0,0) scale(1)", opacity: "1"
+    });
+    document.body.append(ghost);
+    const dx = targetRect.left + targetRect.width / 2 - (originRect.left + originRect.width / 2);
+    const dy = targetRect.top + targetRect.height / 2 - (originRect.top + originRect.height / 2);
+    requestAnimationFrame(() => {
+      ghost.style.transform = "translate(" + dx + "px," + dy + "px) scale(.72) rotate(8deg)";
+      ghost.style.opacity = ".15";
+    });
+    window.setTimeout(() => ghost.remove(), 470);
+  }
   function submitCard(cardId, chosenColor, element) {
-    if (cardActionPending) return;
+    if (cardActionPending || !gameState?.isMyTurn) return;
     cardActionPending = true;
-    // Do not visually remove a card until the authoritative server accepts it.
-    document.querySelectorAll("#playerHand .playing-card").forEach(card => card.disabled = true);
+    const originRect = element?.getBoundingClientRect?.() || null;
+    document.querySelectorAll("#playerHand .playing-card").forEach(card => { card.disabled = true; });
     setStatus("Kart hamlesi kontrol ediliyor…");
     socket.timeout(10000).emit("playCard", { cardId, chosenColor }, (error, result) => {
+      cardActionPending = false;
       if (error || !result?.ok) {
-        cardActionPending = false;
         if (gameState) renderGame(gameState);
         setStatus(result?.error || "Sunucudan yanıt alınamadı. Kartın elinde tutuldu; tekrar deneyebilirsin.");
         return;
       }
-      cardActionPending = false;
+      animateAcceptedCard(originRect);
+      if (result.state) renderGame(result.state);
+      else if (gameState) renderGame(gameState);
     });
   }
   document.querySelectorAll(".color-choice").forEach(button => {
@@ -414,7 +446,6 @@
   function renderGame(state) {
     if (!state) return;
     gameState = state;
-    cardActionPending = false;
     ensureGameControls(); ensureExtras();
     if (state.mustChooseStartColor && !pendingWildId) {
       pendingWildId = "__start__";
