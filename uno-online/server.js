@@ -551,39 +551,47 @@ io.on("connection", socket => {
 
   socket.on("resumeRoom", (payload = {}, callback) => {
     const token = String(payload.resumeToken || "").slice(0, 80);
+    const requestedCode = String(payload.code || "").trim();
     if (!token) return reply(callback, { ok: false, error: "Oturum anahtarı bulunamadı." });
-    for (const room of rooms.values()) {
-      const player = room.players.find(p => !p.isBot && p.resumeToken === token);
-      if (!player) continue;
-      const oldId = player.id;
-      if (oldId !== socket.id) {
-        socketRooms.delete(oldId);
-        player.id = socket.id;
-        if (room.hostId === oldId) room.hostId = socket.id;
-        if (room.game) {
-          room.game.order = room.game.order.map(id => id === oldId ? socket.id : id);
-          const hand = room.game.hands.get(oldId);
-          room.game.hands.delete(oldId);
-          if (hand) room.game.hands.set(socket.id, hand);
-          if (room.game.pendingUno?.playerId === oldId) room.game.pendingUno.playerId = socket.id;
-          if (room.game.pendingUno?.targetId === oldId) room.game.pendingUno.targetId = socket.id;
-          if (room.game.pendingWild4?.offenderId === oldId) room.game.pendingWild4.offenderId = socket.id;
-          if (room.game.pendingWild4?.targetId === oldId) room.game.pendingWild4.targetId = socket.id;
-          if (room.game.winnerId === oldId) room.game.winnerId = socket.id;
-        }
-      }
-      socketRooms.set(socket.id, room.code);
-      socket.join(room.code);
-      emitRoom(room);
-      if (room.game) {
-        socket.emit("gameStarted", { message: "Oyuna yeniden bağlandın." });
-        socket.emit("gameState", publicGameState(room, socket.id));
-        broadcastGame(room);
-      }
-      socket.emit("connectionNotice", { recovered: true });
-      return reply(callback, { ok: true, room: roomSnapshot(room) });
+    // Bind recovery to this browser's exact room. A token may also exist in old persisted rooms.
+    const candidates = requestedCode
+      ? [rooms.get(requestedCode)].filter(Boolean)
+      : [...rooms.values()].filter(room => room.players.some(p => !p.isBot && p.resumeToken === token));
+    const matches = candidates.filter(room => room.players.some(p => !p.isBot && p.resumeToken === token));
+    if (matches.length !== 1) {
+      return reply(callback, { ok: false, error: matches.length
+        ? "Birden fazla eski oda bulundu. Oda kodunla yeniden bağlan."
+        : "Bu oda oturumu bulunamadı. Yeni oda oluştur veya oda koduyla katıl." });
     }
-    reply(callback, { ok: false, error: "Bu oturum için açık oda bulunamadı. Oda kapanmış olabilir." });
+    const room = matches[0];
+    const player = room.players.find(p => !p.isBot && p.resumeToken === token);
+    const oldId = player.id;
+    if (oldId !== socket.id) {
+      socketRooms.delete(oldId);
+      player.id = socket.id;
+      if (room.hostId === oldId) room.hostId = socket.id;
+      if (room.game) {
+        room.game.order = room.game.order.map(id => id === oldId ? socket.id : id);
+        const hand = room.game.hands.get(oldId);
+        room.game.hands.delete(oldId);
+        if (hand) room.game.hands.set(socket.id, hand);
+        if (room.game.pendingUno?.playerId === oldId) room.game.pendingUno.playerId = socket.id;
+        if (room.game.pendingUno?.targetId === oldId) room.game.pendingUno.targetId = socket.id;
+        if (room.game.pendingWild4?.offenderId === oldId) room.game.pendingWild4.offenderId = socket.id;
+        if (room.game.pendingWild4?.targetId === oldId) room.game.pendingWild4.targetId = socket.id;
+        if (room.game.winnerId === oldId) room.game.winnerId = socket.id;
+      }
+    }
+    socketRooms.set(socket.id, room.code);
+    socket.join(room.code);
+    emitRoom(room);
+    if (room.game) {
+      socket.emit("gameStarted", { message: "Oyuna yeniden bağlandın." });
+      socket.emit("gameState", publicGameState(room, socket.id));
+      broadcastGame(room);
+    }
+    socket.emit("connectionNotice", { recovered: true });
+    return reply(callback, { ok: true, room: roomSnapshot(room) });
   });
 
   socket.on("getRoom", (_payload, callback) => {
